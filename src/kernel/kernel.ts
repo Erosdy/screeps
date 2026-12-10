@@ -1,3 +1,4 @@
+import { LogEvent } from "../log/log-event";
 import type { Logger } from "../log/logger";
 import type { Phase } from "./phase";
 
@@ -19,7 +20,7 @@ export class Kernel {
       try {
         phase.run();
       } catch (error: unknown) {
-        this.log.error("phase.failed", {
+        this.log.error(LogEvent.PhaseFailed, {
           phase: phase.name,
           err: error instanceof Error ? error.message : String(error),
           stack: error instanceof Error ? error.stack : undefined,

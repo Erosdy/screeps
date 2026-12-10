@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { LogConfig } from "../src/log/log-config";
+import { LogEvent } from "../src/log/log-event";
 import { LogWriter } from "../src/log/log-writer";
 import { LoggerImpl } from "../src/log/logger.impl";
 
@@ -21,7 +22,7 @@ describe("LogWriter et LoggerImpl", () => {
     const { lines, writer, logger } = setup();
     writer.beginTick(42, config());
 
-    logger.info("creep.purged", { creep: "Bob" });
+    logger.info(LogEvent.CreepPurged, { creep: "Bob" });
 
     expect(lines).toEqual(["t=42 lvl=info evt=creep.purged creep=Bob"]);
   });
@@ -31,10 +32,10 @@ describe("LogWriter et LoggerImpl", () => {
     writer.beginTick(1, config({ level: "warn" }));
     lines.length = 0;
 
-    logger.info("ignored");
-    logger.debug("ignored");
-    logger.warn("kept");
-    logger.error("kept");
+    logger.info(LogEvent.CreepPurged);
+    logger.debug(LogEvent.CreepPurged);
+    logger.warn(LogEvent.CreepPurged);
+    logger.error(LogEvent.PhaseFailed);
 
     expect(lines).toHaveLength(2);
   });
@@ -43,9 +44,9 @@ describe("LogWriter et LoggerImpl", () => {
     const { lines, writer, logger } = setup();
     writer.beginTick(1, config());
 
-    logger.with({ room: "W1N1", phase: "a" }).info("evt", { phase: "b" });
+    logger.with({ room: "W1N1", phase: "a" }).info(LogEvent.PhaseFailed, { phase: "b" });
 
-    expect(lines).toEqual(["t=1 lvl=info evt=evt room=W1N1 phase=b"]);
+    expect(lines).toEqual(["t=1 lvl=info evt=phase.failed room=W1N1 phase=b"]);
   });
 
   it("plafonne les lignes du tick et résume le reste par log.dropped", () => {
@@ -53,13 +54,13 @@ describe("LogWriter et LoggerImpl", () => {
     writer.beginTick(7, config({ maxLinesPerTick: 2 }));
 
     for (let i = 0; i < 5; i++) {
-      logger.info("spam", { i });
+      logger.info(LogEvent.CreepPurged, { i });
     }
     writer.endTick();
 
     expect(lines).toEqual([
-      "t=7 lvl=info evt=spam i=0",
-      "t=7 lvl=info evt=spam i=1",
+      "t=7 lvl=info evt=creep.purged i=0",
+      "t=7 lvl=info evt=creep.purged i=1",
       "t=7 lvl=warn evt=log.dropped n=3 max=2",
     ]);
   });
@@ -67,13 +68,13 @@ describe("LogWriter et LoggerImpl", () => {
   it("remet le compteur à zéro à chaque tick", () => {
     const { lines, writer, logger } = setup();
     writer.beginTick(1, config({ maxLinesPerTick: 1 }));
-    logger.info("a");
+    logger.info(LogEvent.CreepPurged, { i: 1 });
     writer.endTick();
     writer.beginTick(2, config({ maxLinesPerTick: 1 }));
-    logger.info("b");
+    logger.info(LogEvent.CreepPurged, { i: 2 });
     writer.endTick();
 
-    expect(lines).toEqual(["t=1 lvl=info evt=a", "t=2 lvl=info evt=b"]);
+    expect(lines).toEqual(["t=1 lvl=info evt=creep.purged i=1", "t=2 lvl=info evt=creep.purged i=2"]);
   });
 
   it("journalise log.level.changed même si le nouveau seuil le masquerait", () => {
@@ -89,7 +90,7 @@ describe("LogWriter et LoggerImpl", () => {
     const { lines, writer, logger } = setup();
     writer.beginTick(1, config({ sinks: [] }));
 
-    logger.error("boom");
+    logger.error(LogEvent.PhaseFailed);
 
     expect(lines).toEqual([]);
   });

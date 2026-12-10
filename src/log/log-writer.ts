@@ -1,4 +1,5 @@
 import type { LogConfig } from "./log-config";
+import { LogEvent } from "./log-event";
 import type { LogFields } from "./log-fields";
 import { isLevelEnabled, LogLevel } from "./log-level";
 import type { LogSink } from "./log-sink";
@@ -30,25 +31,28 @@ export class LogWriter {
     this.dropped = 0;
     if (config.level !== previousLevel) {
       // Écrit quel que soit le seuil : c'est ce qui explique pourquoi des logs apparaissent ou disparaissent.
-      this.emit(LogLevel.Info, "log.level.changed", { from: previousLevel, to: config.level });
+      this.emit(LogLevel.Info, LogEvent.LogLevelChanged, { from: previousLevel, to: config.level });
     }
   }
 
   endTick(): void {
     if (this.dropped > 0) {
       this.send(
-        this.format(LogLevel.Warn, "log.dropped", { n: this.dropped, max: this.config.maxLinesPerTick }),
+        this.format(LogLevel.Warn, LogEvent.LogDropped, {
+          n: this.dropped,
+          max: this.config.maxLinesPerTick,
+        }),
       );
     }
   }
 
-  write(level: LogLevel, event: string, fields: LogFields): void {
+  write(level: LogLevel, event: LogEvent, fields: LogFields): void {
     if (isLevelEnabled(level, this.config.level)) {
       this.emit(level, event, fields);
     }
   }
 
-  private emit(level: LogLevel, event: string, fields: LogFields): void {
+  private emit(level: LogLevel, event: LogEvent, fields: LogFields): void {
     if (this.written >= this.config.maxLinesPerTick) {
       this.dropped++;
       return;
@@ -57,7 +61,7 @@ export class LogWriter {
     this.send(this.format(level, event, fields));
   }
 
-  private format(level: LogLevel, event: string, fields: LogFields): string {
+  private format(level: LogLevel, event: LogEvent, fields: LogFields): string {
     return formatLogfmt({ t: this.time, lvl: level, evt: event, ...fields });
   }
 

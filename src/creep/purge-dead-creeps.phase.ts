@@ -1,4 +1,5 @@
 import type { Phase } from "../kernel/phase";
+import { LogEvent } from "../log/log-event";
 import type { Logger } from "../log/logger";
 import type { CreepRepository } from "./creep.repository";
 
@@ -15,7 +16,7 @@ export class PurgeDeadCreepsPhase implements Phase {
 
   run(): void {
     for (const creep of this.creeps.purgeDead()) {
-      this.log.info("creep.purged", { creep });
+      this.log.info(LogEvent.CreepPurged, { creep });
     }
   }
 }

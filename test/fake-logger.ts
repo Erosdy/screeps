@@ -1,10 +1,11 @@
+import type { LogEvent } from "../src/log/log-event";
 import type { LogFields } from "../src/log/log-fields";
 import type { LogLevel } from "../src/log/log-level";
 import type { Logger } from "../src/log/logger";
 
 export interface LoggedEvent {
   readonly level: LogLevel;
-  readonly event: string;
+  readonly event: LogEvent;
   readonly fields: LogFields;
 }
 
@@ -18,19 +19,19 @@ export class FakeLogger implements Logger {
     this.context = context;
   }
 
-  error(event: string, fields: LogFields = {}): void {
+  error(event: LogEvent, fields: LogFields = {}): void {
     this.events.push({ level: "error", event, fields: { ...this.context, ...fields } });
   }
 
-  warn(event: string, fields: LogFields = {}): void {
+  warn(event: LogEvent, fields: LogFields = {}): void {
     this.events.push({ level: "warn", event, fields: { ...this.context, ...fields } });
   }
 
-  info(event: string, fields: LogFields = {}): void {
+  info(event: LogEvent, fields: LogFields = {}): void {
     this.events.push({ level: "info", event, fields: { ...this.context, ...fields } });
   }
 
-  debug(event: string, fields: LogFields = {}): void {
+  debug(event: LogEvent, fields: LogFields = {}): void {
     this.events.push({ level: "debug", event, fields: { ...this.context, ...fields } });
   }
 

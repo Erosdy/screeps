@@ -1,3 +1,4 @@
+import type { LogEvent } from "./log-event";
 import type { LogFields } from "./log-fields";
 import { LogLevel } from "./log-level";
 import type { LogWriter } from "./log-writer";
@@ -13,19 +14,19 @@ export class LoggerImpl implements Logger {
     this.context = context;
   }
 
-  error(event: string, fields: LogFields = {}): void {
+  error(event: LogEvent, fields: LogFields = {}): void {
     this.writer.write(LogLevel.Error, event, { ...this.context, ...fields });
   }
 
-  warn(event: string, fields: LogFields = {}): void {
+  warn(event: LogEvent, fields: LogFields = {}): void {
     this.writer.write(LogLevel.Warn, event, { ...this.context, ...fields });
   }
 
-  info(event: string, fields: LogFields = {}): void {
+  info(event: LogEvent, fields: LogFields = {}): void {
     this.writer.write(LogLevel.Info, event, { ...this.context, ...fields });
   }
 
-  debug(event: string, fields: LogFields = {}): void {
+  debug(event: LogEvent, fields: LogFields = {}): void {
     this.writer.write(LogLevel.Debug, event, { ...this.context, ...fields });
   }
 

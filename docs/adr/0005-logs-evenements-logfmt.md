@@ -9,6 +9,7 @@ On veut pouvoir répondre aux questions qu'on se pose quand ça casse (« pourqu
 ## Décision
 
 - Un log est un **événement** : un identifiant stable (`phase.failed`, `creep.purged`) suivi de champs à plat. Pas de phrase libre : on filtre sur l'identifiant, et le texte ne change pas sous nos pieds.
+- Les identifiants sont déclarés dans un catalogue unique, `LogEvent` (`src/log/log-event.ts`), et le `Logger` n'accepte qu'eux : pas de faute de frappe possible, et la liste complète se lit au même endroit.
 - Format **logfmt** (`t=12 lvl=info evt=creep.purged creep=Bob`) : plus court que JSON, lisible dans la console, parsé nativement par Loki.
 - Champs toujours présents : `t` (tick), `lvl`, `evt`. Le contexte s'ajoute au cas par cas ou se lie une fois avec `logger.with({ ... })`. Les identifiants de corrélation (`creep`, `ticketId`) sont des champs comme les autres.
 - Niveaux `error`, `warn`, `info`, `debug`. Config par défaut en dur dans `main.ts`, surchargeable à chaud depuis la console : `Memory.log = { level: "debug", maxLinesPerTick: 50, sinks: ["console"] }`. Un champ invalide retombe sur son défaut.
