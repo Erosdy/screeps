@@ -4,10 +4,7 @@ import { Kernel } from "./kernel/kernel";
 
 // Composition root : tout le câblage se fait ici, une seule fois par global
 // (au chargement du module, donc après chaque global reset).
-const creepRepository = new CreepRepositoryImpl(
-  () => Memory.creeps,
-  () => Game.creeps,
-);
+const creepRepository = new CreepRepositoryImpl();
 
 const kernel = new Kernel([new PurgeDeadCreepsPhase(creepRepository)], (message) => {
   console.log(message);

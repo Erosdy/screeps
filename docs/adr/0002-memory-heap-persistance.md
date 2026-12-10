@@ -24,5 +24,5 @@ Les caches suivent cet ordre : pas de cache tant que le profiler ne montre pas d
 
 ## Conséquences
 
-- Les repositories reçoivent des getters (`() => Memory.creeps`), jamais une référence vers `Memory`.
+- Les repositories lisent `Memory` et `Game` dans chaque méthode, sans jamais en garder de référence dans un champ.
 - Toute donnée heap doit avoir un chemin de reconstruction testé.

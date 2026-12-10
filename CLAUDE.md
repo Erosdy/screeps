@@ -20,7 +20,7 @@ Bot [Screeps](https://screeps.com) en TypeScript strict. La v1 (architecture « 
 ## Règles propres à Screeps
 
 - Le code de haut niveau des modules s'exécute une fois par global, pas à chaque tick. `loop()` est appelé à chaque tick.
-- `Game` et `Memory` sont recréés à chaque tick : ne jamais garder de référence vers eux ni vers leurs objets. On garde des ids ou des noms, et on passe des getters (`() => Memory.creeps`) aux repositories.
+- `Game` et `Memory` sont recréés à chaque tick : ne jamais garder de référence vers eux ni vers leurs objets. On garde des ids ou des noms. Les repositories lisent `Memory` et `Game` directement dans chaque méthode, sans jamais stocker la valeur dans un champ.
 - Persistance (voir `docs/adr/0002`) :
   - `Memory` : seulement ce qu'on ne peut pas retrouver en relisant `Game` (décisions prises, infos de rooms hors vision, plans stables). Chaque octet coûte du CPU à chaque tick.
   - Heap : ce qui se recalcule mais coûte cher. Doit être reconstructible après un global reset.
@@ -32,7 +32,7 @@ Bot [Screeps](https://screeps.com) en TypeScript strict. La v1 (architecture « 
 - Fichiers en kebab-case avec suffixe de rôle (`ticket.repository.ts`, `assigner.service.ts`, `purge-dead-creeps.phase.ts`).
 - Une seule chose exportée principale par fichier (classe, interface ou type).
 - Interfaces nommées d'après le domaine, sans préfixe `I` : `TicketRepository` dans `ticket.repository.ts`.
-- Implémentation unique : suffixe `Impl` (`TicketRepositoryImpl` dans `ticket.repository.impl.ts`). Doublures de test : préfixe `Fake`, dans `test/`.
+- Implémentation unique : suffixe `Impl` (`TicketRepositoryImpl` dans `ticket.repository.impl.ts`). Doublures de test : préfixe `Fake`, dans `test/`. Les tests de repositories simulent `Memory` et `Game` avec `vi.stubGlobal`.
 - Pas d'interface tant qu'il n'y a qu'une implémentation et aucun besoin de doublure (YAGNI).
 - Pas d'`enum` : un objet `as const` et le type union dérivé, à la manière des constantes Screeps :
   ```ts

@@ -1,37 +1,38 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { CreepRepositoryImpl } from "../src/creep/creep.repository.impl";
 
-const creep = {} as Creep;
+const creep = {};
+
+const stubWorld = (creepsMemory: Record<string, object> | undefined, aliveCreeps: Record<string, object>) => {
+  vi.stubGlobal("Memory", { creeps: creepsMemory });
+  vi.stubGlobal("Game", { creeps: aliveCreeps });
+};
 
 describe("CreepRepositoryImpl.purgeDead", () => {
-  it("supprime uniquement la mémoire des creeps morts", () => {
-    const memory: Record<string, CreepMemory> = { alice: {}, bob: {} };
-    const repository = new CreepRepositoryImpl(
-      () => memory,
-      () => ({ alice: creep }),
-    );
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
 
-    expect(repository.purgeDead()).toEqual(["bob"]);
-    expect(Object.keys(memory)).toEqual(["alice"]);
+  it("supprime uniquement la mémoire des creeps morts", () => {
+    const creepsMemory = { alice: {}, bob: {} };
+    stubWorld(creepsMemory, { alice: creep });
+
+    expect(new CreepRepositoryImpl().purgeDead()).toEqual(["bob"]);
+    expect(Object.keys(creepsMemory)).toEqual(["alice"]);
   });
 
   it("ne plante pas si Memory.creeps n'existe pas encore", () => {
-    const repository = new CreepRepositoryImpl(
-      () => undefined,
-      () => ({}),
-    );
+    stubWorld(undefined, {});
 
-    expect(repository.purgeDead()).toEqual([]);
+    expect(new CreepRepositoryImpl().purgeDead()).toEqual([]);
   });
 
-  it("relit les sources à chaque appel au lieu de garder une référence périmée", () => {
-    let memory: Record<string, CreepMemory> = { old: {} };
-    const repository = new CreepRepositoryImpl(
-      () => memory,
-      () => ({}),
-    );
+  it("relit Memory à chaque appel au lieu de garder une référence périmée", () => {
+    const repository = new CreepRepositoryImpl();
+    stubWorld({ old: {} }, {});
+    repository.purgeDead();
 
-    memory = { fresh: {} }; // simule le nouvel objet Memory d'un tick suivant
+    stubWorld({ fresh: {} }, {}); // simule le nouvel objet Memory d'un tick suivant
     expect(repository.purgeDead()).toEqual(["fresh"]);
   });
 });

@@ -1,28 +1,18 @@
 import type { CreepRepository } from "./creep.repository";
 
 /**
- * Les sources sont passées sous forme de fonctions et relues à chaque appel :
- * `Memory` et `Game` sont recréés à chaque tick, en garder une référence les rendrait périmés.
- *
- * `memory` peut renvoyer `undefined` : `Memory.creeps` n'existe pas tant qu'aucun creep
- * n'a été spawné, malgré ce que disent les types.
+ * Lit `Memory` et `Game` à chaque appel, sans jamais en garder de référence :
+ * ils sont recréés à chaque tick.
  */
 export class CreepRepositoryImpl implements CreepRepository {
-  private readonly memory: () => Record<string, CreepMemory> | undefined;
-  private readonly alive: () => Record<string, Creep>;
-
-  constructor(memory: () => Record<string, CreepMemory> | undefined, alive: () => Record<string, Creep>) {
-    this.memory = memory;
-    this.alive = alive;
-  }
-
   purgeDead(): string[] {
-    const memory = this.memory();
+    // `Memory.creeps` n'existe pas tant qu'aucun creep n'a été spawné, malgré ce que disent les types :
+    // on élargit le type pour forcer la vérification (cast sûr, il ne fait qu'ajouter `undefined`).
+    const memory = Memory.creeps as Record<string, CreepMemory> | undefined;
     if (memory === undefined) {
       return [];
     }
-    const alive = this.alive();
-    const dead = Object.keys(memory).filter((name) => !(name in alive));
+    const dead = Object.keys(memory).filter((name) => !(name in Game.creeps));
     for (const name of dead) {
       // eslint-disable-next-line @typescript-eslint/no-dynamic-delete -- Memory.creeps est un dictionnaire par nom.
       delete memory[name];
