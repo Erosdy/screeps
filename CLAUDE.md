@@ -44,3 +44,4 @@ Bot [Screeps](https://screeps.com) en TypeScript strict. La v1 (architecture « 
 - Code et commentaires en français, identifiants en anglais.
 - Les décisions structurantes sont écrites en ADR courts dans `docs/adr/`. La dette et les idées vont en issues GitHub.
 - Méthode : make it work, make it right, make it fast. YAGNI.
+- Logs : chaque PR de fonctionnalité liste 2 ou 3 questions qu'on se posera quand ça cassera (« pourquoi ce chantier n'avance pas ? »). On logge les événements qui y répondent, structurés et avec un identifiant de corrélation (ex. `ticketId`). Les valeurs qui évoluent sont des métriques, pas des logs.
