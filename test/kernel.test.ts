@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Kernel } from "../src/kernel/kernel";
 import type { Phase } from "../src/kernel/phase";
+import { FakeLogger } from "./fake-logger";
 
 const phase = (name: string, run: () => void): Phase => ({ name, run });
 
@@ -9,7 +10,7 @@ describe("Kernel", () => {
     const calls: string[] = [];
     const kernel = new Kernel(
       [phase("a", () => calls.push("a")), phase("b", () => calls.push("b"))],
-      () => undefined,
+      new FakeLogger(),
     );
 
     kernel.tick();
@@ -17,9 +18,9 @@ describe("Kernel", () => {
     expect(calls).toEqual(["a", "b"]);
   });
 
-  it("continue après une phase qui plante et journalise l'erreur", () => {
+  it("continue après une phase qui plante et journalise phase.failed", () => {
     const calls: string[] = [];
-    const logs: string[] = [];
+    const log = new FakeLogger();
     const kernel = new Kernel(
       [
         phase("boom", () => {
@@ -27,14 +28,17 @@ describe("Kernel", () => {
         }),
         phase("after", () => calls.push("after")),
       ],
-      (message) => logs.push(message),
+      log,
     );
 
     kernel.tick();
 
     expect(calls).toEqual(["after"]);
-    expect(logs).toHaveLength(1);
-    expect(logs[0]).toContain('"boom"');
-    expect(logs[0]).toContain("kaboom");
+    expect(log.events).toHaveLength(1);
+    expect(log.events[0]).toMatchObject({
+      level: "error",
+      event: "phase.failed",
+      fields: { phase: "boom", err: "kaboom" },
+    });
   });
 });
