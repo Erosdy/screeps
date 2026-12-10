@@ -19,6 +19,7 @@ export default tseslint.config(
       "@typescript-eslint/switch-exhaustiveness-check": "error",
       // Conventions du projet (voir CLAUDE.md).
       "max-classes-per-file": ["error", 1],
+      "@typescript-eslint/parameter-properties": "error",
       "no-restricted-syntax": [
         "error",
         {

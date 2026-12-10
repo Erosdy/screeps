@@ -39,6 +39,7 @@ Bot [Screeps](https://screeps.com) en TypeScript strict. La v1 (architecture « 
   export const TicketType = { Build: "build", Repair: "repair" } as const;
   export type TicketType = (typeof TicketType)[keyof typeof TicketType];
   ```
+- Pas de propriétés déclarées dans le constructeur (`constructor(private readonly x: X)`) : les champs sont déclarés dans le corps de la classe puis assignés.
 - Pas de `any`, pas de `as` sauf inévitable et commenté, pas de `!` non-null.
 - Code et commentaires en français, identifiants en anglais.
 - Les décisions structurantes sont écrites en ADR courts dans `docs/adr/`. La dette et les idées vont en issues GitHub.

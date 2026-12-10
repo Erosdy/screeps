@@ -6,10 +6,13 @@ import type { Phase } from "./phase";
  * les suivantes de tourner : un bug dans une phase ne doit pas figer toute la colonie.
  */
 export class Kernel {
-  constructor(
-    private readonly phases: readonly Phase[],
-    private readonly log: Logger,
-  ) {}
+  private readonly phases: readonly Phase[];
+  private readonly log: Logger;
+
+  constructor(phases: readonly Phase[], log: Logger) {
+    this.phases = phases;
+    this.log = log;
+  }
 
   tick(): void {
     for (const phase of this.phases) {

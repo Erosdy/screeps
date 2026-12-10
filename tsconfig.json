@@ -23,6 +23,8 @@
     "allowUnreachableCode": false,
     "useUnknownInCatchVariables": true,
     "verbatimModuleSyntax": true,
+    // Interdit les syntaxes TS qui génèrent du code : enum, namespace, propriétés déclarées dans le constructeur.
+    "erasableSyntaxOnly": true,
     "isolatedModules": true,
     "forceConsistentCasingInFileNames": true,
     "skipLibCheck": true

@@ -8,10 +8,13 @@ import type { CreepRepository } from "./creep.repository";
  * n'a été spawné, malgré ce que disent les types.
  */
 export class CreepRepositoryImpl implements CreepRepository {
-  constructor(
-    private readonly memory: () => Record<string, CreepMemory> | undefined,
-    private readonly alive: () => Record<string, Creep>,
-  ) {}
+  private readonly memory: () => Record<string, CreepMemory> | undefined;
+  private readonly alive: () => Record<string, Creep>;
+
+  constructor(memory: () => Record<string, CreepMemory> | undefined, alive: () => Record<string, Creep>) {
+    this.memory = memory;
+    this.alive = alive;
+  }
 
   purgeDead(): string[] {
     const memory = this.memory();
