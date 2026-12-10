@@ -1,19 +1,13 @@
-/**
- * Accès à la mémoire persistée des creeps.
- *
- * Les sources sont passées sous forme de fonctions et relues à chaque appel :
- * `Memory` et `Game` sont recréés à chaque tick, en garder une référence les rendrait périmés.
- */
-export interface CreepMemoryRepository {
-  /** Supprime la mémoire des creeps qui n'existent plus et renvoie leurs noms. */
-  purgeDead(): string[];
-}
+import type { CreepRepository } from "./creep.repository";
 
 /**
+ * Les sources sont passées sous forme de fonctions et relues à chaque appel :
+ * `Memory` et `Game` sont recréés à chaque tick, en garder une référence les rendrait périmés.
+ *
  * `memory` peut renvoyer `undefined` : `Memory.creeps` n'existe pas tant qu'aucun creep
  * n'a été spawné, malgré ce que disent les types.
  */
-export class MemoryCreepRepository implements CreepMemoryRepository {
+export class CreepRepositoryImpl implements CreepRepository {
   constructor(
     private readonly memory: () => Record<string, CreepMemory> | undefined,
     private readonly alive: () => Record<string, Creep>,

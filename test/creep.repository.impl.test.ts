@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { MemoryCreepRepository } from "../src/creep/creep-memory.repository";
+import { CreepRepositoryImpl } from "../src/creep/creep.repository.impl";
 
 const creep = {} as Creep;
 
-describe("MemoryCreepRepository.purgeDead", () => {
+describe("CreepRepositoryImpl.purgeDead", () => {
   it("supprime uniquement la mémoire des creeps morts", () => {
     const memory: Record<string, CreepMemory> = { alice: {}, bob: {} };
-    const repository = new MemoryCreepRepository(
+    const repository = new CreepRepositoryImpl(
       () => memory,
       () => ({ alice: creep }),
     );
@@ -16,7 +16,7 @@ describe("MemoryCreepRepository.purgeDead", () => {
   });
 
   it("ne plante pas si Memory.creeps n'existe pas encore", () => {
-    const repository = new MemoryCreepRepository(
+    const repository = new CreepRepositoryImpl(
       () => undefined,
       () => ({}),
     );
@@ -26,7 +26,7 @@ describe("MemoryCreepRepository.purgeDead", () => {
 
   it("relit les sources à chaque appel au lieu de garder une référence périmée", () => {
     let memory: Record<string, CreepMemory> = { old: {} };
-    const repository = new MemoryCreepRepository(
+    const repository = new CreepRepositoryImpl(
       () => memory,
       () => ({}),
     );

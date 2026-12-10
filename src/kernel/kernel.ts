@@ -1,6 +1,5 @@
+import type { Logger } from "./logger";
 import type { Phase } from "./phase";
-
-export type Logger = (message: string) => void;
 
 /**
  * Exécute les phases dans l'ordre. Une phase qui plante est journalisée sans empêcher

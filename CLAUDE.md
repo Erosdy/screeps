@@ -30,6 +30,15 @@ Bot [Screeps](https://screeps.com) en TypeScript strict. La v1 (architecture « 
 ## Conventions
 
 - Fichiers en kebab-case avec suffixe de rôle (`ticket.repository.ts`, `assigner.service.ts`, `purge-dead-creeps.phase.ts`).
+- Une seule chose exportée principale par fichier (classe, interface ou type).
+- Interfaces nommées d'après le domaine, sans préfixe `I` : `TicketRepository` dans `ticket.repository.ts`.
+- Implémentation unique : suffixe `Impl` (`TicketRepositoryImpl` dans `ticket.repository.impl.ts`). Doublures de test : préfixe `Fake`, dans `test/`.
+- Pas d'interface tant qu'il n'y a qu'une implémentation et aucun besoin de doublure (YAGNI).
+- Pas d'`enum` : un objet `as const` et le type union dérivé, à la manière des constantes Screeps :
+  ```ts
+  export const TicketType = { Build: "build", Repair: "repair" } as const;
+  export type TicketType = (typeof TicketType)[keyof typeof TicketType];
+  ```
 - Pas de `any`, pas de `as` sauf inévitable et commenté, pas de `!` non-null.
 - Code et commentaires en français, identifiants en anglais.
 - Les décisions structurantes sont écrites en ADR courts dans `docs/adr/`. La dette et les idées vont en issues GitHub.
