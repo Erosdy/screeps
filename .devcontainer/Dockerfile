@@ -1,13 +1,5 @@
-FROM node:12-bullseye-slim
+FROM node:22-bookworm-slim
 
-# Install dependencies
-RUN apt-get update && \
-  apt-get install -y \
-  git \
-  ca-certificates \
-  openssl \
-  openssh-client
-
-# Install global npm packages
-RUN npm install -g rollup
-RUN npm install
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends git ca-certificates openssh-client \
+  && rm -rf /var/lib/apt/lists/*

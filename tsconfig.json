@@ -1,20 +1,31 @@
 {
   "compilerOptions": {
-    "module": "esnext",
-    "lib": ["es2018"],
-    "target": "es2018",
-    "moduleResolution": "Node",
-    "outDir": "dist",
-    "baseUrl": "src/",
+    // Le runtime Screeps officiel n'expose pas les dernières versions d'ECMAScript :
+    // on reste sur ES2018, déjà validé par la v1.
+    "target": "ES2018",
+    "lib": ["ES2018"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "types": ["screeps"],
+    "rootDir": ".",
+    "noEmit": true,
     "sourceMap": true,
+
     "strict": true,
-    "experimentalDecorators": true,
-    "emitDecoratorMetadata": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
     "noImplicitReturns": true,
-    "allowSyntheticDefaultImports": true,
-    "allowUnreachableCode": false
+    "noFallthroughCasesInSwitch": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "allowUnreachableCode": false,
+    "useUnknownInCatchVariables": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true
   },
-  "exclude": [
-    "node_modules"
-  ]
+  "include": ["src", "test", "vitest.config.ts"]
 }
