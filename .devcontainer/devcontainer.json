@@ -1,6 +1,0 @@
-// Format : https://containers.dev/implementors/json_reference/
-{
-  "name": "screeps-bot",
-  "dockerFile": "Dockerfile",
-  "postCreateCommand": "npm install"
-}

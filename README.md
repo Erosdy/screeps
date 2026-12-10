@@ -1,10 +1,10 @@
 # Bot Screeps
 
-Bot [Screeps](https://screeps.com) en TypeScript strict.
+Bot [Screeps](https://screeps.com) en TypeScript strict. Seul prérequis : Node.js 22 ou plus (Windows, macOS ou Linux).
 
 ```sh
 npm install
-cp screeps.example.json screeps.json   # puis renseigner le token
+# copier screeps.example.json en screeps.json, puis renseigner le token
 npm run check                          # typecheck, lint, format, tests
 npm run push:sim                       # build et envoi sur la branche "sim"
 ```
