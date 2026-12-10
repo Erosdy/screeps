@@ -1,64 +1,37 @@
 {
-  "name": "screeps",
-  "version": "3.0.0",
-  "description": "",
-  "main": "index.js",
-  "//": "If you add or change the names of destinations in screeps.json, make sure you update these scripts to reflect the changes",
-  "scripts": {
-    "lint": "eslint \"src/**/*.ts\"",
-    "build": "rollup -c",
-    "push-main": "rollup -c --environment DEST:main",
-    "push-pserver": "rollup -c --environment DEST:pserver",
-    "push-season": "rollup -c --environment DEST:season",
-    "push-sim": "rollup -c --environment DEST:sim",
-    "test": "npm run test-unit",
-    "test-unit": "mocha test/unit/**/*.ts",
-    "test-integration": "echo 'See docs/in-depth/testing.md for instructions on enabling integration tests'",
-    "watch-main": "rollup -cw --environment DEST:main",
-    "watch-pserver": "rollup -cw --environment DEST:pserver",
-    "watch-season": "rollup -cw --environment DEST:season",
-    "watch-sim": "rollup -cw --environment DEST:sim"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/screepers/screeps-typescript-starter.git"
-  },
-  "author": "",
+  "name": "screeps-bot",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Bot Screeps en TypeScript strict",
+  "type": "module",
   "license": "Unlicense",
-  "bugs": {
-    "url": "https://github.com/screepers/screeps-typescript-starter/issues"
-  },
-  "homepage": "https://github.com/screepers/screeps-typescript-starter#readme",
   "engines": {
-    "node": "10.x || 12.x"
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "rollup -c",
+    "watch": "rollup -c -w",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm run test",
+    "push": "npm run build && node scripts/upload.mjs",
+    "push:sim": "npm run build && node scripts/upload.mjs sim"
   },
   "devDependencies": {
-    "@rollup/plugin-commonjs": "^20.0.0",
-    "@rollup/plugin-node-resolve": "^13.0.4",
-    "@types/chai": "^4.1.6",
-    "@types/lodash": "3.10.2",
-    "@types/mocha": "^5.2.5",
-    "@types/node": "^13.13.1",
-    "@types/screeps": "^3.2.3",
-    "@types/sinon": "^5.0.7",
-    "@types/sinon-chai": "^3.2.0",
-    "chai": "^4.2.0",
-    "lodash": "^3.10.1",
-    "mocha": "^5.2.0",
-    "prettier": "^2.3.2",
-    "rollup": "^2.56.2",
-    "rollup-plugin-clear": "^2.0.7",
-    "rollup-plugin-screeps": "^1.0.1",
-    "rollup-plugin-typescript2": "^0.31.0",
-    "sinon": "^6.3.5",
-    "sinon-chai": "^3.2.0",
-    "ts-node": "^10.2.0",
-    "tsconfig-paths": "^3.10.1",
-    "typescript": "^4.3.5"
-  },
-  "dependencies": {
-    "eslint": "^9.25.1",
-    "source-map": "~0.6.1",
-    "uuid": "^10.0.0"
+    "@eslint/js": "^10.0.1",
+    "@rollup/plugin-node-resolve": "^16.1.0",
+    "@rollup/plugin-typescript": "^12.4.0",
+    "@types/node": "^22.0.0",
+    "@types/screeps": "^3.4.0",
+    "eslint": "^10.16.0",
+    "prettier": "^3.10.2",
+    "rollup": "^4.70.2",
+    "tslib": "^2.9.1",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^5.1.2"
   }
 }

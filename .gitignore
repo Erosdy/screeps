@@ -1,4 +1,8 @@
-/node_modules/
-/dist/
-/.idea/
-package-lock.json
+node_modules/
+dist/
+coverage/
+.idea/
+.vscode/
+
+# Contient le token Screeps : ne jamais commiter.
+screeps.json
