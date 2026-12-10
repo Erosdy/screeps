@@ -7,6 +7,7 @@ Bot [Screeps](https://screeps.com) en TypeScript strict. La v1 (architecture « 
 - `npm run check` : typecheck, lint, format et tests. Doit passer avant chaque PR.
 - `npm run build` : bundle dans `dist/main.js`.
 - `npm run push` / `npm run push:sim` : build puis envoi via `screeps.json` (jamais commité, voir `screeps.example.json`).
+- Déploiement : la CI (`.github/workflows`) vérifie chaque PR ; chaque merge dans `main` est déployé automatiquement sur le serveur officiel avec le secret `SCREEPS_TOKEN`. Le merge est le feu vert de Rodolphe : un agent ne merge jamais lui-même.
 
 ## Architecture
 

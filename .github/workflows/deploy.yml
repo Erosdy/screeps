@@ -1,0 +1,43 @@
+name: Deploy
+
+# Déploie sur le serveur Screeps à chaque merge dans main, une fois la CI verte.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      SCREEPS_TOKEN: ${{ secrets.SCREEPS_TOKEN }}
+    steps:
+      - name: Vérifier la présence du token
+        run: |
+          if [ -z "$SCREEPS_TOKEN" ]; then
+            echo "::warning::Secret SCREEPS_TOKEN absent : déploiement ignoré."
+            echo "SKIP=1" >> "$GITHUB_ENV"
+          fi
+      - uses: actions/checkout@v4
+        if: env.SKIP != '1'
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: actions/setup-node@v4
+        if: env.SKIP != '1'
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+        if: env.SKIP != '1'
+      - run: npm run build
+        if: env.SKIP != '1'
+      - run: node scripts/upload.mjs
+        if: env.SKIP != '1'

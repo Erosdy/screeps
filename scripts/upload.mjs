@@ -1,16 +1,33 @@
 // Envoie dist/main.js sur un serveur Screeps.
-// Usage : node scripts/upload.mjs [cible]   (cible = clé de screeps.json, "main" par défaut)
+// Usage local : node scripts/upload.mjs [cible]   (cible = clé de screeps.json, "main" par défaut)
+// En CI : si la variable SCREEPS_TOKEN est définie, elle remplace screeps.json et vise le serveur
+// officiel (SCREEPS_BRANCH pour choisir la branche de code, "default" par défaut).
 import { readFile } from "node:fs/promises";
 
-const target = process.argv[2] ?? "main";
+const loadConfig = async (target) => {
+  const token = process.env.SCREEPS_TOKEN;
+  if (token) {
+    return {
+      token,
+      protocol: "https",
+      hostname: "screeps.com",
+      port: 443,
+      path: "/",
+      branch: process.env.SCREEPS_BRANCH ?? "default",
+    };
+  }
+  try {
+    return JSON.parse(await readFile("screeps.json", "utf8"))[target];
+  } catch {
+    console.error(
+      "screeps.json introuvable ou invalide : copie screeps.example.json et renseigne ton token.",
+    );
+    process.exit(1);
+  }
+};
 
-let config;
-try {
-  config = JSON.parse(await readFile("screeps.json", "utf8"))[target];
-} catch {
-  console.error("screeps.json introuvable ou invalide : copie screeps.example.json et renseigne ton token.");
-  process.exit(1);
-}
+const target = process.argv[2] ?? "main";
+const config = await loadConfig(target);
 if (!config) {
   console.error(`Cible "${target}" absente de screeps.json.`);
   process.exit(1);
