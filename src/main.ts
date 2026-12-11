@@ -11,6 +11,9 @@ import { LogEvent } from "./log/log-event";
 import { LogConfigRepositoryImpl } from "./log/log-config.repository.impl";
 import { LogWriter } from "./log/log-writer";
 import { LoggerImpl } from "./log/logger.impl";
+import { GameMetricsRepositoryImpl } from "./metrics/game-metrics.repository.impl";
+import { MetricsSegmentRepositoryImpl } from "./metrics/metrics-segment.repository.impl";
+import { MetricsService } from "./metrics/metrics.service";
 
 // Composition root : tout le câblage se fait ici, une seule fois par global
 // (au chargement du module, donc après chaque global reset).
@@ -23,11 +26,30 @@ const logger = new LoggerImpl(logWriter);
 const profiler = new TickProfiler(new CpuClockImpl());
 const memory = new MemoryAdapter();
 
+// Segment 90 : lu par l'outil externe (#7). 30 ticks d'historique, environ 1 min 30 de jeu.
+const metrics = new MetricsService(new GameMetricsRepositoryImpl(), new MetricsSegmentRepositoryImpl(90), 30);
+
 const creepRepository = new CreepRepositoryImpl();
 
 const kernel = new Kernel([new PurgeDeadCreepsPhase(creepRepository, logger)], profiler, logger);
 
 let firstTick = true;
+
+// Hors du Kernel car il faut le profil complet du tick ; une erreur ici ne doit pas tuer la boucle.
+const recordMetrics = (): void => {
+  const profile = profiler.lastTick();
+  if (profile === undefined) {
+    return;
+  }
+  try {
+    metrics.record(Game.time, profile);
+  } catch (error: unknown) {
+    logger.error(LogEvent.MetricsFailed, {
+      err: error instanceof Error ? error.message : String(error),
+      stack: error instanceof Error ? error.stack : undefined,
+    });
+  }
+};
 
 export const loop = (): void => {
   profiler.beginTick();
@@ -41,5 +63,6 @@ export const loop = (): void => {
   }
   kernel.tick();
   profiler.endTick();
+  recordMetrics();
   logWriter.endTick();
 };
