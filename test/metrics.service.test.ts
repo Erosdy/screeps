@@ -15,6 +15,7 @@ const game: GameMetrics = {
       energy: 300,
       energyCapacity: 550,
       storedEnergy: 1000,
+      storedEnergyCapacity: 1_000_000,
     },
   },
 };

@@ -7,4 +7,6 @@ export interface RoomMetrics {
   readonly energyCapacity: number;
   /** Énergie en réserve : storage, terminal et containers. `energy` ne compte que spawns et extensions. */
   readonly storedEnergy: number;
+  /** Capacité de ces réserves. Le ratio se calcule côté Grafana : on publie les valeurs brutes. */
+  readonly storedEnergyCapacity: number;
 }

@@ -2,14 +2,29 @@ import type { GameMetrics } from "./game-metrics";
 import type { GameMetricsRepository } from "./game-metrics.repository";
 import type { RoomMetrics } from "./room-metrics";
 
-const storedEnergy = (room: Room): number => {
-  let total = (room.storage?.store.energy ?? 0) + (room.terminal?.store.energy ?? 0);
+type EnergyStore = StructureStorage | StructureTerminal | StructureContainer;
+
+/** Énergie en réserve et place disponible pour elle (partagée avec les autres ressources). */
+const reserve = (room: Room): { stored: number; capacity: number } => {
+  const stores: EnergyStore[] = [];
+  if (room.storage !== undefined) {
+    stores.push(room.storage);
+  }
+  if (room.terminal !== undefined) {
+    stores.push(room.terminal);
+  }
   for (const structure of room.find(FIND_STRUCTURES)) {
     if (structure.structureType === STRUCTURE_CONTAINER) {
-      total += structure.store.energy;
+      stores.push(structure);
     }
   }
-  return total;
+  let stored = 0;
+  let capacity = 0;
+  for (const store of stores) {
+    stored += store.store.energy;
+    capacity += store.store.getCapacity(RESOURCE_ENERGY);
+  }
+  return { stored, capacity };
 };
 
 export class GameMetricsRepositoryImpl implements GameMetricsRepository {
@@ -18,13 +33,15 @@ export class GameMetricsRepositoryImpl implements GameMetricsRepository {
     for (const room of Object.values(Game.rooms)) {
       const controller = room.controller;
       if (controller?.my === true) {
+        const { stored, capacity } = reserve(room);
         rooms[room.name] = {
           rcl: controller.level,
           progress: controller.progress,
           progressTotal: controller.progressTotal,
           energy: room.energyAvailable,
           energyCapacity: room.energyCapacityAvailable,
-          storedEnergy: storedEnergy(room),
+          storedEnergy: stored,
+          storedEnergyCapacity: capacity,
         };
       }
     }
