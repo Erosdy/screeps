@@ -6,6 +6,12 @@ const room = (name: string, my: boolean | undefined) => ({
   energyAvailable: 300,
   energyCapacityAvailable: 550,
   controller: my === undefined ? undefined : { my, level: 2, progress: 10, progressTotal: 45000 },
+  storage: { store: { energy: 1000 } },
+  terminal: undefined,
+  find: () => [
+    { structureType: "container", store: { energy: 200 } },
+    { structureType: "extension", store: { energy: 50 } },
+  ],
 });
 
 describe("GameMetricsRepositoryImpl.read", () => {
@@ -14,6 +20,8 @@ describe("GameMetricsRepositoryImpl.read", () => {
   });
 
   it("lit bucket, creeps et seulement les rooms possédées", () => {
+    vi.stubGlobal("FIND_STRUCTURES", 107);
+    vi.stubGlobal("STRUCTURE_CONTAINER", "container");
     vi.stubGlobal("Game", {
       cpu: { bucket: 9500, limit: 20 },
       creeps: { Bob: {}, Alice: {} },
@@ -24,7 +32,16 @@ describe("GameMetricsRepositoryImpl.read", () => {
       bucket: 9500,
       cpuLimit: 20,
       creeps: 2,
-      rooms: { W1N1: { rcl: 2, progress: 10, progressTotal: 45000, energy: 300, energyCapacity: 550 } },
+      rooms: {
+        W1N1: {
+          rcl: 2,
+          progress: 10,
+          progressTotal: 45000,
+          energy: 300,
+          energyCapacity: 550,
+          storedEnergy: 1200,
+        },
+      },
     });
   });
 });

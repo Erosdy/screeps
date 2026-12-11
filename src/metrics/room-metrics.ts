@@ -5,4 +5,6 @@ export interface RoomMetrics {
   readonly progressTotal: number;
   readonly energy: number;
   readonly energyCapacity: number;
+  /** Énergie en réserve : storage, terminal et containers. `energy` ne compte que spawns et extensions. */
+  readonly storedEnergy: number;
 }

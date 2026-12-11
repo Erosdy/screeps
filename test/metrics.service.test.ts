@@ -7,7 +7,16 @@ const game: GameMetrics = {
   bucket: 9500,
   cpuLimit: 20,
   creeps: 3,
-  rooms: { W1N1: { rcl: 2, progress: 10, progressTotal: 45000, energy: 300, energyCapacity: 550 } },
+  rooms: {
+    W1N1: {
+      rcl: 2,
+      progress: 10,
+      progressTotal: 45000,
+      energy: 300,
+      energyCapacity: 550,
+      storedEnergy: 1000,
+    },
+  },
 };
 
 const setup = (historySize: number) => {
