@@ -1,4 +1,5 @@
 import type { CpuClock } from "./cpu-clock";
+import type { ProfileSection } from "./profile-section";
 import type { TickProfile } from "./tick-profile";
 
 /**
@@ -7,7 +8,7 @@ import type { TickProfile } from "./tick-profile";
  */
 export class TickProfiler {
   private readonly clock: CpuClock;
-  private sections: Record<string, number> = {};
+  private sections: Partial<Record<ProfileSection, number>> = {};
   private last: TickProfile | undefined;
 
   constructor(clock: CpuClock) {
@@ -19,7 +20,7 @@ export class TickProfiler {
   }
 
   /** Exécute `section` et additionne son CPU sous `name`, même si elle lève une exception. */
-  measure(name: string, section: () => void): void {
+  measure(name: ProfileSection, section: () => void): void {
     const start = this.clock.used();
     try {
       section();

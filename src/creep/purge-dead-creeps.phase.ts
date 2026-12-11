@@ -1,10 +1,11 @@
 import type { Phase } from "../kernel/phase";
+import { ProfileSection } from "../kernel/profile-section";
 import { LogEvent } from "../log/log-event";
 import type { Logger } from "../log/logger";
 import type { CreepRepository } from "./creep.repository";
 
 export class PurgeDeadCreepsPhase implements Phase {
-  readonly name = "purge-dead-creeps";
+  readonly name = ProfileSection.PurgeDeadCreeps;
 
   private readonly creeps: CreepRepository;
   private readonly log: Logger;

@@ -3,6 +3,7 @@ import { PurgeDeadCreepsPhase } from "./creep/purge-dead-creeps.phase";
 import { CpuClockImpl } from "./kernel/cpu-clock.impl";
 import { Kernel } from "./kernel/kernel";
 import { MemoryAdapter } from "./kernel/memory.adapter";
+import { ProfileSection } from "./kernel/profile-section";
 import { TickProfiler } from "./kernel/tick-profiler";
 import { ConsoleLogSink } from "./log/console.log-sink";
 import type { LogConfig } from "./log/log-config";
@@ -30,7 +31,7 @@ let firstTick = true;
 
 export const loop = (): void => {
   profiler.beginTick();
-  profiler.measure("memory.parse", () => {
+  profiler.measure(ProfileSection.MemoryParse, () => {
     memory.parse();
   });
   logWriter.beginTick(Game.time, logConfigRepository.get());

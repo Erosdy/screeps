@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { ProfileSection } from "../src/kernel/profile-section";
 import { TickProfiler } from "../src/kernel/tick-profiler";
 import { FakeCpuClock } from "./fake-cpu-clock";
 
@@ -9,16 +10,19 @@ describe("TickProfiler", () => {
     clock.advance(0.5); // overhead avant la boucle
 
     profiler.beginTick();
-    profiler.measure("memory.parse", () => {
+    profiler.measure(ProfileSection.MemoryParse, () => {
       clock.advance(2);
     });
-    profiler.measure("purge", () => {
+    profiler.measure(ProfileSection.PurgeDeadCreeps, () => {
       clock.advance(1);
     });
     clock.advance(0.25);
     profiler.endTick();
 
-    expect(profiler.lastTick()).toEqual({ sections: { "memory.parse": 2, purge: 1 }, total: 3.75 });
+    expect(profiler.lastTick()).toEqual({
+      sections: { [ProfileSection.MemoryParse]: 2, [ProfileSection.PurgeDeadCreeps]: 1 },
+      total: 3.75,
+    });
   });
 
   it("mesure une section qui lève une exception, puis la propage", () => {
@@ -27,14 +31,14 @@ describe("TickProfiler", () => {
     profiler.beginTick();
 
     expect(() => {
-      profiler.measure("boom", () => {
+      profiler.measure(ProfileSection.MemoryParse, () => {
         clock.advance(3);
         throw new Error("kaboom");
       });
     }).toThrow("kaboom");
     profiler.endTick();
 
-    expect(profiler.lastTick()?.sections).toEqual({ boom: 3 });
+    expect(profiler.lastTick()?.sections).toEqual({ [ProfileSection.MemoryParse]: 3 });
   });
 
   it("repart de zéro à chaque tick et n'expose que le dernier tick terminé", () => {
@@ -43,17 +47,17 @@ describe("TickProfiler", () => {
     expect(profiler.lastTick()).toBeUndefined();
 
     profiler.beginTick();
-    profiler.measure("a", () => {
+    profiler.measure(ProfileSection.MemoryParse, () => {
       clock.advance(1);
     });
     profiler.endTick();
     profiler.beginTick();
-    profiler.measure("b", () => {
+    profiler.measure(ProfileSection.PurgeDeadCreeps, () => {
       clock.advance(1);
     });
 
-    expect(profiler.lastTick()?.sections).toEqual({ a: 1 });
+    expect(profiler.lastTick()?.sections).toEqual({ [ProfileSection.MemoryParse]: 1 });
     profiler.endTick();
-    expect(profiler.lastTick()?.sections).toEqual({ b: 1 });
+    expect(profiler.lastTick()?.sections).toEqual({ [ProfileSection.PurgeDeadCreeps]: 1 });
   });
 });

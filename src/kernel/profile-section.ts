@@ -1,0 +1,10 @@
+/**
+ * Catalogue des sections mesurées par le profiler : les phases et ce qui tourne autour.
+ * Ces noms deviendront les clés des métriques CPU, donc ils doivent rester stables.
+ */
+export const ProfileSection = {
+  /** Parse de `Memory`, déclenché en début de boucle. */
+  MemoryParse: "memory.parse",
+  PurgeDeadCreeps: "purge-dead-creeps",
+} as const;
+export type ProfileSection = (typeof ProfileSection)[keyof typeof ProfileSection];
