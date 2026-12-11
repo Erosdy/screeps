@@ -1,4 +1,5 @@
-import type { Logger } from "./logger";
+import { LogEvent } from "../log/log-event";
+import type { Logger } from "../log/logger";
 import type { Phase } from "./phase";
 
 /**
@@ -19,8 +20,11 @@ export class Kernel {
       try {
         phase.run();
       } catch (error: unknown) {
-        const detail = error instanceof Error ? (error.stack ?? error.message) : String(error);
-        this.log(`[kernel] la phase "${phase.name}" a échoué : ${detail}`);
+        this.log.error(LogEvent.PhaseFailed, {
+          phase: phase.name,
+          err: error instanceof Error ? error.message : String(error),
+          stack: error instanceof Error ? error.stack : undefined,
+        });
       }
     }
   }

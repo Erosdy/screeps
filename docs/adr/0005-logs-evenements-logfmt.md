@@ -1,0 +1,28 @@
+# 0005 — Logs : événements nommés en logfmt
+
+**Statut :** accepté (décembre 2026)
+
+## Contexte
+
+On veut pouvoir répondre aux questions qu'on se pose quand ça casse (« pourquoi cette phase plante, et depuis quel tick ? »), d'abord dans la console du jeu, puis dans Loki (#7). Chaque ligne de console coûte du CPU.
+
+## Décision
+
+- Un log est un **événement** : un identifiant stable (`phase.failed`, `creep.purged`) suivi de champs à plat. Pas de phrase libre : on filtre sur l'identifiant, et le texte ne change pas sous nos pieds.
+- Les identifiants sont déclarés dans un catalogue unique, `LogEvent` (`src/log/log-event.ts`), et le `Logger` n'accepte qu'eux : pas de faute de frappe possible, et la liste complète se lit au même endroit.
+- Format **logfmt** (`t=12 lvl=info evt=creep.purged creep=Bob`) : plus court que JSON, lisible dans la console, parsé nativement par Loki.
+- Champs toujours présents : `t` (tick), `lvl`, `evt`. Le contexte s'ajoute au cas par cas ou se lie une fois avec `logger.with({ ... })`. Les identifiants de corrélation (`creep`, `ticketId`) sont des champs comme les autres.
+- Niveaux `error`, `warn`, `info`, `debug`. Config par défaut en dur dans `main.ts`, surchargeable à chaud depuis la console : `Memory.log = { level: "debug", maxLinesPerTick: 50, sinks: ["console"] }`. Un champ invalide retombe sur son défaut.
+- Plafond de lignes par tick (20 par défaut) : le surplus est compté et résumé par un `log.dropped`. Un tick normal ne devrait écrire aucune ligne.
+- Les sorties sont interchangeables (`sinks`). Seule la console existe ; une sortie memory segment viendra avec #7.
+- Ce qui évolue en continu (CPU, bucket, énergie) est une **métrique**, pas un log.
+
+## Événements
+
+| Événement           | Niveau | Question à laquelle il répond                            |
+| ------------------- | ------ | -------------------------------------------------------- |
+| `phase.failed`      | error  | Pourquoi cette phase plante, et depuis quel tick ?       |
+| `global.reset`      | info   | Est-ce que mon dernier merge tourne vraiment ? (`build`) |
+| `creep.purged`      | info   | Quand ce creep a-t-il disparu ?                          |
+| `log.level.changed` | info   | Pourquoi je ne vois plus (ou soudain) mes logs debug ?   |
+| `log.dropped`       | warn   | Est-ce qu'on a perdu des logs ce tick-là ?               |

@@ -1,0 +1,17 @@
+/**
+ * Catalogue des événements de log. Un nom passe par ici pour être loggé : pas de faute de frappe
+ * possible, et on voit d'un coup d'œil tout ce qu'on peut filtrer dans Loki. Voir l'ADR 0005.
+ */
+export const LogEvent = {
+  /** Une phase a levé une exception ; les suivantes ont quand même tourné. */
+  PhaseFailed: "phase.failed",
+  /** Premier tick après un global reset, avec le hash du build qui tourne. */
+  GlobalReset: "global.reset",
+  /** La mémoire d'un creep mort a été nettoyée. */
+  CreepPurged: "creep.purged",
+  /** Le seuil de log a changé via `Memory.log`. */
+  LogLevelChanged: "log.level.changed",
+  /** Le plafond de lignes du tick a été atteint ; `n` lignes ont été perdues. */
+  LogDropped: "log.dropped",
+} as const;
+export type LogEvent = (typeof LogEvent)[keyof typeof LogEvent];
