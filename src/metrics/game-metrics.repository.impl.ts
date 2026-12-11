@@ -17,6 +17,11 @@ export class GameMetricsRepositoryImpl implements GameMetricsRepository {
         };
       }
     }
-    return { bucket: Game.cpu.bucket, creeps: Object.keys(Game.creeps).length, rooms };
+    return {
+      bucket: Game.cpu.bucket,
+      cpuLimit: Game.cpu.limit,
+      creeps: Object.keys(Game.creeps).length,
+      rooms,
+    };
   }
 }
