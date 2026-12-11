@@ -15,7 +15,8 @@ export class PurgeDeadCreepsPhase implements Phase {
   }
 
   run(): void {
-    for (const creep of this.creeps.purgeDead()) {
+    const purged = this.creeps.purgeDead();
+    for (const creep of purged) {
       this.log.info(LogEvent.CreepPurged, { creep });
     }
   }
