@@ -11,6 +11,8 @@ export const LogEvent = {
   CreepPurged: "creep.purged",
   /** Le seuil de log a changé via `Memory.log`. */
   LogLevelChanged: "log.level.changed",
+  /** La collecte ou la publication des métriques a planté : plus de données côté Grafana. */
+  MetricsFailed: "metrics.failed",
   /** Le plafond de lignes du tick a été atteint ; `n` lignes ont été perdues. */
   LogDropped: "log.dropped",
 } as const;

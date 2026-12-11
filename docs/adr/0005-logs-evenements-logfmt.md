@@ -25,4 +25,5 @@ On veut pouvoir répondre aux questions qu'on se pose quand ça casse (« pourqu
 | `global.reset`      | info   | Est-ce que mon dernier merge tourne vraiment ? (`build`) |
 | `creep.purged`      | info   | Quand ce creep a-t-il disparu ?                          |
 | `log.level.changed` | info   | Pourquoi je ne vois plus (ou soudain) mes logs debug ?   |
+| `metrics.failed`    | error  | Pourquoi Grafana n'a plus de données ?                   |
 | `log.dropped`       | warn   | Est-ce qu'on a perdu des logs ce tick-là ?               |
