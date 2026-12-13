@@ -26,7 +26,7 @@ La v1 séparait le **need** (l'expression d'un besoin) du **ticket** (la tâche 
   - upgrade : autant de tickets que de creeps, pour qu'aucun creep ne reste sans rien faire.
 - Ids déterministes : `<type>:<cibleId>:<index>` (`build:5f3a…:0`, `build:5f3a…:1`). Quand un besoin diminue, les tickets aux index les plus grands disparaissent en premier.
 - Priorités, du plus urgent au moins urgent : fill (spawn et extensions), build, upgrade.
-- Les tickets sont recalculés à chaque tick. Le cache heap prévu par l'ADR 0004 ne viendra qu'après mesure.
+- Les needs et les tickets sont recalculés à chaque tick. À RCL 1-2, une room ne compte qu'une poignée de structures, et `room.find` est déjà mis en cache par le moteur pendant le tick. Le calcul a sa propre section dans le profiler dès la première PR, pour suivre son coût CPU dans Grafana. S'il devient significatif, on passe au cache heap prévu par l'ADR 0004, invalidé par événement (structure construite, chantier posé…) avec un TTL en filet de sécurité.
 - **Un ticket est terminé quand il n'est plus produit par le planner** : c'est le monde qui le dit, plus la dernière action du behaviour tree.
 
 ### Assignation
@@ -41,7 +41,8 @@ La v1 séparait le **need** (l'expression d'un besoin) du **ticket** (la tâche 
 ### Creeps polyvalents et énergie
 
 - Tous les creeps ont le même corps (`WORK, CARRY, MOVE` tant que l'énergie le limite) et savent tout faire.
-- **Un creep qui a besoin d'énergie va la récolter lui-même.** La récolte n'est pas un ticket : c'est un sous-arbre commun à tous les métiers (« vide ? va récolter jusqu'à être plein, puis fais ton ticket »).
+- **Un creep qui a besoin d'énergie va la récolter lui-même.** La récolte n'est pas un ticket.
+- Tous les creeps suivent donc le même cycle : récolter, transporter, consommer. Un seul behaviour tree le porte (« vide ? va récolter jusqu'à être plein, puis va à la cible du ticket et consomme »). Seule la dernière action dépend du type de ticket : `transfer`, `build` ou `upgradeController`.
 - Le creep choisit la source la plus proche qui a encore une case libre, recalculée à chaque tick.
 - Les mineurs statiques et les transporteurs (#13) introduiront des creeps spécialisés : « la source X doit être minée » deviendra alors un need, et la récolte un ticket.
 
