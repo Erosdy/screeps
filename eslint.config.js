@@ -9,7 +9,11 @@ export default tseslint.config(
     extends: [tseslint.configs.strictTypeChecked, tseslint.configs.stylisticTypeChecked],
     languageOptions: {
       parserOptions: {
-        projectService: true,
+        projectService: {
+          // `vitest.config.ts` est hors de `tsconfig.json` (réservé à `src/`) : on le rattache à la config des tests.
+          allowDefaultProject: ["vitest.config.ts"],
+          defaultProject: "test/tsconfig.json",
+        },
         tsconfigRootDir: import.meta.dirname,
       },
     },

@@ -29,5 +29,8 @@
     "forceConsistentCasingInFileNames": true,
     "skipLibCheck": true
   },
-  "include": ["src", "test", "vitest.config.ts"]
+  // Uniquement le code du bot : les types des tests (vitest, Node) tirent une `lib` plus récente
+  // qui s'appliquerait à tout le programme et masquerait les API absentes du runtime (#22).
+  // Les tests sont vérifiés par `test/tsconfig.json`.
+  "include": ["src"]
 }

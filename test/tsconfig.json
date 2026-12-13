@@ -1,0 +1,7 @@
+{
+  // Tests et configuration des outils. `src/` est inclus parce que les tests l'importent,
+  // mais c'est `tsconfig.json` à la racine qui garantit que `src/` reste compatible
+  // avec le runtime Screeps (#22).
+  "extends": "../tsconfig.json",
+  "include": [".", "../src", "../vitest.config.ts"]
+}
