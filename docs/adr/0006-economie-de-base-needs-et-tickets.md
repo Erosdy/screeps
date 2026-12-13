@@ -1,0 +1,73 @@
+# 0006 — Économie de base : needs, tickets et creeps polyvalents
+
+**Statut :** proposé (décembre 2026)
+
+## Contexte
+
+Jalon « Économie de base » (#11) : une colonie qui passe seule de RCL 1 à RCL 2. L'ADR 0004 pose que les tickets sont déduits du monde. Reste à décider comment un besoin devient du travail pour un ou plusieurs creeps, et comment les creeps s'organisent tant qu'ils sont tous identiques.
+
+La v1 séparait le **need** (l'expression d'un besoin) du **ticket** (la tâche qu'un creep exécute). On garde cette idée : c'est l'endroit où l'on décide combien de creeps travaillent sur un même besoin. Ce qui coûtait cher en v1, c'était de persister et de synchroniser les deux couches dans `Memory`, pas leur séparation.
+
+## Décision
+
+### Need : ce dont la colonie a besoin
+
+- Un need dit **quoi**, jamais **qui** ni **combien de creeps** : « l'extension X manque de 50 énergie », « le chantier Y a besoin de 3000 points », « le controller doit être upgradé ».
+- Une source de needs par type (`FillNeedSource`, `BuildNeedSource`, `UpgradeNeedSource`) lit le monde via les repositories.
+- Les needs sont recalculés à chaque tick et ne sont stockés nulle part.
+
+### Ticket : le travail d'un creep
+
+- Un `TicketPlanner` transforme les needs en tickets. Il décide du nombre de tickets, de leur taille et de leur priorité.
+- **Un ticket = un creep.** Plusieurs creeps sur un besoin, c'est plusieurs tickets.
+- Règles de découpage pour ce jalon :
+  - fill : un ticket par tranche de 50 énergie manquante (la capacité d'un creep de base) ;
+  - build : un ticket par tranche de 50 points restants, au plus 3 par chantier ;
+  - upgrade : autant de tickets que de creeps, pour qu'aucun creep ne reste sans rien faire.
+- Ids déterministes : `<type>:<cibleId>:<index>` (`build:5f3a…:0`, `build:5f3a…:1`). Quand un besoin diminue, les tickets aux index les plus grands disparaissent en premier.
+- Priorités, du plus urgent au moins urgent : fill (spawn et extensions), build, upgrade.
+- Les tickets sont recalculés à chaque tick. Le cache heap prévu par l'ADR 0004 ne viendra qu'après mesure.
+- **Un ticket est terminé quand il n'est plus produit par le planner** : c'est le monde qui le dit, plus la dernière action du behaviour tree.
+
+### Assignation
+
+- L'assignation creep → ticket est la seule décision persistée : `Memory.creeps[nom].ticketId`.
+- Chaque tick, l'`AssignerService` :
+  1. libère les assignations dont le ticket n'existe plus (besoin satisfait ou réduit) ;
+  2. donne à chaque creep libre le ticket libre de plus haute priorité, le plus proche à priorité égale (distance à vol d'oiseau, pas de pathfinding).
+- Un creep garde son ticket jusqu'à ce qu'il disparaisse : pas de préemption pour l'instant.
+- Les assignations des creeps morts disparaissent avec leur mémoire (`PurgeDeadCreepsPhase`).
+
+### Creeps polyvalents et énergie
+
+- Tous les creeps ont le même corps (`WORK, CARRY, MOVE` tant que l'énergie le limite) et savent tout faire.
+- **Un creep qui a besoin d'énergie va la récolter lui-même.** La récolte n'est pas un ticket : c'est un sous-arbre commun à tous les métiers (« vide ? va récolter jusqu'à être plein, puis fais ton ticket »).
+- Le creep choisit la source la plus proche qui a encore une case libre, recalculée à chaque tick.
+- Les mineurs statiques et les transporteurs (#13) introduiront des creeps spécialisés : « la source X doit être minée » deviendra alors un need, et la récolte un ticket.
+
+### Spawn
+
+- Population minimale : le nombre de cases praticables autour des sources de la room. Ça évite les creeps inactifs faute de place pour récolter.
+- Le spawn piloté par le volume de tickets en attente viendra avec l'économie stationnaire (#13).
+
+### Ordre des phases
+
+1. Purge des creeps morts.
+2. Calcul des needs, puis des tickets.
+3. Assignation.
+4. Spawn.
+5. Exécution des behaviour trees.
+
+## Alternatives rejetées
+
+- **Fusionner need et ticket** : plus court, mais la source d'un besoin devrait décider du nombre de creeps, ce qui n'est pas son rôle.
+- **Ticket partagé avec une capacité (n creeps par ticket)** : un seul objet par besoin, mais l'assignation doit compter les places restantes. Plusieurs tickets d'un creep chacun gardent l'assignation triviale.
+- **Récolte en ticket dès RCL 1** : demande des containers ou de la logistique au sol, hors de portée à ce stade.
+- **Persister needs et tickets dans `Memory`** : c'est ce qui a rendu la v1 lente et incohérente.
+
+## Conséquences
+
+- Chaque règle (source de needs, découpage, assignation) se teste seule, sans `Game`.
+- Les behaviour trees reçoivent le creep et son ticket en contexte ; ils ne lisent pas les repositories.
+- Le choix de source recalculé à chaque tick peut faire hésiter un creep entre deux sources. On le persistera dans sa mémoire si on l'observe.
+- L'upgrade reçoit tous les creeps qui n'ont rien d'autre à faire. On le bridera si le controller absorbe l'énergie dont le spawn a besoin.
