@@ -1,0 +1,22 @@
+import type { TicketId } from "./ticket-id";
+import type { TicketPriority } from "./ticket-priority";
+import type { TicketType } from "./ticket-type";
+
+interface TicketBase<T extends TicketType> {
+  readonly id: TicketId;
+  readonly type: T;
+  readonly priority: TicketPriority;
+}
+
+/** Apporter une charge d'énergie à un spawn ou une extension. */
+export interface FillTicket extends TicketBase<typeof TicketType.Fill> {
+  readonly targetId: Id<StructureSpawn | StructureExtension>;
+}
+
+/** Upgrader le controller. */
+export interface UpgradeTicket extends TicketBase<typeof TicketType.Upgrade> {
+  readonly targetId: Id<StructureController>;
+}
+
+/** Le travail d'un creep : un ticket = un creep (ADR 0006). */
+export type Ticket = FillTicket | UpgradeTicket;

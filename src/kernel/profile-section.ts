@@ -6,5 +6,6 @@ export const ProfileSection = {
   /** Parse de `Memory`, déclenché en début de boucle. */
   MemoryParse: "memory.parse",
   PurgeDeadCreeps: "purge-dead-creeps",
+  PlanTickets: "plan-tickets",
 } as const;
 export type ProfileSection = (typeof ProfileSection)[keyof typeof ProfileSection];

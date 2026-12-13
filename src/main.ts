@@ -14,6 +14,13 @@ import { LoggerImpl } from "./log/logger.impl";
 import { GameMetricsRepositoryImpl } from "./metrics/game-metrics.repository.impl";
 import { MetricsSegmentRepositoryImpl } from "./metrics/metrics-segment.repository.impl";
 import { MetricsService } from "./metrics/metrics.service";
+import { FillNeedSource } from "./need/fill-need.source";
+import { UpgradeNeedSource } from "./need/upgrade-need.source";
+import { ControllerRepositoryImpl } from "./room/controller.repository.impl";
+import { EnergyStructureRepositoryImpl } from "./room/energy-structure.repository.impl";
+import { PlanTicketsPhase } from "./ticket/plan-tickets.phase";
+import { TicketBoard } from "./ticket/ticket-board";
+import { TicketPlanner } from "./ticket/ticket-planner.service";
 
 // Composition root : tout le câblage se fait ici, une seule fois par global
 // (au chargement du module, donc après chaque global reset).
@@ -31,7 +38,20 @@ const metrics = new MetricsService(new GameMetricsRepositoryImpl(), new MetricsS
 
 const creepRepository = new CreepRepositoryImpl();
 
-const kernel = new Kernel([new PurgeDeadCreepsPhase(creepRepository, logger)], profiler, logger);
+const ticketBoard = new TicketBoard();
+const needSources = [
+  new FillNeedSource(new EnergyStructureRepositoryImpl()),
+  new UpgradeNeedSource(new ControllerRepositoryImpl()),
+];
+
+const kernel = new Kernel(
+  [
+    new PurgeDeadCreepsPhase(creepRepository, logger),
+    new PlanTicketsPhase(needSources, new TicketPlanner(), creepRepository, ticketBoard),
+  ],
+  profiler,
+  logger,
+);
 
 let firstTick = true;
 
