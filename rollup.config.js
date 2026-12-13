@@ -24,6 +24,8 @@ export default {
     typescript({
       tsconfig: "./tsconfig.json",
       noEmit: false,
+      // Une erreur de type fait échouer le build au lieu d'un simple avertissement (#22).
+      noEmitOnError: true,
       outDir: "dist",
       rootDir: "src",
     }),
