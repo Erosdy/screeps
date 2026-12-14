@@ -13,7 +13,8 @@ export class FillNeedSource implements NeedSource {
 
   collect(): Need[] {
     const needs: Need[] = [];
-    for (const structure of this.structures.findAll()) {
+    const structures = this.structures.findAll();
+    for (const structure of structures) {
       if (structure.missing > 0) {
         needs.push({
           type: TicketType.Fill,

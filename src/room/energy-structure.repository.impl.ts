@@ -5,11 +5,13 @@ import type { EnergyStructureRepository } from "./energy-structure.repository";
 export class EnergyStructureRepositoryImpl implements EnergyStructureRepository {
   findAll(): EnergyStructure[] {
     const structures: EnergyStructure[] = [];
-    for (const room of Object.values(Game.rooms)) {
+    const rooms = Object.values(Game.rooms);
+    for (const room of rooms) {
       if (room.controller?.my !== true) {
         continue;
       }
-      for (const structure of room.find(FIND_MY_STRUCTURES)) {
+      const owned = room.find(FIND_MY_STRUCTURES);
+      for (const structure of owned) {
         if (structure.structureType === STRUCTURE_SPAWN || structure.structureType === STRUCTURE_EXTENSION) {
           structures.push({
             id: structure.id,

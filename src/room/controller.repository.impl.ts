@@ -5,7 +5,8 @@ import type { OwnedController } from "./owned-controller";
 export class ControllerRepositoryImpl implements ControllerRepository {
   findOwned(): OwnedController[] {
     const controllers: OwnedController[] = [];
-    for (const room of Object.values(Game.rooms)) {
+    const rooms = Object.values(Game.rooms);
+    for (const room of rooms) {
       const controller = room.controller;
       if (controller?.my === true) {
         controllers.push({ id: controller.id, roomName: room.name });
