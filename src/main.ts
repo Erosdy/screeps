@@ -1,3 +1,6 @@
+import { AssignTicketsPhase } from "./assignment/assign-tickets.phase";
+import { AssignerService } from "./assignment/assigner.service";
+import { AssignmentRepositoryImpl } from "./assignment/assignment.repository.impl";
 import { CreepRepositoryImpl } from "./creep/creep.repository.impl";
 import { PurgeDeadCreepsPhase } from "./creep/purge-dead-creeps.phase";
 import { CpuClockImpl } from "./kernel/cpu-clock.impl";
@@ -52,6 +55,7 @@ const kernel = new Kernel(
   [
     new PurgeDeadCreepsPhase(creepRepository, logger),
     new PlanTicketsPhase(needSources, ticketPlanner, creepRepository, ticketBoard),
+    new AssignTicketsPhase(ticketBoard, new AssignerService(new AssignmentRepositoryImpl(), logger)),
   ],
   profiler,
   logger,

@@ -27,3 +27,5 @@ On veut pouvoir répondre aux questions qu'on se pose quand ça casse (« pourqu
 | `log.level.changed` | info   | Pourquoi je ne vois plus (ou soudain) mes logs debug ?   |
 | `metrics.failed`    | error  | Pourquoi Grafana n'a plus de données ?                   |
 | `log.dropped`       | warn   | Est-ce qu'on a perdu des logs ce tick-là ?               |
+| `ticket.assigned`   | debug  | Pourquoi ce creep fait des allers-retours ?              |
+| `ticket.released`   | debug  | Pourquoi ce creep fait des allers-retours ?              |

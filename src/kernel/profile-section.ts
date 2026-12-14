@@ -7,5 +7,6 @@ export const ProfileSection = {
   MemoryParse: "memory.parse",
   PurgeDeadCreeps: "purge-dead-creeps",
   PlanTickets: "plan-tickets",
+  AssignTickets: "assign-tickets",
 } as const;
 export type ProfileSection = (typeof ProfileSection)[keyof typeof ProfileSection];
