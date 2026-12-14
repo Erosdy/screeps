@@ -4,6 +4,7 @@ import { CpuClockImpl } from "./kernel/cpu-clock.impl";
 import { Kernel } from "./kernel/kernel";
 import { MemoryAdapter } from "./kernel/memory.adapter";
 import { ProfileSection } from "./kernel/profile-section";
+import type { TickProfile } from "./kernel/tick-profile";
 import { TickProfiler } from "./kernel/tick-profiler";
 import { ConsoleLogSink } from "./log/console.log-sink";
 import type { LogConfig } from "./log/log-config";
@@ -60,7 +61,7 @@ let firstTick = true;
 
 // Hors du Kernel car il faut le profil complet du tick ; une erreur ici ne doit pas tuer la boucle.
 const recordMetrics = (): void => {
-  const profile = profiler.lastTick();
+  const profile: TickProfile | undefined = profiler.lastTick();
   if (profile === undefined) {
     return;
   }

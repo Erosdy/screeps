@@ -18,13 +18,13 @@ export class LogConfigRepositoryImpl implements LogConfigRepository {
   }
 
   get(): LogConfig {
-    const override = Memory.log;
+    const override: unknown = Memory.log;
     if (!isRecord(override)) {
       return this.defaults;
     }
-    const level = override["level"];
-    const maxLinesPerTick = override["maxLinesPerTick"];
-    const sinks = override["sinks"];
+    const level: unknown = override["level"];
+    const maxLinesPerTick: unknown = override["maxLinesPerTick"];
+    const sinks: unknown = override["sinks"];
     return {
       level: isLogLevel(level) ? level : this.defaults.level,
       maxLinesPerTick:

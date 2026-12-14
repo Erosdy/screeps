@@ -13,7 +13,7 @@ const reserve = (room: Room): { stored: number; capacity: number } => {
   if (room.terminal !== undefined) {
     stores.push(room.terminal);
   }
-  const structures = room.find(FIND_STRUCTURES);
+  const structures: AnyStructure[] = room.find(FIND_STRUCTURES);
   for (const structure of structures) {
     if (structure.structureType === STRUCTURE_CONTAINER) {
       stores.push(structure);
@@ -31,9 +31,9 @@ const reserve = (room: Room): { stored: number; capacity: number } => {
 export class GameMetricsRepositoryImpl implements GameMetricsRepository {
   read(): GameMetrics {
     const rooms: Record<string, RoomMetrics> = {};
-    const visibleRooms = Object.values(Game.rooms);
+    const visibleRooms: Room[] = Object.values(Game.rooms);
     for (const room of visibleRooms) {
-      const controller = room.controller;
+      const controller: StructureController | undefined = room.controller;
       if (controller?.my === true) {
         const { stored, capacity } = reserve(room);
         rooms[room.name] = {

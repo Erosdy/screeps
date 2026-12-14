@@ -28,9 +28,9 @@ export class MetricsService {
 
   record(time: number, profile: TickProfile): void {
     const sections: Partial<Record<ProfileSection, number>> = {};
-    const names = Object.values(ProfileSection);
+    const names: ProfileSection[] = Object.values(ProfileSection);
     for (const name of names) {
-      const cpu = profile.sections[name];
+      const cpu: number | undefined = profile.sections[name];
       if (cpu !== undefined) {
         sections[name] = round(cpu);
       }

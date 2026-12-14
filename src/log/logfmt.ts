@@ -15,9 +15,9 @@ const formatValue = (value: string | number | boolean): string => {
 // Boucle plutôt que `flatMap` : absent de la cible ES2018 du runtime Screeps.
 export const formatLogfmt = (fields: LogFields): string => {
   const pairs: string[] = [];
-  const keys = Object.keys(fields);
+  const keys: string[] = Object.keys(fields);
   for (const key of keys) {
-    const value = fields[key];
+    const value: string | number | boolean | undefined = fields[key];
     if (value !== undefined) {
       pairs.push(`${key}=${formatValue(value)}`);
     }
