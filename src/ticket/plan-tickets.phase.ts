@@ -32,6 +32,7 @@ export class PlanTicketsPhase implements Phase {
     for (const source of this.sources) {
       needs.push(...source.collect());
     }
-    this.board.replace(this.planner.plan(needs, this.creeps.count()));
+    const context = { creepCount: this.creeps.count() };
+    this.board.replace(this.planner.plan(needs, context));
   }
 }

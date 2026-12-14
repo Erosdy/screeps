@@ -3,6 +3,10 @@ import type { Need } from "../src/need/need";
 import { PlanTicketsPhase } from "../src/ticket/plan-tickets.phase";
 import { TicketBoard } from "../src/ticket/ticket-board";
 import { TicketPlanner } from "../src/ticket/ticket-planner.service";
+import { FillTicketSplitter } from "../src/ticket/fill-ticket.splitter";
+import { UpgradeTicketSplitter } from "../src/ticket/upgrade-ticket.splitter";
+
+const planner = () => new TicketPlanner(new FillTicketSplitter(), new UpgradeTicketSplitter());
 
 // ids factices : cast sans risque dans un test
 const fill: Need = {
@@ -18,7 +22,7 @@ describe("PlanTicketsPhase", () => {
     const board = new TicketBoard();
     const phase = new PlanTicketsPhase(
       [{ collect: () => [fill] }, { collect: () => [upgrade] }],
-      new TicketPlanner(),
+      planner(),
       { purgeDead: () => [], count: () => 1 },
       board,
     );
@@ -33,7 +37,7 @@ describe("PlanTicketsPhase", () => {
     let needs: Need[] = [fill];
     const phase = new PlanTicketsPhase(
       [{ collect: () => needs }],
-      new TicketPlanner(),
+      planner(),
       { purgeDead: () => [], count: () => 0 },
       board,
     );

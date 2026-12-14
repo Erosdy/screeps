@@ -21,6 +21,8 @@ import { EnergyStructureRepositoryImpl } from "./room/energy-structure.repositor
 import { PlanTicketsPhase } from "./ticket/plan-tickets.phase";
 import { TicketBoard } from "./ticket/ticket-board";
 import { TicketPlanner } from "./ticket/ticket-planner.service";
+import { FillTicketSplitter } from "./ticket/fill-ticket.splitter";
+import { UpgradeTicketSplitter } from "./ticket/upgrade-ticket.splitter";
 
 // Composition root : tout le câblage se fait ici, une seule fois par global
 // (au chargement du module, donc après chaque global reset).
@@ -43,11 +45,12 @@ const needSources = [
   new FillNeedSource(new EnergyStructureRepositoryImpl()),
   new UpgradeNeedSource(new ControllerRepositoryImpl()),
 ];
+const ticketPlanner = new TicketPlanner(new FillTicketSplitter(), new UpgradeTicketSplitter());
 
 const kernel = new Kernel(
   [
     new PurgeDeadCreepsPhase(creepRepository, logger),
-    new PlanTicketsPhase(needSources, new TicketPlanner(), creepRepository, ticketBoard),
+    new PlanTicketsPhase(needSources, ticketPlanner, creepRepository, ticketBoard),
   ],
   profiler,
   logger,

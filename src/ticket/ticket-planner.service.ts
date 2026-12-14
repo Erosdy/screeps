@@ -1,48 +1,35 @@
-import type { Need } from "../need/need";
+import type { FillNeed, Need, UpgradeNeed } from "../need/need";
+import type { PlanningContext } from "./planning-context";
 import type { Ticket } from "./ticket";
-import { ticketId } from "./ticket-id";
-import { TicketPriority } from "./ticket-priority";
+import type { TicketSplitter } from "./ticket-splitter";
 import { TicketType } from "./ticket-type";
 
-/** Énergie portée par un creep de base (`WORK, CARRY, MOVE`) : la taille d'un ticket fill. */
-const FILL_UNIT = 50;
-
 /**
- * Transforme les needs en tickets : décide combien de creeps travaillent sur chaque besoin
- * (ADR 0006). Les index partent de 0 : quand un besoin diminue, ce sont les tickets aux plus
- * grands index qui disparaissent.
+ * Transforme les needs en tickets en confiant chaque need au splitter de son type (ADR 0006).
  */
 export class TicketPlanner {
-  plan(needs: readonly Need[], creepCount: number): Ticket[] {
+  private readonly fill: TicketSplitter<FillNeed>;
+  private readonly upgrade: TicketSplitter<UpgradeNeed>;
+
+  constructor(fill: TicketSplitter<FillNeed>, upgrade: TicketSplitter<UpgradeNeed>) {
+    this.fill = fill;
+    this.upgrade = upgrade;
+  }
+
+  plan(needs: readonly Need[], context: PlanningContext): Ticket[] {
     const tickets: Ticket[] = [];
     for (const need of needs) {
-      switch (need.type) {
-        case TicketType.Fill: {
-          const count = Math.ceil(need.missing / FILL_UNIT);
-          for (let index = 0; index < count; index++) {
-            tickets.push({
-              id: ticketId(need.type, need.targetId, index),
-              type: need.type,
-              targetId: need.targetId,
-              priority: TicketPriority.Fill,
-            });
-          }
-          break;
-        }
-        case TicketType.Upgrade: {
-          // Autant de tickets que de creeps : un creep sans autre travail ne reste jamais inactif.
-          for (let index = 0; index < creepCount; index++) {
-            tickets.push({
-              id: ticketId(need.type, need.targetId, index),
-              type: need.type,
-              targetId: need.targetId,
-              priority: TicketPriority.Upgrade,
-            });
-          }
-          break;
-        }
-      }
+      tickets.push(...this.split(need, context));
     }
     return tickets;
+  }
+
+  private split(need: Need, context: PlanningContext): Ticket[] {
+    switch (need.type) {
+      case TicketType.Fill:
+        return this.fill.split(need, context);
+      case TicketType.Upgrade:
+        return this.upgrade.split(need, context);
+    }
   }
 }
