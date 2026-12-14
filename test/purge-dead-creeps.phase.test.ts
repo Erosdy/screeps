@@ -5,7 +5,7 @@ import { FakeLogger } from "./fake-logger";
 describe("PurgeDeadCreepsPhase", () => {
   it("journalise creep.purged pour chaque creep nettoyé", () => {
     const log = new FakeLogger();
-    new PurgeDeadCreepsPhase({ purgeDead: () => ["Bob", "Alice"] }, log).run();
+    new PurgeDeadCreepsPhase({ purgeDead: () => ["Bob", "Alice"], count: () => 0 }, log).run();
 
     expect(log.events).toEqual([
       { level: "info", event: "creep.purged", fields: { creep: "Bob" } },

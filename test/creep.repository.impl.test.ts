@@ -36,3 +36,15 @@ describe("CreepRepositoryImpl.purgeDead", () => {
     expect(repository.purgeDead()).toEqual(["fresh"]);
   });
 });
+
+describe("CreepRepositoryImpl.count", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("compte les creeps vivants", () => {
+    stubWorld({}, { alice: creep, bob: creep });
+
+    expect(new CreepRepositoryImpl().count()).toBe(2);
+  });
+});

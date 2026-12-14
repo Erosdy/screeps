@@ -19,4 +19,8 @@ export class CreepRepositoryImpl implements CreepRepository {
     }
     return dead;
   }
+
+  count(): number {
+    return Object.keys(Game.creeps).length;
+  }
 }
