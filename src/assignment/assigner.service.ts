@@ -4,6 +4,7 @@ import type { Ticket } from "../ticket/ticket";
 import type { AssignmentRepository } from "./assignment.repository";
 import type { CreepAssignment } from "./creep-assignment";
 import type { Position } from "./position";
+import { ReleaseReason } from "./release-reason";
 
 /** Distance retenue entre deux rooms différentes : plus loin que tout ce qui est dans la room. */
 const OTHER_ROOM_RANGE = 50;
@@ -22,12 +23,18 @@ interface FreeTicket {
   readonly pos: Position;
 }
 
+/** Un creep plein est prêt à partir avec un ticket. */
+const isFull = (creep: CreepAssignment): boolean =>
+  creep.energyCapacity > 0 && creep.energy >= creep.energyCapacity;
+
 /**
- * Répartit les tickets du tick entre les creeps (ADR 0006) :
- * 1. libère les creeps dont le ticket n'existe plus ;
- * 2. donne à chaque creep libre le ticket libre de plus haute priorité, le plus proche à
- *    priorité égale.
- * Un creep garde son ticket tant qu'il existe : pas de préemption.
+ * Répartit les tickets du tick entre les creeps (ADR 0006). Un ticket = un trajet :
+ * 1. un creep vide n'a pas de ticket, il récolte ;
+ * 2. un creep plein sans ticket prend le ticket libre de plus haute priorité, le plus proche à
+ *    priorité égale ;
+ * 3. un creep perd son ticket quand il est vide à nouveau (trajet terminé) ou quand le ticket
+ *    n'existe plus.
+ * Les priorités sont ainsi réévaluées à chaque trajet, sans interrompre un creep en route.
  * Assignations et libérations sont loggées en debug : fréquentes en temps normal, on les active
  * à chaud (`Memory.log`) pour retracer l'historique d'un creep.
  */
@@ -44,22 +51,29 @@ export class AssignerService {
     const existingIds = new Set<string>(tickets.map((ticket) => ticket.id));
     const creeps: CreepAssignment[] = this.assignments.findCreeps();
     const takenIds = new Set<string>();
-    const idleCreeps: CreepAssignment[] = [];
+    const readyCreeps: CreepAssignment[] = [];
 
     for (const creep of creeps) {
-      if (creep.ticketId !== undefined && existingIds.has(creep.ticketId)) {
-        takenIds.add(creep.ticketId);
+      const ticketId: string | undefined = creep.ticketId;
+      if (ticketId === undefined) {
+        if (isFull(creep)) {
+          readyCreeps.push(creep);
+        }
         continue;
       }
-      if (creep.ticketId !== undefined) {
-        this.assignments.release(creep.creepName);
-        this.log.debug(LogEvent.TicketReleased, { creep: creep.creepName, ticketId: creep.ticketId });
+      if (!existingIds.has(ticketId)) {
+        this.release(creep.creepName, ticketId, ReleaseReason.Gone);
+        continue;
       }
-      idleCreeps.push(creep);
+      if (creep.energy === 0) {
+        this.release(creep.creepName, ticketId, ReleaseReason.Done);
+        continue;
+      }
+      takenIds.add(ticketId);
     }
 
     const freeTickets: FreeTicket[] = this.findFreeTickets(tickets, takenIds);
-    for (const creep of idleCreeps) {
+    for (const creep of readyCreeps) {
       const best: FreeTicket | undefined = this.pickBest(creep, freeTickets);
       if (best === undefined) {
         return;
@@ -72,6 +86,11 @@ export class AssignerService {
       });
       freeTickets.splice(freeTickets.indexOf(best), 1);
     }
+  }
+
+  private release(creepName: string, ticketId: string, reason: ReleaseReason): void {
+    this.assignments.release(creepName);
+    this.log.debug(LogEvent.TicketReleased, { creep: creepName, ticketId, reason });
   }
 
   /** Les tickets que personne ne tient, dont la cible est encore visible. */

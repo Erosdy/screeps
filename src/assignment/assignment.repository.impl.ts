@@ -13,6 +13,8 @@ export class AssignmentRepositoryImpl implements AssignmentRepository {
       creepName: creep.name,
       ticketId: creep.memory.ticketId,
       pos: { x: creep.pos.x, y: creep.pos.y, roomName: creep.pos.roomName },
+      energy: creep.store.getUsedCapacity(RESOURCE_ENERGY),
+      energyCapacity: creep.store.getCapacity(RESOURCE_ENERGY),
     }));
   }
 

@@ -32,10 +32,11 @@ La v1 séparait le **need** (l'expression d'un besoin) du **ticket** (la tâche 
 ### Assignation
 
 - L'assignation creep → ticket est la seule décision persistée : `Memory.creeps[nom].ticketId`.
-- Chaque tick, l'`AssignerService` :
-  1. libère les assignations dont le ticket n'existe plus (besoin satisfait ou réduit) ;
-  2. donne à chaque creep libre le ticket libre de plus haute priorité, le plus proche à priorité égale (distance à vol d'oiseau, pas de pathfinding).
-- Un creep garde son ticket jusqu'à ce qu'il disparaisse : pas de préemption pour l'instant.
+- **Un ticket = un trajet**, comme en v1 : après une consommation, le ticket est résolu et sera régénéré si le besoin demeure. Chaque tick, l'`AssignerService` :
+  1. ne donne pas de ticket à un creep vide : il récolte ;
+  2. donne à chaque creep plein sans ticket le ticket libre de plus haute priorité, le plus proche à priorité égale (distance à vol d'oiseau, pas de pathfinding) ;
+  3. libère le ticket d'un creep redevenu vide (trajet terminé) ou dont le ticket n'existe plus (besoin satisfait ou réduit).
+- Les priorités sont réévaluées à chaque trajet, sans préemption : un creep en route n'est jamais interrompu. Sans ça, les tickets upgrade (un par creep, toujours présents) garderaient les creeps pour toujours et les fill ne seraient jamais pris.
 - Les assignations des creeps morts disparaissent avec leur mémoire (`PurgeDeadCreepsPhase`).
 
 ### Creeps polyvalents et énergie

@@ -9,10 +9,13 @@ import { FakeLogger } from "./fake-logger";
 
 const at = (x: number, y: number, roomName = "W1N1"): Position => ({ x, y, roomName });
 
-const creep = (creepName: string, pos: Position, ticketId?: string): CreepAssignment => ({
+/** Un creep plein par défaut : prêt à prendre un ticket. */
+const creep = (creepName: string, pos: Position, ticketId?: string, energy = 50): CreepAssignment => ({
   creepName,
   ticketId,
   pos,
+  energy,
+  energyCapacity: 50,
 });
 
 // ids factices : casts sans risque dans un test
@@ -33,19 +36,31 @@ const upgrade = (index = 0): Ticket => ({
 
 const targets = { near: at(11, 10), far: at(40, 40), ctrl: at(25, 25) };
 
-describe("AssignerService", () => {
-  it("donne le ticket de plus haute priorité à un creep libre", () => {
-    const repository = new FakeAssignmentRepository([creep("Bob", at(25, 24))], targets);
+const run = (
+  creeps: CreepAssignment[],
+  tickets: Ticket[],
+  log = new FakeLogger(),
+): FakeAssignmentRepository => {
+  const repository = new FakeAssignmentRepository(creeps, targets);
+  new AssignerService(repository, log).assign(tickets);
+  return repository;
+};
 
-    new AssignerService(repository, new FakeLogger()).assign([upgrade(), fill("far")]);
+describe("AssignerService", () => {
+  it("donne le ticket de plus haute priorité à un creep plein", () => {
+    const repository = run([creep("Bob", at(25, 24))], [upgrade(), fill("far")]);
 
     expect(repository.tickets.get("Bob")).toBe("fill:far:0");
   });
 
-  it("départage deux tickets de même priorité par la distance", () => {
-    const repository = new FakeAssignmentRepository([creep("Bob", at(10, 10))], targets);
+  it("ne donne pas de ticket à un creep qui n'est pas plein : il récolte", () => {
+    const repository = run([creep("Bob", at(10, 10), undefined, 20)], [fill("near")]);
 
-    new AssignerService(repository, new FakeLogger()).assign([fill("far"), fill("near")]);
+    expect(repository.tickets.get("Bob")).toBeUndefined();
+  });
+
+  it("départage deux tickets de même priorité par la distance", () => {
+    const repository = run([creep("Bob", at(10, 10))], [fill("far"), fill("near")]);
 
     expect(repository.tickets.get("Bob")).toBe("fill:near:0");
   });
@@ -55,64 +70,72 @@ describe("AssignerService", () => {
       ...targets,
       near: at(1, 1, "W2N1"),
     });
-
     new AssignerService(repository, new FakeLogger()).assign([fill("near"), fill("far")]);
 
     expect(repository.tickets.get("Bob")).toBe("fill:far:0");
   });
 
-  it("laisse un creep sur son ticket tant qu'il existe, même si un meilleur apparaît", () => {
-    const repository = new FakeAssignmentRepository([creep("Bob", at(10, 10), "upgrade:ctrl:0")], targets);
-
-    new AssignerService(repository, new FakeLogger()).assign([upgrade(), fill("near")]);
+  it("n'interrompt pas un creep en route, même si un ticket plus prioritaire apparaît", () => {
+    const repository = run([creep("Bob", at(10, 10), "upgrade:ctrl:0", 30)], [upgrade(), fill("near")]);
 
     expect(repository.tickets.get("Bob")).toBe("upgrade:ctrl:0");
   });
 
-  it("libère un creep dont le ticket a disparu et lui en donne un autre", () => {
-    const repository = new FakeAssignmentRepository([creep("Alice", at(10, 10), "fill:near:1")], targets);
+  it("libère le ticket d'un creep redevenu vide, même si le ticket existe encore", () => {
+    const log = new FakeLogger();
+    const repository = run([creep("Bob", at(10, 10), "upgrade:ctrl:0", 0)], [upgrade()], log);
 
-    new AssignerService(repository, new FakeLogger()).assign([fill("near", 0)]);
+    expect(repository.tickets.get("Bob")).toBeUndefined();
+    expect(log.events).toEqual([
+      {
+        level: "debug",
+        event: "ticket.released",
+        fields: { creep: "Bob", ticketId: "upgrade:ctrl:0", reason: "done" },
+      },
+    ]);
+  });
 
-    expect(repository.tickets.get("Alice")).toBe("fill:near:0");
+  it("libère le ticket qui a disparu", () => {
+    const log = new FakeLogger();
+    const repository = run([creep("Alice", at(10, 10), "fill:near:1", 30)], [fill("near", 0)], log);
+
+    expect(repository.tickets.get("Alice")).toBeUndefined();
+    expect(log.events).toEqual([
+      {
+        level: "debug",
+        event: "ticket.released",
+        fields: { creep: "Alice", ticketId: "fill:near:1", reason: "gone" },
+      },
+    ]);
   });
 
   it("ne donne jamais le même ticket à deux creeps", () => {
-    const repository = new FakeAssignmentRepository(
+    const repository = run(
       [creep("Bob", at(10, 10), "fill:near:0"), creep("Alice", at(10, 10))],
-      targets,
+      [fill("near", 0), upgrade()],
     );
-
-    new AssignerService(repository, new FakeLogger()).assign([fill("near", 0), upgrade()]);
 
     expect(repository.tickets.get("Bob")).toBe("fill:near:0");
     expect(repository.tickets.get("Alice")).toBe("upgrade:ctrl:0");
   });
 
   it("laisse un creep sans ticket quand il n'y en a plus de libre", () => {
-    const repository = new FakeAssignmentRepository([creep("Bob", at(10, 10), "fill:near:0")], targets);
-
-    new AssignerService(repository, new FakeLogger()).assign([]);
+    const repository = run([creep("Bob", at(10, 10))], []);
 
     expect(repository.tickets.get("Bob")).toBeUndefined();
   });
 
   it("ignore un ticket dont la cible n'est plus visible", () => {
-    const repository = new FakeAssignmentRepository([creep("Bob", at(10, 10))], targets);
-
-    new AssignerService(repository, new FakeLogger()).assign([fill("gone")]);
+    const repository = run([creep("Bob", at(10, 10))], [fill("gone")]);
 
     expect(repository.tickets.get("Bob")).toBeUndefined();
   });
 
-  it("logge en debug la libération puis la nouvelle assignation, avec la distance", () => {
-    const repository = new FakeAssignmentRepository([creep("Alice", at(10, 10), "fill:near:1")], targets);
+  it("logge l'assignation en debug, avec la distance à la cible", () => {
     const log = new FakeLogger();
-
-    new AssignerService(repository, log).assign([fill("near", 0)]);
+    run([creep("Alice", at(10, 10))], [fill("near")], log);
 
     expect(log.events).toEqual([
-      { level: "debug", event: "ticket.released", fields: { creep: "Alice", ticketId: "fill:near:1" } },
       {
         level: "debug",
         event: "ticket.assigned",

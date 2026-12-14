@@ -7,7 +7,7 @@ import { FakeAssignmentRepository } from "./fake-assignment.repository";
 import { FakeLogger } from "./fake-logger";
 
 describe("AssignTicketsPhase", () => {
-  it("répartit les tickets du board entre les creeps", () => {
+  it("répartit les tickets du board entre les creeps pleins", () => {
     const ticket: Ticket = {
       id: "upgrade:ctrl:0",
       type: "upgrade",
@@ -18,7 +18,15 @@ describe("AssignTicketsPhase", () => {
     const board = new TicketBoard();
     board.replace([ticket]);
     const repository = new FakeAssignmentRepository(
-      [{ creepName: "Bob", ticketId: undefined, pos: { x: 1, y: 1, roomName: "W1N1" } }],
+      [
+        {
+          creepName: "Bob",
+          ticketId: undefined,
+          pos: { x: 1, y: 1, roomName: "W1N1" },
+          energy: 50,
+          energyCapacity: 50,
+        },
+      ],
       { ctrl: { x: 5, y: 5, roomName: "W1N1" } },
     );
 

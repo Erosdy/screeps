@@ -6,6 +6,7 @@ const creep = (name: string, memory: object, spawning = false) => ({
   memory,
   spawning,
   pos: { x: 10, y: 20, roomName: "W1N1" },
+  store: { getUsedCapacity: () => 30, getCapacity: () => 50 },
 });
 
 describe("AssignmentRepositoryImpl", () => {
@@ -13,7 +14,8 @@ describe("AssignmentRepositoryImpl", () => {
     vi.unstubAllGlobals();
   });
 
-  it("liste les creeps prêts avec leur ticket, sans ceux qui spawnent", () => {
+  it("liste les creeps sortis du spawn avec leur ticket et leur énergie", () => {
+    vi.stubGlobal("RESOURCE_ENERGY", "energy");
     vi.stubGlobal("Game", {
       creeps: {
         Bob: creep("Bob", { ticketId: "fill:a:0" }),
@@ -23,8 +25,20 @@ describe("AssignmentRepositoryImpl", () => {
     });
 
     expect(new AssignmentRepositoryImpl().findCreeps()).toEqual([
-      { creepName: "Bob", ticketId: "fill:a:0", pos: { x: 10, y: 20, roomName: "W1N1" } },
-      { creepName: "Alice", ticketId: undefined, pos: { x: 10, y: 20, roomName: "W1N1" } },
+      {
+        creepName: "Bob",
+        ticketId: "fill:a:0",
+        pos: { x: 10, y: 20, roomName: "W1N1" },
+        energy: 30,
+        energyCapacity: 50,
+      },
+      {
+        creepName: "Alice",
+        ticketId: undefined,
+        pos: { x: 10, y: 20, roomName: "W1N1" },
+        energy: 30,
+        energyCapacity: 50,
+      },
     ]);
   });
 

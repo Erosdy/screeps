@@ -7,21 +7,17 @@ import type { TicketId } from "../src/ticket/ticket-id";
 export class FakeAssignmentRepository implements AssignmentRepository {
   /** Ticket tenu par chaque creep, mis à jour par `assign` et `release`. */
   readonly tickets: Map<string, string | undefined>;
-  private readonly positions: Map<string, Position>;
+  private readonly creeps: readonly CreepAssignment[];
   private readonly targets: Map<string, Position>;
 
   constructor(creeps: readonly CreepAssignment[], targets: Readonly<Record<string, Position>>) {
+    this.creeps = creeps;
     this.tickets = new Map(creeps.map((creep) => [creep.creepName, creep.ticketId]));
-    this.positions = new Map(creeps.map((creep) => [creep.creepName, creep.pos]));
     this.targets = new Map(Object.entries(targets));
   }
 
   findCreeps(): CreepAssignment[] {
-    const creeps: CreepAssignment[] = [];
-    for (const [creepName, pos] of this.positions) {
-      creeps.push({ creepName, ticketId: this.tickets.get(creepName), pos });
-    }
-    return creeps;
+    return this.creeps.map((creep) => ({ ...creep, ticketId: this.tickets.get(creep.creepName) }));
   }
 
   findTargetPosition(targetId: string): Position | undefined {
