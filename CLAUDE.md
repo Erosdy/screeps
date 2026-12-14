@@ -45,5 +45,10 @@ Bot [Screeps](https://screeps.com) en TypeScript strict. La v1 (architecture « 
 - Code et commentaires en français, identifiants en anglais.
 - Les décisions structurantes sont écrites en ADR courts dans `docs/adr/`. La dette et les idées vont en issues GitHub.
 - Méthode : make it work, make it right, make it fast. YAGNI.
+- La lisibilité prime. On ne la sacrifie au CPU qu'après une mesure du profiler, et la version optimisée reste isolée dans une fonction bien nommée, avec un commentaire qui dit pourquoi. En pratique :
+  - une boucle itère sur une variable nommée, pas sur le résultat d'un appel (`const rooms = Object.values(Game.rooms); for (const room of rooms)`) ;
+  - `map` et `filter` pour une transformation simple, une boucle quand il y a de la logique ou des effets de bord ; pas de `reduce` astucieux ni de longue chaîne ;
+  - des retours anticipés plutôt que des `if` imbriqués ;
+  - un nom clair plutôt qu'un commentaire qui explique un nom flou.
 - Une PR = une seule chose (une fonctionnalité, un correctif, un refacto ou un changement d'outillage). Ce qui sort du sujet va dans une autre PR ou dans une issue.
 - Logs : chaque PR de fonctionnalité liste 2 ou 3 questions qu'on se posera quand ça cassera (« pourquoi ce chantier n'avance pas ? »). On logge les événements qui y répondent, structurés et avec un identifiant de corrélation (ex. `ticketId`). Les valeurs qui évoluent sont des métriques, pas des logs.
