@@ -1,3 +1,4 @@
+import type { EnergyStructure } from "../room/energy-structure";
 import type { EnergyStructureRepository } from "../room/energy-structure.repository";
 import { TicketType } from "../ticket/ticket-type";
 import type { Need } from "./need";
@@ -13,7 +14,7 @@ export class FillNeedSource implements NeedSource {
 
   collect(): Need[] {
     const needs: Need[] = [];
-    const structures = this.structures.findAll();
+    const structures: EnergyStructure[] = this.structures.findAll();
     for (const structure of structures) {
       if (structure.missing > 0) {
         needs.push({

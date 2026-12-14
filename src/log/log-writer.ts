@@ -24,7 +24,7 @@ export class LogWriter {
   }
 
   beginTick(time: number, config: LogConfig): void {
-    const previousLevel = this.config.level;
+    const previousLevel: LogLevel = this.config.level;
     this.time = time;
     this.config = config;
     this.written = 0;

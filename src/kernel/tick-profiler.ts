@@ -21,7 +21,7 @@ export class TickProfiler {
 
   /** Exécute `section` et additionne son CPU sous `name`, même si elle lève une exception. */
   measure(name: ProfileSection, section: () => void): void {
-    const start = this.clock.used();
+    const start: number = this.clock.used();
     try {
       section();
     } finally {

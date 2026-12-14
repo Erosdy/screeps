@@ -14,7 +14,7 @@ export class SelectorNode<C> implements BehaviourNode<C> {
 
   tick(context: C): NodeStatus {
     for (const child of this.children) {
-      const status = child.tick(context);
+      const status: NodeStatus = child.tick(context);
       if (status !== NodeStatus.Failure) {
         return status;
       }
