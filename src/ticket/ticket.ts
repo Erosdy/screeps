@@ -6,6 +6,7 @@ interface TicketBase<T extends TicketType> {
   readonly id: TicketId;
   readonly type: T;
   readonly priority: TicketPriority;
+  readonly roomName: string;
 }
 
 /** Apporter une charge d'énergie à un spawn ou une extension. */

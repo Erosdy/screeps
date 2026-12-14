@@ -13,7 +13,13 @@ describe("FillTicketSplitter", () => {
     const tickets = new FillTicketSplitter().split(fill(120));
 
     expect(tickets.map((ticket) => ticket.id)).toEqual(["fill:spawn1:0", "fill:spawn1:1", "fill:spawn1:2"]);
-    expect(tickets[0]).toEqual({ id: "fill:spawn1:0", type: "fill", targetId: spawnId, priority: 3 });
+    expect(tickets[0]).toEqual({
+      id: "fill:spawn1:0",
+      type: "fill",
+      targetId: spawnId,
+      priority: 3,
+      roomName: "W1N1",
+    });
   });
 
   it("donne un seul ticket à une extension qui manque de 50", () => {

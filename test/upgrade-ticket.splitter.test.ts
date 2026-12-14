@@ -8,8 +8,8 @@ const upgrade: UpgradeNeed = { type: "upgrade", targetId: controllerId, roomName
 describe("UpgradeTicketSplitter", () => {
   it("crée autant de tickets que de creeps", () => {
     expect(new UpgradeTicketSplitter().split(upgrade, { creepCount: 2 })).toEqual([
-      { id: "upgrade:ctrl1:0", type: "upgrade", targetId: controllerId, priority: 1 },
-      { id: "upgrade:ctrl1:1", type: "upgrade", targetId: controllerId, priority: 1 },
+      { id: "upgrade:ctrl1:0", type: "upgrade", targetId: controllerId, priority: 1, roomName: "W1N1" },
+      { id: "upgrade:ctrl1:1", type: "upgrade", targetId: controllerId, priority: 1, roomName: "W1N1" },
     ]);
   });
 

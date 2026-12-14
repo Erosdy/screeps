@@ -17,6 +17,7 @@ const ticket = (id: Ticket["id"]): Ticket => ({
   type: "upgrade",
   targetId: "ctrl1" as Id<StructureController>,
   priority: 1,
+  roomName: "W1N1",
 });
 
 describe("TicketPlanner", () => {

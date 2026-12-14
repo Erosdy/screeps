@@ -14,6 +14,7 @@ export class UpgradeTicketSplitter implements TicketSplitter<UpgradeNeed> {
         id: ticketId(need.type, need.targetId, index),
         type: need.type,
         targetId: need.targetId,
+        roomName: need.roomName,
         priority: TicketPriority.Upgrade,
       });
     }

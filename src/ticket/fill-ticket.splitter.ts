@@ -17,6 +17,7 @@ export class FillTicketSplitter implements TicketSplitter<FillNeed> {
         id: ticketId(need.type, need.targetId, index),
         type: need.type,
         targetId: need.targetId,
+        roomName: need.roomName,
         priority: TicketPriority.Fill,
       });
     }
