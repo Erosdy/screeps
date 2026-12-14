@@ -47,7 +47,7 @@ Bot [Screeps](https://screeps.com) en TypeScript strict. La v1 (architecture « 
 - Méthode : make it work, make it right, make it fast. YAGNI.
 - La lisibilité prime. On ne la sacrifie au CPU qu'après une mesure du profiler, et la version optimisée reste isolée dans une fonction bien nommée, avec un commentaire qui dit pourquoi. En pratique :
   - une boucle itère sur une variable nommée, pas sur le résultat d'un appel (`const rooms: Room[] = Object.values(Game.rooms); for (const room of rooms)`) ;
-  - une variable initialisée par un appel ou une lecture de propriété déclare son type (`const structures: AnyStructure[] = room.find(FIND_STRUCTURES)`), pour qu'on le lise sans IDE ; inutile pour un littéral ou un `new` ;
+  - une variable déclare son type quand il ne se devine pas en lisant la partie droite, car on relit souvent sans IDE : appels à l'API Screeps (`const structures: AnyStructure[] = room.find(FIND_STRUCTURES)`), lectures qui peuvent être `undefined`, retours de nos repositories et services. Pas d'annotation quand c'est évident (`Math.ceil`, littéral, `new`) ;
   - `map` et `filter` pour une transformation simple, une boucle quand il y a de la logique ou des effets de bord ; pas de `reduce` astucieux ni de longue chaîne ;
   - des retours anticipés plutôt que des `if` imbriqués ;
   - un nom clair plutôt qu'un commentaire qui explique un nom flou.

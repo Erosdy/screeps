@@ -10,7 +10,7 @@ const FILL_UNIT = 50;
 /** Un ticket fill par tranche de 50 énergie manquante, arrondi au supérieur. */
 export class FillTicketSplitter implements TicketSplitter<FillNeed> {
   split(need: FillNeed): Ticket[] {
-    const count: number = Math.ceil(need.missing / FILL_UNIT);
+    const count = Math.ceil(need.missing / FILL_UNIT);
     const tickets: Ticket[] = [];
     for (let index = 0; index < count; index++) {
       tickets.push({
