@@ -6,3 +6,6 @@ coverage/
 
 # Contient le token Screeps : ne jamais commiter.
 screeps.json
+
+# Token Screeps du collecteur d'observabilité.
+observability/.env

@@ -1,0 +1,10 @@
+apiVersion: 1
+
+# Les dashboards du dossier sont chargés au démarrage. Une modification faite dans Grafana
+# n'est pas réécrite dans le fichier : l'exporter en JSON et le recopier ici pour la garder.
+providers:
+  - name: screeps
+    type: file
+    allowUiUpdates: true
+    options:
+      path: /var/lib/grafana/dashboards
