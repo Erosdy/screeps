@@ -32,10 +32,12 @@ La v1 séparait le **need** (l'expression d'un besoin) du **ticket** (la tâche 
 ### Assignation
 
 - L'assignation creep → ticket est la seule décision persistée : `Memory.creeps[nom].ticketId`.
-- **Un ticket = un trajet**, comme en v1 : après une consommation, le ticket est résolu et sera régénéré si le besoin demeure. Chaque tick, l'`AssignerService` :
-  1. ne donne pas de ticket à un creep vide : il récolte ;
-  2. donne à chaque creep plein sans ticket le ticket libre de plus haute priorité, le plus proche à priorité égale (distance à vol d'oiseau, pas de pathfinding) ;
-  3. libère le ticket d'un creep redevenu vide (trajet terminé) ou dont le ticket n'existe plus (besoin satisfait ou réduit).
+- **Un ticket = un trajet complet**, comme en v1 : après une consommation, le ticket est résolu et sera régénéré si le besoin demeure. Récolter fait partie du ticket : un creep vide a déjà son ticket, ce qui permet de suivre son raisonnement de bout en bout.
+- Chaque tick, l'`AssignerService` :
+  1. donne à chaque creep sans ticket le ticket libre de plus haute priorité, le plus proche à priorité égale (distance à vol d'oiseau, pas de pathfinding) ;
+  2. bascule `Memory.creeps[nom].working` : vrai quand le creep devient plein, faux quand il redevient vide ;
+  3. libère le ticket quand `working` repasse à faux (trajet terminé) ou quand le ticket n'existe plus (besoin satisfait ou réduit).
+- `working` est nécessaire : à mi-chemin, un creep à moitié plein peut aller récolter comme consommer, et la photo du tick ne permet pas de les distinguer. Sans lui, un creep qui construit (plusieurs ticks pour se vider) repartirait récolter dès le premier tick de travail.
 - Les priorités sont réévaluées à chaque trajet, sans préemption : un creep en route n'est jamais interrompu. Sans ça, les tickets upgrade (un par creep, toujours présents) garderaient les creeps pour toujours et les fill ne seraient jamais pris.
 - Les assignations des creeps morts disparaissent avec leur mémoire (`PurgeDeadCreepsPhase`).
 

@@ -7,4 +7,6 @@ export interface CreepAssignment {
   readonly pos: Position;
   readonly energy: number;
   readonly energyCapacity: number;
+  /** Vrai de plein à vide (il consomme), faux de vide à plein (il récolte). */
+  readonly working: boolean;
 }

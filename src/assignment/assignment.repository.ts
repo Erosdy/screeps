@@ -14,4 +14,6 @@ export interface AssignmentRepository {
   assign(creepName: string, ticketId: TicketId): void;
 
   release(creepName: string): void;
+
+  setWorking(creepName: string, working: boolean): void;
 }

@@ -23,17 +23,16 @@ interface FreeTicket {
   readonly pos: Position;
 }
 
-/** Un creep plein est prêt à partir avec un ticket. */
 const isFull = (creep: CreepAssignment): boolean =>
   creep.energyCapacity > 0 && creep.energy >= creep.energyCapacity;
 
 /**
- * Répartit les tickets du tick entre les creeps (ADR 0006). Un ticket = un trajet :
- * 1. un creep vide n'a pas de ticket, il récolte ;
- * 2. un creep plein sans ticket prend le ticket libre de plus haute priorité, le plus proche à
- *    priorité égale ;
- * 3. un creep perd son ticket quand il est vide à nouveau (trajet terminé) ou quand le ticket
- *    n'existe plus.
+ * Répartit les tickets du tick entre les creeps (ADR 0006). Un ticket = un trajet complet :
+ * 1. un creep sans ticket prend le ticket libre de plus haute priorité, le plus proche à
+ *    priorité égale, qu'il soit vide ou plein ;
+ * 2. il récolte jusqu'à être plein (`working` passe à vrai), puis consomme jusqu'à être vide
+ *    (`working` repasse à faux) ;
+ * 3. il lâche son ticket à la fin du trajet, ou plus tôt si le ticket n'existe plus.
  * Les priorités sont ainsi réévaluées à chaque trajet, sans interrompre un creep en route.
  * Assignations et libérations sont loggées en debug : fréquentes en temps normal, on les active
  * à chaud (`Memory.log`) pour retracer l'historique d'un creep.
@@ -54,19 +53,20 @@ export class AssignerService {
     const readyCreeps: CreepAssignment[] = [];
 
     for (const creep of creeps) {
+      const tripFinished: boolean = this.updateWorking(creep);
       const ticketId: string | undefined = creep.ticketId;
       if (ticketId === undefined) {
-        if (isFull(creep)) {
-          readyCreeps.push(creep);
-        }
+        readyCreeps.push(creep);
+        continue;
+      }
+      if (tripFinished) {
+        this.release(creep.creepName, ticketId, ReleaseReason.Done);
+        readyCreeps.push(creep);
         continue;
       }
       if (!existingIds.has(ticketId)) {
         this.release(creep.creepName, ticketId, ReleaseReason.Gone);
-        continue;
-      }
-      if (creep.energy === 0) {
-        this.release(creep.creepName, ticketId, ReleaseReason.Done);
+        readyCreeps.push(creep);
         continue;
       }
       takenIds.add(ticketId);
@@ -86,6 +86,22 @@ export class AssignerService {
       });
       freeTickets.splice(freeTickets.indexOf(best), 1);
     }
+  }
+
+  /**
+   * Bascule `working` : vrai quand le creep devient plein, faux quand il redevient vide.
+   * Renvoie vrai quand un trajet vient de se terminer.
+   */
+  private updateWorking(creep: CreepAssignment): boolean {
+    if (!creep.working && isFull(creep)) {
+      this.assignments.setWorking(creep.creepName, true);
+      return false;
+    }
+    if (creep.working && creep.energy === 0) {
+      this.assignments.setWorking(creep.creepName, false);
+      return true;
+    }
+    return false;
   }
 
   private release(creepName: string, ticketId: string, reason: ReleaseReason): void {

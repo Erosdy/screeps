@@ -18,7 +18,7 @@ describe("AssignmentRepositoryImpl", () => {
     vi.stubGlobal("RESOURCE_ENERGY", "energy");
     vi.stubGlobal("Game", {
       creeps: {
-        Bob: creep("Bob", { ticketId: "fill:a:0" }),
+        Bob: creep("Bob", { ticketId: "fill:a:0", working: true }),
         Baby: creep("Baby", {}, true),
         Alice: creep("Alice", {}),
       },
@@ -31,6 +31,7 @@ describe("AssignmentRepositoryImpl", () => {
         pos: { x: 10, y: 20, roomName: "W1N1" },
         energy: 30,
         energyCapacity: 50,
+        working: true,
       },
       {
         creepName: "Alice",
@@ -38,6 +39,7 @@ describe("AssignmentRepositoryImpl", () => {
         pos: { x: 10, y: 20, roomName: "W1N1" },
         energy: 30,
         energyCapacity: 50,
+        working: false,
       },
     ]);
   });
@@ -52,6 +54,15 @@ describe("AssignmentRepositoryImpl", () => {
 
     repository.release("Bob");
     expect("ticketId" in memory).toBe(false);
+  });
+
+  it("écrit working dans la mémoire du creep", () => {
+    const memory: { working?: boolean } = {};
+    vi.stubGlobal("Game", { creeps: { Bob: creep("Bob", memory) } });
+
+    new AssignmentRepositoryImpl().setWorking("Bob", true);
+
+    expect(memory.working).toBe(true);
   });
 
   it("donne la position d'une cible, ou undefined si elle a disparu", () => {
