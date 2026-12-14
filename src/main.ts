@@ -55,7 +55,7 @@ const kernel = new Kernel(
   [
     new PurgeDeadCreepsPhase(creepRepository, logger),
     new PlanTicketsPhase(needSources, ticketPlanner, creepRepository, ticketBoard),
-    new AssignTicketsPhase(ticketBoard, new AssignerService(new AssignmentRepositoryImpl())),
+    new AssignTicketsPhase(ticketBoard, new AssignerService(new AssignmentRepositoryImpl(), logger)),
   ],
   profiler,
   logger,

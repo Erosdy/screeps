@@ -1,3 +1,5 @@
+import { LogEvent } from "../log/log-event";
+import type { Logger } from "../log/logger";
 import type { Ticket } from "../ticket/ticket";
 import type { AssignmentRepository } from "./assignment.repository";
 import type { CreepAssignment } from "./creep-assignment";
@@ -26,12 +28,16 @@ interface FreeTicket {
  * 2. donne à chaque creep libre le ticket libre de plus haute priorité, le plus proche à
  *    priorité égale.
  * Un creep garde son ticket tant qu'il existe : pas de préemption.
+ * Assignations et libérations sont loggées en debug : fréquentes en temps normal, on les active
+ * à chaud (`Memory.log`) pour retracer l'historique d'un creep.
  */
 export class AssignerService {
   private readonly assignments: AssignmentRepository;
+  private readonly log: Logger;
 
-  constructor(assignments: AssignmentRepository) {
+  constructor(assignments: AssignmentRepository, log: Logger) {
     this.assignments = assignments;
+    this.log = log;
   }
 
   assign(tickets: readonly Ticket[]): void {
@@ -47,6 +53,7 @@ export class AssignerService {
       }
       if (creep.ticketId !== undefined) {
         this.assignments.release(creep.creepName);
+        this.log.debug(LogEvent.TicketReleased, { creep: creep.creepName, ticketId: creep.ticketId });
       }
       idleCreeps.push(creep);
     }
@@ -58,6 +65,11 @@ export class AssignerService {
         return;
       }
       this.assignments.assign(creep.creepName, best.ticket.id);
+      this.log.debug(LogEvent.TicketAssigned, {
+        creep: creep.creepName,
+        ticketId: best.ticket.id,
+        range: rangeBetween(creep.pos, best.pos),
+      });
       freeTickets.splice(freeTickets.indexOf(best), 1);
     }
   }

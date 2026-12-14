@@ -4,6 +4,7 @@ import { AssignerService } from "../src/assignment/assigner.service";
 import type { Ticket } from "../src/ticket/ticket";
 import { TicketBoard } from "../src/ticket/ticket-board";
 import { FakeAssignmentRepository } from "./fake-assignment.repository";
+import { FakeLogger } from "./fake-logger";
 
 describe("AssignTicketsPhase", () => {
   it("répartit les tickets du board entre les creeps", () => {
@@ -21,7 +22,7 @@ describe("AssignTicketsPhase", () => {
       { ctrl: { x: 5, y: 5, roomName: "W1N1" } },
     );
 
-    new AssignTicketsPhase(board, new AssignerService(repository)).run();
+    new AssignTicketsPhase(board, new AssignerService(repository, new FakeLogger())).run();
 
     expect(repository.tickets.get("Bob")).toBe("upgrade:ctrl:0");
   });
