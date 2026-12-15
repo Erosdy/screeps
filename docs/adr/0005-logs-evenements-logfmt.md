@@ -14,7 +14,7 @@ On veut pouvoir répondre aux questions qu'on se pose quand ça casse (« pourqu
 - Champs toujours présents : `t` (tick), `lvl`, `evt`. Le contexte s'ajoute au cas par cas ou se lie une fois avec `logger.with({ ... })`. Les identifiants de corrélation (`creep`, `ticketId`) sont des champs comme les autres.
 - Niveaux `error`, `warn`, `info`, `debug`. Config par défaut en dur dans `main.ts`, surchargeable à chaud depuis la console : `Memory.log = { level: "debug", maxLinesPerTick: 50, sinks: ["console"] }`. Un champ invalide retombe sur son défaut.
 - Plafond de lignes par tick (20 par défaut) : le surplus est compté et résumé par un `log.dropped`. Un tick normal ne devrait écrire aucune ligne.
-- Les sorties sont interchangeables (`sinks`). Seule la console existe ; une sortie memory segment viendra avec #7.
+- Les sorties sont interchangeables (`sinks`). Seule la console existe : le collecteur de #7 la lit par le websocket (ADR 0007).
 - Ce qui évolue en continu (CPU, bucket, énergie) est une **métrique**, pas un log.
 
 ## Événements

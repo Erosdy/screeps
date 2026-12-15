@@ -1,0 +1,21 @@
+import type { SegmentTick } from "../src/segment-tick.ts";
+
+/** Tick de segment pour les tests : seul le tick et le CPU changent d'un test à l'autre. */
+export const segmentTick = (t: number, cpu = 5, sections: Record<string, number> = {}): SegmentTick => ({
+  t,
+  cpu: { total: cpu, sections },
+  bucket: 9500,
+  cpuLimit: 20,
+  creeps: 3,
+  rooms: {
+    W1N1: {
+      rcl: 2,
+      progress: 10,
+      progressTotal: 45000,
+      energy: 300,
+      energyCapacity: 550,
+      storedEnergy: 1000,
+      storedEnergyCapacity: 2000,
+    },
+  },
+});

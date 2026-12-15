@@ -1,0 +1,9 @@
+{
+  "name": "screeps-collector",
+  "private": true,
+  "description": "Collecteur d'observabilité : segment de métriques vers Prometheus, console vers Loki",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  }
+}
