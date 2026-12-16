@@ -16,6 +16,9 @@ export const segmentTick = (t: number, cpu = 5, sections: Record<string, number>
       energyCapacity: 550,
       storedEnergy: 1000,
       storedEnergyCapacity: 2000,
+      creepsHarvesting: 2,
+      creepsDelivering: 1,
+      creepsWaiting: 0,
     },
   },
 });

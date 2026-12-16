@@ -1,7 +1,11 @@
 import { AssignTicketsPhase } from "./assignment/assign-tickets.phase";
 import { AssignerService } from "./assignment/assigner.service";
+import { CreepActionsAdapterImpl } from "./creep/creep-actions.adapter.impl";
+import { buildCreepTree } from "./creep/creep-tree";
 import { CreepRepositoryImpl } from "./creep/creep.repository.impl";
 import { PurgeDeadCreepsPhase } from "./creep/purge-dead-creeps.phase";
+import { RunCreepsPhase } from "./creep/run-creeps.phase";
+import { TripService } from "./creep/trip.service";
 import { CpuClockImpl } from "./kernel/cpu-clock.impl";
 import { Kernel } from "./kernel/kernel";
 import { MemoryAdapter } from "./kernel/memory.adapter";
@@ -21,6 +25,8 @@ import { FillNeedSource } from "./need/fill-need.source";
 import { UpgradeNeedSource } from "./need/upgrade-need.source";
 import { ControllerRepositoryImpl } from "./room/controller.repository.impl";
 import { EnergyStructureRepositoryImpl } from "./room/energy-structure.repository.impl";
+import { SourceRepositoryImpl } from "./room/source.repository.impl";
+import { SourceService } from "./room/source.service";
 import { TicketTargetRepositoryImpl } from "./ticket/ticket-target.repository.impl";
 import { PlanTicketsPhase } from "./ticket/plan-tickets.phase";
 import { TicketBoard } from "./ticket/ticket-board";
@@ -51,14 +57,22 @@ const needSources = [
 ];
 const ticketPlanner = new TicketPlanner(new FillTicketSplitter(), new UpgradeTicketSplitter());
 
+const ticketTargetRepository = new TicketTargetRepositoryImpl();
+const assigner = new AssignerService(creepRepository, ticketTargetRepository, logger);
+const sourceService = new SourceService(new SourceRepositoryImpl(), creepRepository, logger);
+const creepTree = buildCreepTree(
+  new TripService(creepRepository, sourceService, assigner, logger),
+  sourceService,
+  new CreepActionsAdapterImpl(),
+  logger,
+);
+
 const kernel = new Kernel(
   [
     new PurgeDeadCreepsPhase(creepRepository, logger),
     new PlanTicketsPhase(needSources, ticketPlanner, creepRepository, ticketBoard),
-    new AssignTicketsPhase(
-      ticketBoard,
-      new AssignerService(creepRepository, new TicketTargetRepositoryImpl(), logger),
-    ),
+    new AssignTicketsPhase(ticketBoard, assigner),
+    new RunCreepsPhase(ticketBoard, creepRepository, ticketTargetRepository, creepTree),
   ],
   profiler,
   logger,

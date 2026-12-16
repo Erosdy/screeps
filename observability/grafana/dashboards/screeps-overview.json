@@ -603,6 +603,33 @@
           "expr": "screeps_creeps{shard=\"$shard\"}",
           "legendFormat": "creeps",
           "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "screeps_room_creeps_harvesting{shard=\"$shard\"}",
+          "legendFormat": "récoltent {{room}}",
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "screeps_room_creeps_delivering{shard=\"$shard\"}",
+          "legendFormat": "livrent {{room}}",
+          "refId": "C"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "screeps_room_creeps_waiting{shard=\"$shard\"}",
+          "legendFormat": "attendent un ticket {{room}}",
+          "refId": "D"
         }
       ],
       "fieldConfig": {

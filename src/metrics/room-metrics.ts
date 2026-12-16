@@ -9,4 +9,10 @@ export interface RoomMetrics {
   readonly storedEnergy: number;
   /** Capacité de ces réserves. Le ratio se calcule côté Grafana : on publie les valeurs brutes. */
   readonly storedEnergyCapacity: number;
+  /** Creeps de la room qui récoltent (moitié « vide → plein » du trajet). */
+  readonly creepsHarvesting: number;
+  /** Creeps qui livrent leur ticket. */
+  readonly creepsDelivering: number;
+  /** Creeps pleins sans ticket : ils attendent du travail, signe qu'il y a trop de creeps. */
+  readonly creepsWaiting: number;
 }
