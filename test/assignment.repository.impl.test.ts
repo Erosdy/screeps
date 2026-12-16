@@ -18,7 +18,7 @@ describe("AssignmentRepositoryImpl", () => {
     vi.stubGlobal("RESOURCE_ENERGY", "energy");
     vi.stubGlobal("Game", {
       creeps: {
-        Bob: creep("Bob", { ticketId: "fill:a:0", working: true }),
+        Bob: creep("Bob", { ticketId: "fill:a:0", working: true, sourceId: "src1" }),
         Baby: creep("Baby", {}, true),
         Alice: creep("Alice", {}),
       },
@@ -32,6 +32,7 @@ describe("AssignmentRepositoryImpl", () => {
         energy: 30,
         energyCapacity: 50,
         working: true,
+        sourceId: "src1",
       },
       {
         creepName: "Alice",
@@ -40,6 +41,7 @@ describe("AssignmentRepositoryImpl", () => {
         energy: 30,
         energyCapacity: 50,
         working: false,
+        sourceId: undefined,
       },
     ]);
   });
@@ -77,5 +79,17 @@ describe("AssignmentRepositoryImpl", () => {
       roomName: "W1N1",
     });
     expect(repository.findTargetPosition("gone" as Id<StructureExtension>)).toBeUndefined();
+  });
+
+  it("écrit puis efface la source réservée dans la mémoire du creep", () => {
+    const memory: { sourceId?: string } = {};
+    vi.stubGlobal("Game", { creeps: { Bob: creep("Bob", memory) } });
+    const repository = new AssignmentRepositoryImpl();
+
+    repository.setSource("Bob", "src1" as Id<Source>); // id factice : cast sans risque dans un test
+    expect(memory.sourceId).toBe("src1");
+
+    repository.setSource("Bob", undefined);
+    expect("sourceId" in memory).toBe(false);
   });
 });

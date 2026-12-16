@@ -16,4 +16,7 @@ export interface AssignmentRepository {
   release(creepName: string): void;
 
   setWorking(creepName: string, working: boolean): void;
+
+  /** Réserve une source, ou efface la réservation avec `undefined`. */
+  setSource(creepName: string, sourceId: Id<Source> | undefined): void;
 }

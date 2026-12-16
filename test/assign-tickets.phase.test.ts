@@ -26,12 +26,16 @@ describe("AssignTicketsPhase", () => {
           energy: 0,
           energyCapacity: 50,
           working: false,
+          sourceId: undefined,
         },
       ],
       { ctrl: { x: 5, y: 5, roomName: "W1N1" } },
     );
 
-    new AssignTicketsPhase(board, new AssignerService(repository, new FakeLogger())).run();
+    new AssignTicketsPhase(
+      board,
+      new AssignerService(repository, { findAll: () => [] }, new FakeLogger()),
+    ).run();
 
     expect(repository.tickets.get("Bob")).toBe("upgrade:ctrl:0");
   });

@@ -16,6 +16,7 @@ export class AssignmentRepositoryImpl implements AssignmentRepository {
       energy: creep.store.getUsedCapacity(RESOURCE_ENERGY),
       energyCapacity: creep.store.getCapacity(RESOURCE_ENERGY),
       working: creep.memory.working === true,
+      sourceId: creep.memory.sourceId,
     }));
   }
 
@@ -46,5 +47,17 @@ export class AssignmentRepositoryImpl implements AssignmentRepository {
     if (creep !== undefined) {
       creep.memory.working = working;
     }
+  }
+
+  setSource(creepName: string, sourceId: Id<Source> | undefined): void {
+    const creep: Creep | undefined = Game.creeps[creepName];
+    if (creep === undefined) {
+      return;
+    }
+    if (sourceId === undefined) {
+      delete creep.memory.sourceId;
+      return;
+    }
+    creep.memory.sourceId = sourceId;
   }
 }

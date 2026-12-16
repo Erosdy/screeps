@@ -9,4 +9,6 @@ export interface CreepAssignment {
   readonly energyCapacity: number;
   /** Vrai de plein à vide (il consomme), faux de vide à plein (il récolte). */
   readonly working: boolean;
+  /** Source réservée pour récolter, effacée quand le creep passe `working`. */
+  readonly sourceId: string | undefined;
 }
