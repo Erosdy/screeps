@@ -33,10 +33,10 @@ La v1 séparait le **need** (l'expression d'un besoin) du **ticket** (la tâche 
 
 - L'assignation creep → ticket est la seule décision persistée : `Memory.creeps[nom].ticketId`.
 - **Un ticket = un trajet complet**, comme en v1 : après une consommation, le ticket est résolu et sera régénéré si le besoin demeure. Récolter fait partie du ticket : un creep vide a déjà son ticket, ce qui permet de suivre son raisonnement de bout en bout.
-- Chaque tick, l'`AssignerService` :
-  1. donne à chaque creep sans ticket le ticket libre de plus haute priorité, le plus proche à priorité égale (distance à vol d'oiseau, pas de pathfinding) ;
-  2. bascule `Memory.creeps[nom].working` : vrai quand le creep devient plein, faux quand il redevient vide ;
-  3. libère le ticket quand `working` repasse à faux (trajet terminé) ou quand le ticket n'existe plus (besoin satisfait ou réduit).
+- L'`AssignerService` ne connaît que le métier ticket ↔ creep. Chaque tick, il :
+  1. libère le ticket d'un creep quand il n'existe plus (besoin satisfait ou réduit) ;
+  2. donne à chaque creep sans ticket le ticket libre de plus haute priorité, le plus proche à priorité égale (distance à vol d'oiseau, pas de pathfinding).
+- Le « comment » appartient à l'exécution du creep (behaviour tree) : elle bascule `Memory.creeps[nom].working` (vrai quand le creep devient plein, faux quand il redevient vide). En fin de trajet, elle le signale à l'`AssignerService` (`finishTrip`), qui libère le ticket. Le creep repart récolter sans attendre : la récolte n'a pas besoin du ticket, il en recevra un nouveau au tick suivant.
 - `working` est nécessaire : à mi-chemin, un creep à moitié plein peut aller récolter comme consommer, et la photo du tick ne permet pas de les distinguer. Sans lui, un creep qui construit (plusieurs ticks pour se vider) repartirait récolter dès le premier tick de travail.
 - Les priorités sont réévaluées à chaque trajet, sans préemption : un creep en route n'est jamais interrompu. Sans ça, les tickets upgrade (un par creep, toujours présents) garderaient les creeps pour toujours et les fill ne seraient jamais pris.
 - Les assignations des creeps morts disparaissent avec leur mémoire (`PurgeDeadCreepsPhase`).
@@ -46,7 +46,7 @@ La v1 séparait le **need** (l'expression d'un besoin) du **ticket** (la tâche 
 - Tous les creeps ont le même corps (`WORK, CARRY, MOVE` tant que l'énergie le limite) et savent tout faire.
 - **Un creep qui a besoin d'énergie va la récolter lui-même.** La récolte n'est pas un ticket.
 - Tous les creeps suivent donc le même cycle : récolter, transporter, consommer. Un seul behaviour tree le porte (« vide ? va récolter jusqu'à être plein, puis va à la cible du ticket et consomme »). Seule la dernière action dépend du type de ticket : `transfer`, `build` ou `upgradeController`.
-- Pour récolter, le creep réserve une place (`Memory.creeps[nom].sourceId`) à la source la plus proche qui en a encore une, ou à la plus proche tout court si toutes sont prises. Les places sont les cases praticables autour de la source. Il la rend en passant `working`. Les places prises se recomptent à chaque tick d'après les réservations des creeps vivants : pas de compteur qui dérive.
+- Pour récolter, le creep réserve une place (`Memory.creeps[nom].sourceId`) à la source la plus proche qui en a encore une, ou à la plus proche tout court si toutes sont prises. Les places sont les cases praticables autour de la source. Le choix fait partie du « comment » : l'exécution demande au `SourceService` « je suis ici, où vais-je récolter ? » et rend la place en passant `working`. Les places prises se recomptent à chaque demande d'après les réservations des creeps vivants : pas de compteur qui dérive.
 - Les mineurs statiques et les transporteurs (#13) introduiront des creeps spécialisés : « la source X doit être minée » deviendra alors un need, et la récolte un ticket.
 
 ### Spawn
@@ -72,6 +72,6 @@ La v1 séparait le **need** (l'expression d'un besoin) du **ticket** (la tâche 
 ## Conséquences
 
 - Chaque règle (source de needs, découpage, assignation) se teste seule, sans `Game`.
-- Les behaviour trees reçoivent le creep et son ticket en contexte ; ils ne lisent pas les repositories.
+- Les behaviour trees reçoivent le creep et son ticket en contexte ; ils ne lisent pas les repositories, mais appellent les services pour signaler un événement (fin de trajet) ou demander une décision (source).
 - La place est réservée dès que le creep part vers la source, pas quand il y arrive : ça évite que plusieurs creeps visent la dernière place.
 - L'upgrade reçoit tous les creeps qui n'ont rien d'autre à faire. On le bridera si le controller absorbe l'énergie dont le spawn a besoin.

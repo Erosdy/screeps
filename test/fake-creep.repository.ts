@@ -1,28 +1,35 @@
-import type { AssignmentRepository } from "../src/assignment/assignment.repository";
-import type { CreepAssignment } from "../src/assignment/creep-assignment";
-import type { Position } from "../src/assignment/position";
+import type { CreepRepository } from "../src/creep/creep.repository";
+import type { CreepState } from "../src/creep/creep-state";
 import type { TicketId } from "../src/ticket/ticket-id";
 
-/** Assignations en mémoire, pour tester l'`AssignerService` sans `Game` ni `Memory`. */
-export class FakeAssignmentRepository implements AssignmentRepository {
-  /** Ticket tenu par chaque creep, mis à jour par `assign` et `release`. */
+/** Creeps en mémoire, pour tester les services sans `Game` ni `Memory`. */
+export class FakeCreepRepository implements CreepRepository {
+  /** Ticket tenu par chaque creep, mis à jour par `setTicket` et `clearTicket`. */
   readonly tickets: Map<string, string | undefined>;
   /** `working` de chaque creep, mis à jour par `setWorking`. */
   readonly working: Map<string, boolean>;
   /** Source réservée par chaque creep, mise à jour par `setSource`. */
   readonly sources: Map<string, string | undefined>;
-  private readonly creeps: readonly CreepAssignment[];
-  private readonly targets: Map<string, Position>;
+  private readonly creeps: readonly CreepState[];
+  private readonly dead: readonly string[];
 
-  constructor(creeps: readonly CreepAssignment[], targets: Readonly<Record<string, Position>>) {
+  constructor(creeps: readonly CreepState[] = [], dead: readonly string[] = []) {
     this.creeps = creeps;
+    this.dead = dead;
     this.tickets = new Map(creeps.map((creep) => [creep.creepName, creep.ticketId]));
     this.working = new Map(creeps.map((creep) => [creep.creepName, creep.working]));
     this.sources = new Map(creeps.map((creep) => [creep.creepName, creep.sourceId]));
-    this.targets = new Map(Object.entries(targets));
   }
 
-  findCreeps(): CreepAssignment[] {
+  purgeDead(): string[] {
+    return [...this.dead];
+  }
+
+  count(): number {
+    return this.creeps.length;
+  }
+
+  findReady(): CreepState[] {
     return this.creeps.map((creep) => ({
       ...creep,
       ticketId: this.tickets.get(creep.creepName),
@@ -31,15 +38,11 @@ export class FakeAssignmentRepository implements AssignmentRepository {
     }));
   }
 
-  findTargetPosition(targetId: string): Position | undefined {
-    return this.targets.get(targetId);
-  }
-
-  assign(creepName: string, ticketId: TicketId): void {
+  setTicket(creepName: string, ticketId: TicketId): void {
     this.tickets.set(creepName, ticketId);
   }
 
-  release(creepName: string): void {
+  clearTicket(creepName: string): void {
     this.tickets.set(creepName, undefined);
   }
 

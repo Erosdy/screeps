@@ -1,4 +1,4 @@
-import type { Position } from "../assignment/position";
+import type { Position } from "../map/position";
 
 /** Une source d'énergie et le nombre de creeps qui peuvent la récolter en même temps. */
 export interface HarvestSource {
