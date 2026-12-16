@@ -1,6 +1,5 @@
 import { AssignTicketsPhase } from "./assignment/assign-tickets.phase";
 import { AssignerService } from "./assignment/assigner.service";
-import { AssignmentRepositoryImpl } from "./assignment/assignment.repository.impl";
 import { CreepRepositoryImpl } from "./creep/creep.repository.impl";
 import { PurgeDeadCreepsPhase } from "./creep/purge-dead-creeps.phase";
 import { CpuClockImpl } from "./kernel/cpu-clock.impl";
@@ -23,6 +22,9 @@ import { UpgradeNeedSource } from "./need/upgrade-need.source";
 import { ControllerRepositoryImpl } from "./room/controller.repository.impl";
 import { EnergyStructureRepositoryImpl } from "./room/energy-structure.repository.impl";
 import { SourceRepositoryImpl } from "./room/source.repository.impl";
+import { SourceService } from "./room/source.service";
+import { CreepCycleService } from "./creep/creep-cycle.service";
+import { TicketTargetRepositoryImpl } from "./ticket/ticket-target.repository.impl";
 import { PlanTicketsPhase } from "./ticket/plan-tickets.phase";
 import { TicketBoard } from "./ticket/ticket-board";
 import { TicketPlanner } from "./ticket/ticket-planner.service";
@@ -58,7 +60,8 @@ const kernel = new Kernel(
     new PlanTicketsPhase(needSources, ticketPlanner, creepRepository, ticketBoard),
     new AssignTicketsPhase(
       ticketBoard,
-      new AssignerService(new AssignmentRepositoryImpl(), new SourceRepositoryImpl(), logger),
+      new CreepCycleService(creepRepository, new SourceService(new SourceRepositoryImpl()), logger),
+      new AssignerService(creepRepository, new TicketTargetRepositoryImpl(), logger),
     ),
   ],
   profiler,

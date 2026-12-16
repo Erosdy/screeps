@@ -1,7 +1,9 @@
+import type { TicketId } from "../ticket/ticket-id";
 import type { CreepRepository } from "./creep.repository";
+import type { CreepState } from "./creep-state";
 
 /**
- * Lit `Memory` et `Game` à chaque appel, sans jamais en garder de référence :
+ * Lit et écrit `Memory` et `Game` à chaque appel, sans jamais en garder de référence :
  * ils sont recréés à chaque tick.
  */
 export class CreepRepositoryImpl implements CreepRepository {
@@ -22,5 +24,52 @@ export class CreepRepositoryImpl implements CreepRepository {
 
   count(): number {
     return Object.keys(Game.creeps).length;
+  }
+
+  findReady(): CreepState[] {
+    const creeps: Creep[] = Object.values(Game.creeps);
+    const ready: Creep[] = creeps.filter((creep) => !creep.spawning);
+    return ready.map((creep) => ({
+      creepName: creep.name,
+      ticketId: creep.memory.ticketId,
+      pos: { x: creep.pos.x, y: creep.pos.y, roomName: creep.pos.roomName },
+      energy: creep.store.getUsedCapacity(RESOURCE_ENERGY),
+      energyCapacity: creep.store.getCapacity(RESOURCE_ENERGY),
+      working: creep.memory.working === true,
+      sourceId: creep.memory.sourceId,
+    }));
+  }
+
+  setTicket(creepName: string, ticketId: TicketId): void {
+    const creep: Creep | undefined = Game.creeps[creepName];
+    if (creep !== undefined) {
+      creep.memory.ticketId = ticketId;
+    }
+  }
+
+  clearTicket(creepName: string): void {
+    const creep: Creep | undefined = Game.creeps[creepName];
+    if (creep !== undefined) {
+      delete creep.memory.ticketId;
+    }
+  }
+
+  setWorking(creepName: string, working: boolean): void {
+    const creep: Creep | undefined = Game.creeps[creepName];
+    if (creep !== undefined) {
+      creep.memory.working = working;
+    }
+  }
+
+  setSource(creepName: string, sourceId: Id<Source> | undefined): void {
+    const creep: Creep | undefined = Game.creeps[creepName];
+    if (creep === undefined) {
+      return;
+    }
+    if (sourceId === undefined) {
+      delete creep.memory.sourceId;
+      return;
+    }
+    creep.memory.sourceId = sourceId;
   }
 }

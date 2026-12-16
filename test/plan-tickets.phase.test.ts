@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { at, creepState } from "./creep-state.fixture";
+import { FakeCreepRepository } from "./fake-creep.repository";
 import type { Need } from "../src/need/need";
 import { PlanTicketsPhase } from "../src/ticket/plan-tickets.phase";
 import { TicketBoard } from "../src/ticket/ticket-board";
@@ -23,7 +25,7 @@ describe("PlanTicketsPhase", () => {
     const phase = new PlanTicketsPhase(
       [{ collect: () => [fill] }, { collect: () => [upgrade] }],
       planner(),
-      { purgeDead: () => [], count: () => 1 },
+      new FakeCreepRepository([creepState("Bob", at(1, 1))]),
       board,
     );
 
@@ -38,7 +40,7 @@ describe("PlanTicketsPhase", () => {
     const phase = new PlanTicketsPhase(
       [{ collect: () => needs }],
       planner(),
-      { purgeDead: () => [], count: () => 0 },
+      new FakeCreepRepository(),
       board,
     );
 

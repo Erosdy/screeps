@@ -1,0 +1,14 @@
+import type { Position } from "../map/position";
+import type { Ticket } from "./ticket";
+import type { TicketTargetRepository } from "./ticket-target.repository";
+
+/** Lit `Game` à chaque appel, sans en garder de référence. */
+export class TicketTargetRepositoryImpl implements TicketTargetRepository {
+  findPosition(targetId: Ticket["targetId"]): Position | undefined {
+    const target: Structure | null = Game.getObjectById(targetId);
+    if (target === null) {
+      return undefined;
+    }
+    return { x: target.pos.x, y: target.pos.y, roomName: target.pos.roomName };
+  }
+}

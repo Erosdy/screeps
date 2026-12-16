@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { PurgeDeadCreepsPhase } from "../src/creep/purge-dead-creeps.phase";
+import { FakeCreepRepository } from "./fake-creep.repository";
 import { FakeLogger } from "./fake-logger";
 
 describe("PurgeDeadCreepsPhase", () => {
   it("journalise creep.purged pour chaque creep nettoyé", () => {
     const log = new FakeLogger();
-    new PurgeDeadCreepsPhase({ purgeDead: () => ["Bob", "Alice"], count: () => 0 }, log).run();
+    new PurgeDeadCreepsPhase(new FakeCreepRepository([], ["Bob", "Alice"]), log).run();
 
     expect(log.events).toEqual([
       { level: "info", event: "creep.purged", fields: { creep: "Bob" } },

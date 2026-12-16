@@ -48,3 +48,82 @@ describe("CreepRepositoryImpl.count", () => {
     expect(new CreepRepositoryImpl().count()).toBe(2);
   });
 });
+
+const readyCreep = (name: string, memory: object, spawning = false) => ({
+  name,
+  memory,
+  spawning,
+  pos: { x: 10, y: 20, roomName: "W1N1" },
+  store: { getUsedCapacity: () => 30, getCapacity: () => 50 },
+});
+
+describe("CreepRepositoryImpl : creeps prêts et leur cycle", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("liste les creeps sortis du spawn avec leur ticket et leur énergie", () => {
+    vi.stubGlobal("RESOURCE_ENERGY", "energy");
+    vi.stubGlobal("Game", {
+      creeps: {
+        Bob: readyCreep("Bob", { ticketId: "fill:a:0", working: true, sourceId: "src1" }),
+        Baby: readyCreep("Baby", {}, true),
+        Alice: readyCreep("Alice", {}),
+      },
+    });
+
+    expect(new CreepRepositoryImpl().findReady()).toEqual([
+      {
+        creepName: "Bob",
+        ticketId: "fill:a:0",
+        pos: { x: 10, y: 20, roomName: "W1N1" },
+        energy: 30,
+        energyCapacity: 50,
+        working: true,
+        sourceId: "src1",
+      },
+      {
+        creepName: "Alice",
+        ticketId: undefined,
+        pos: { x: 10, y: 20, roomName: "W1N1" },
+        energy: 30,
+        energyCapacity: 50,
+        working: false,
+        sourceId: undefined,
+      },
+    ]);
+  });
+
+  it("écrit puis efface le ticket dans la mémoire du creep", () => {
+    const memory: { ticketId?: string } = {};
+    vi.stubGlobal("Game", { creeps: { Bob: readyCreep("Bob", memory) } });
+    const repository = new CreepRepositoryImpl();
+
+    repository.setTicket("Bob", "fill:a:0");
+    expect(memory.ticketId).toBe("fill:a:0");
+
+    repository.clearTicket("Bob");
+    expect("ticketId" in memory).toBe(false);
+  });
+
+  it("écrit working dans la mémoire du creep", () => {
+    const memory: { working?: boolean } = {};
+    vi.stubGlobal("Game", { creeps: { Bob: readyCreep("Bob", memory) } });
+
+    new CreepRepositoryImpl().setWorking("Bob", true);
+
+    expect(memory.working).toBe(true);
+  });
+
+  it("écrit puis efface la source réservée dans la mémoire du creep", () => {
+    const memory: { sourceId?: string } = {};
+    vi.stubGlobal("Game", { creeps: { Bob: readyCreep("Bob", memory) } });
+    const repository = new CreepRepositoryImpl();
+
+    repository.setSource("Bob", "src1" as Id<Source>); // id factice : cast sans risque dans un test
+    expect(memory.sourceId).toBe("src1");
+
+    repository.setSource("Bob", undefined);
+    expect("sourceId" in memory).toBe(false);
+  });
+});
