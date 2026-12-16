@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { AssignTicketsPhase } from "../src/assignment/assign-tickets.phase";
 import { AssignerService } from "../src/assignment/assigner.service";
-import { CreepCycleService } from "../src/creep/creep-cycle.service";
-import { SourceService } from "../src/room/source.service";
 import type { Ticket } from "../src/ticket/ticket";
 import { TicketBoard } from "../src/ticket/ticket-board";
 import { at, creepState } from "./creep-state.fixture";
@@ -19,17 +17,13 @@ const fill: Ticket = {
 };
 
 describe("AssignTicketsPhase", () => {
-  it("un creep qui finit son trajet reçoit un nouveau ticket dans le même tick", () => {
+  it("assigne les tickets du tableau aux creeps sans ticket", () => {
     const board = new TicketBoard();
     board.replace([fill]);
-    const repository = new FakeCreepRepository([
-      creepState("Bob", at(1, 1), { ticketId: "upgrade:ctrl:0", energy: 0, working: true }),
-    ]);
-    const log = new FakeLogger();
+    const repository = new FakeCreepRepository([creepState("Bob", at(1, 1))]);
     const phase = new AssignTicketsPhase(
       board,
-      new CreepCycleService(repository, new SourceService({ findAll: () => [] }), log),
-      new AssignerService(repository, { findPosition: () => at(5, 5) }, log),
+      new AssignerService(repository, { findPosition: () => at(5, 5) }, new FakeLogger()),
     );
 
     phase.run();

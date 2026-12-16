@@ -21,9 +21,6 @@ import { FillNeedSource } from "./need/fill-need.source";
 import { UpgradeNeedSource } from "./need/upgrade-need.source";
 import { ControllerRepositoryImpl } from "./room/controller.repository.impl";
 import { EnergyStructureRepositoryImpl } from "./room/energy-structure.repository.impl";
-import { SourceRepositoryImpl } from "./room/source.repository.impl";
-import { SourceService } from "./room/source.service";
-import { CreepCycleService } from "./creep/creep-cycle.service";
 import { TicketTargetRepositoryImpl } from "./ticket/ticket-target.repository.impl";
 import { PlanTicketsPhase } from "./ticket/plan-tickets.phase";
 import { TicketBoard } from "./ticket/ticket-board";
@@ -60,7 +57,6 @@ const kernel = new Kernel(
     new PlanTicketsPhase(needSources, ticketPlanner, creepRepository, ticketBoard),
     new AssignTicketsPhase(
       ticketBoard,
-      new CreepCycleService(creepRepository, new SourceService(new SourceRepositoryImpl()), logger),
       new AssignerService(creepRepository, new TicketTargetRepositoryImpl(), logger),
     ),
   ],

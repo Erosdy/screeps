@@ -119,4 +119,22 @@ describe("AssignerService", () => {
 
     expect(repository.tickets.get("Bob")).toBeUndefined();
   });
+
+  it("finishTrip libère le ticket en fin de trajet", () => {
+    const repository = new FakeCreepRepository([
+      creepState("Bob", at(10, 10), { ticketId: "upgrade:ctrl:0" }),
+    ]);
+    const log = new FakeLogger();
+
+    new AssignerService(repository, targets, log).finishTrip("Bob", "upgrade:ctrl:0");
+
+    expect(repository.tickets.get("Bob")).toBeUndefined();
+    expect(log.events).toEqual([
+      {
+        level: "debug",
+        event: "ticket.released",
+        fields: { creep: "Bob", ticketId: "upgrade:ctrl:0", reason: "done" },
+      },
+    ]);
+  });
 });

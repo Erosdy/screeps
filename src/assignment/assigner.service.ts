@@ -5,6 +5,7 @@ import type { Logger } from "../log/logger";
 import type { Position } from "../map/position";
 import { rangeBetween } from "../map/range";
 import type { Ticket } from "../ticket/ticket";
+import type { TicketId } from "../ticket/ticket-id";
 import type { TicketTargetRepository } from "../ticket/ticket-target.repository";
 import { ReleaseReason } from "./release-reason";
 
@@ -15,8 +16,7 @@ interface FreeTicket {
 }
 
 /**
- * Répartit les tickets du tick entre les creeps (ADR 0006). Un ticket = un trajet complet :
- * la fin de trajet est gérée par le `CreepCycleService`, qui tourne juste avant.
+ * Répartit les tickets du tick entre les creeps (ADR 0006). Un ticket = un trajet complet.
  * 1. libère le ticket d'un creep quand il n'existe plus ;
  * 2. donne à chaque creep sans ticket le ticket libre de plus haute priorité, le plus proche à
  *    priorité égale, qu'il soit vide ou plein.
@@ -33,6 +33,15 @@ export class AssignerService {
     this.creeps = creeps;
     this.targets = targets;
     this.log = log;
+  }
+
+  /**
+   * Appelé par l'exécution du creep quand il a consommé toute son énergie : le trajet est
+   * terminé, le ticket redevient libre.
+   */
+  finishTrip(creepName: string, ticketId: TicketId): void {
+    this.creeps.clearTicket(creepName);
+    this.log.debug(LogEvent.TicketReleased, { creep: creepName, ticketId, reason: ReleaseReason.Done });
   }
 
   assign(tickets: readonly Ticket[]): void {
