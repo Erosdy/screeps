@@ -46,7 +46,7 @@ La v1 séparait le **need** (l'expression d'un besoin) du **ticket** (la tâche 
 - Tous les creeps ont le même corps (`WORK, CARRY, MOVE` tant que l'énergie le limite) et savent tout faire.
 - **Un creep qui a besoin d'énergie va la récolter lui-même.** La récolte n'est pas un ticket.
 - Tous les creeps suivent donc le même cycle : récolter, transporter, consommer. Un seul behaviour tree le porte (« vide ? va récolter jusqu'à être plein, puis va à la cible du ticket et consomme »). Seule la dernière action dépend du type de ticket : `transfer`, `build` ou `upgradeController`.
-- Le creep choisit la source la plus proche qui a encore une case libre, recalculée à chaque tick.
+- Pour récolter, le creep réserve une place (`Memory.creeps[nom].sourceId`) à la source la plus proche qui en a encore une, ou à la plus proche tout court si toutes sont prises. Les places sont les cases praticables autour de la source. Il la rend en passant `working`. Les places prises se recomptent à chaque tick d'après les réservations des creeps vivants : pas de compteur qui dérive.
 - Les mineurs statiques et les transporteurs (#13) introduiront des creeps spécialisés : « la source X doit être minée » deviendra alors un need, et la récolte un ticket.
 
 ### Spawn
@@ -73,5 +73,5 @@ La v1 séparait le **need** (l'expression d'un besoin) du **ticket** (la tâche 
 
 - Chaque règle (source de needs, découpage, assignation) se teste seule, sans `Game`.
 - Les behaviour trees reçoivent le creep et son ticket en contexte ; ils ne lisent pas les repositories.
-- Le choix de source recalculé à chaque tick peut faire hésiter un creep entre deux sources. On le persistera dans sa mémoire si on l'observe.
+- La place est réservée dès que le creep part vers la source, pas quand il y arrive : ça évite que plusieurs creeps visent la dernière place.
 - L'upgrade reçoit tous les creeps qui n'ont rien d'autre à faire. On le bridera si le controller absorbe l'énergie dont le spawn a besoin.

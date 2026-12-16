@@ -1,5 +1,7 @@
 import { LogEvent } from "../log/log-event";
 import type { Logger } from "../log/logger";
+import type { HarvestSource } from "../room/harvest-source";
+import type { SourceRepository } from "../room/source.repository";
 import type { Ticket } from "../ticket/ticket";
 import type { AssignmentRepository } from "./assignment.repository";
 import type { CreepAssignment } from "./creep-assignment";
@@ -32,17 +34,21 @@ const isFull = (creep: CreepAssignment): boolean =>
  *    priorité égale, qu'il soit vide ou plein ;
  * 2. il récolte jusqu'à être plein (`working` passe à vrai), puis consomme jusqu'à être vide
  *    (`working` repasse à faux) ;
- * 3. il lâche son ticket à la fin du trajet, ou plus tôt si le ticket n'existe plus.
+ * 3. il lâche son ticket à la fin du trajet, ou plus tôt si le ticket n'existe plus ;
+ * 4. pour récolter, il réserve une place à la source la plus proche qui en a encore (la plus
+ *    proche tout court si toutes sont prises) et la rend en passant `working`.
  * Les priorités sont ainsi réévaluées à chaque trajet, sans interrompre un creep en route.
  * Assignations et libérations sont loggées en debug : fréquentes en temps normal, on les active
  * à chaud (`Memory.log`) pour retracer l'historique d'un creep.
  */
 export class AssignerService {
   private readonly assignments: AssignmentRepository;
+  private readonly sources: SourceRepository;
   private readonly log: Logger;
 
-  constructor(assignments: AssignmentRepository, log: Logger) {
+  constructor(assignments: AssignmentRepository, sources: SourceRepository, log: Logger) {
     this.assignments = assignments;
+    this.sources = sources;
     this.log = log;
   }
 
@@ -51,9 +57,14 @@ export class AssignerService {
     const creeps: CreepAssignment[] = this.assignments.findCreeps();
     const takenIds = new Set<string>();
     const readyCreeps: CreepAssignment[] = [];
+    const harvestSources: HarvestSource[] = this.sources.findAll();
+    const reservedSlots = new Map<string, number>();
+    const creepsWithoutSource: CreepAssignment[] = [];
 
     for (const creep of creeps) {
-      const tripFinished: boolean = this.updateWorking(creep);
+      const working: boolean = this.updateWorking(creep);
+      const tripFinished = creep.working && !working;
+      this.sortSourceReservation(creep, working, harvestSources, reservedSlots, creepsWithoutSource);
       const ticketId: string | undefined = creep.ticketId;
       if (ticketId === undefined) {
         readyCreeps.push(creep);
@@ -72,11 +83,15 @@ export class AssignerService {
       takenIds.add(ticketId);
     }
 
+    for (const creep of creepsWithoutSource) {
+      this.reserveSource(creep, harvestSources, reservedSlots);
+    }
+
     const freeTickets: FreeTicket[] = this.findFreeTickets(tickets, takenIds);
     for (const creep of readyCreeps) {
       const best: FreeTicket | undefined = this.pickBest(creep, freeTickets);
       if (best === undefined) {
-        return;
+        break;
       }
       this.assignments.assign(creep.creepName, best.ticket.id);
       this.log.debug(LogEvent.TicketAssigned, {
@@ -90,18 +105,75 @@ export class AssignerService {
 
   /**
    * Bascule `working` : vrai quand le creep devient plein, faux quand il redevient vide.
-   * Renvoie vrai quand un trajet vient de se terminer.
+   * Renvoie la nouvelle valeur.
    */
   private updateWorking(creep: CreepAssignment): boolean {
     if (!creep.working && isFull(creep)) {
       this.assignments.setWorking(creep.creepName, true);
-      return false;
+      return true;
     }
     if (creep.working && creep.energy === 0) {
       this.assignments.setWorking(creep.creepName, false);
-      return true;
+      return false;
     }
-    return false;
+    return creep.working;
+  }
+
+  /**
+   * Rend la place d'un creep qui passe `working`, compte celle d'un creep qui récolte, et note
+   * ceux qui doivent encore en réserver une.
+   */
+  private sortSourceReservation(
+    creep: CreepAssignment,
+    working: boolean,
+    harvestSources: readonly HarvestSource[],
+    reservedSlots: Map<string, number>,
+    creepsWithoutSource: CreepAssignment[],
+  ): void {
+    const sourceId: string | undefined = creep.sourceId;
+    if (working) {
+      if (sourceId !== undefined) {
+        this.assignments.setSource(creep.creepName, undefined);
+      }
+      return;
+    }
+    const sourceStillExists = harvestSources.some((source) => source.id === sourceId);
+    if (sourceId !== undefined && sourceStillExists) {
+      reservedSlots.set(sourceId, (reservedSlots.get(sourceId) ?? 0) + 1);
+      return;
+    }
+    creepsWithoutSource.push(creep);
+  }
+
+  /** La source la plus proche qui a une place libre, ou la plus proche tout court si tout est pris. */
+  private reserveSource(
+    creep: CreepAssignment,
+    harvestSources: readonly HarvestSource[],
+    reservedSlots: Map<string, number>,
+  ): void {
+    const hasFreeSlot = (source: HarvestSource): boolean =>
+      (reservedSlots.get(source.id) ?? 0) < source.slots;
+    const freeSources: HarvestSource[] = harvestSources.filter(hasFreeSlot);
+    const candidates: readonly HarvestSource[] = freeSources.length > 0 ? freeSources : harvestSources;
+    const closest: HarvestSource | undefined = this.findClosest(creep.pos, candidates);
+    if (closest === undefined) {
+      return;
+    }
+    this.assignments.setSource(creep.creepName, closest.id);
+    reservedSlots.set(closest.id, (reservedSlots.get(closest.id) ?? 0) + 1);
+  }
+
+  private findClosest(from: Position, harvestSources: readonly HarvestSource[]): HarvestSource | undefined {
+    let closest: HarvestSource | undefined;
+    let closestRange = Infinity;
+    for (const source of harvestSources) {
+      const range: number = rangeBetween(from, source.pos);
+      if (range < closestRange) {
+        closest = source;
+        closestRange = range;
+      }
+    }
+    return closest;
   }
 
   private release(creepName: string, ticketId: string, reason: ReleaseReason): void {

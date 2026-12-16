@@ -13,4 +13,6 @@ interface CreepMemory {
    * à plein (il récolte). L'énergie seule ne suffit pas à le savoir à mi-chemin (ADR 0006).
    */
   working?: boolean;
+  /** Source réservée pour récolter, tant que le creep n'est pas `working` (une place par creep). */
+  sourceId?: string;
 }

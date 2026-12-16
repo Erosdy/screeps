@@ -9,6 +9,8 @@ export class FakeAssignmentRepository implements AssignmentRepository {
   readonly tickets: Map<string, string | undefined>;
   /** `working` de chaque creep, mis à jour par `setWorking`. */
   readonly working: Map<string, boolean>;
+  /** Source réservée par chaque creep, mise à jour par `setSource`. */
+  readonly sources: Map<string, string | undefined>;
   private readonly creeps: readonly CreepAssignment[];
   private readonly targets: Map<string, Position>;
 
@@ -16,6 +18,7 @@ export class FakeAssignmentRepository implements AssignmentRepository {
     this.creeps = creeps;
     this.tickets = new Map(creeps.map((creep) => [creep.creepName, creep.ticketId]));
     this.working = new Map(creeps.map((creep) => [creep.creepName, creep.working]));
+    this.sources = new Map(creeps.map((creep) => [creep.creepName, creep.sourceId]));
     this.targets = new Map(Object.entries(targets));
   }
 
@@ -24,6 +27,7 @@ export class FakeAssignmentRepository implements AssignmentRepository {
       ...creep,
       ticketId: this.tickets.get(creep.creepName),
       working: this.working.get(creep.creepName) ?? false,
+      sourceId: this.sources.get(creep.creepName),
     }));
   }
 
@@ -41,5 +45,9 @@ export class FakeAssignmentRepository implements AssignmentRepository {
 
   setWorking(creepName: string, working: boolean): void {
     this.working.set(creepName, working);
+  }
+
+  setSource(creepName: string, sourceId: string | undefined): void {
+    this.sources.set(creepName, sourceId);
   }
 }
