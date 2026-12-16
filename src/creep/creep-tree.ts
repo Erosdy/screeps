@@ -11,15 +11,15 @@ import { IsHarvestingNode } from "./is-harvesting.node";
 import { MoveToSourceNode } from "./move-to-source.node";
 import { MoveToTargetNode } from "./move-to-target.node";
 import { TransferEnergyNode } from "./transfer-energy.node";
-import type { TripService } from "./trip.service";
-import { UpdateTripNode } from "./update-trip.node";
+import type { WorkCycleService } from "./work-cycle.service";
+import { UpdateWorkCycleNode } from "./update-work-cycle.node";
 import { UpgradeControllerNode } from "./upgrade-controller.node";
 
 /**
  * L'arbre commun à tous les creeps polyvalents (ADR 0006) :
  * ```
  * Sequence
- * ├─ UpdateTrip                       plein → livrer ; vide → trajet terminé
+ * ├─ UpdateWorkCycle                       plein → livrer ; vide → trajet terminé
  * └─ Selector
  *    ├─ Sequence « livrer »   [IsDelivering, MoveToTarget, Selector[TransferEnergy, UpgradeController]]
  *    └─ Sequence « récolter » [IsHarvesting, MoveToSource, Harvest]
@@ -28,7 +28,7 @@ import { UpgradeControllerNode } from "./upgrade-controller.node";
  * il attend que l'assignateur lui en donne un.
  */
 export const buildCreepTree = (
-  trip: TripService,
+  workCycle: WorkCycleService,
   sources: SourceService,
   actions: CreepActionsAdapter,
   log: Logger,
@@ -47,7 +47,7 @@ export const buildCreepTree = (
     new HarvestNode(actions, log),
   ]);
   return new SequenceNode<CreepContext>([
-    new UpdateTripNode(trip),
+    new UpdateWorkCycleNode(workCycle),
     new SelectorNode<CreepContext>([deliver, harvest]),
   ]);
 };

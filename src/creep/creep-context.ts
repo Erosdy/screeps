@@ -7,7 +7,7 @@ import type { CreepState } from "./creep-state";
  * Ce que le behaviour tree d'un creep voit pendant un tick. Construit par `RunCreepsPhase` à
  * chaque tick et jeté ensuite : ce n'est pas un état du tree.
  * Les champs modifiables sont remplis par les nœuds au fil du tick, pour que la suite du tree voie
- * les décisions prises : `working` et `ticket` par `UpdateTripNode`, `source` par `MoveToSourceNode`.
+ * les décisions prises : `working` et `ticket` par `UpdateWorkCycleNode`, `source` par `MoveToSourceNode`.
  */
 export interface CreepContext {
   readonly creep: CreepState;

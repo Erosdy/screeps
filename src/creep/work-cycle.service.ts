@@ -9,7 +9,7 @@ import type { CreepRepository } from "./creep.repository";
  * Où en est le creep dans son trajet (ADR 0006) : récolter jusqu'à être plein, puis livrer
  * jusqu'à être vide. Appelé par le behaviour tree quand le trajet bascule.
  */
-export class TripService {
+export class WorkCycleService {
   private readonly creeps: CreepRepository;
   private readonly sources: SourceService;
   private readonly assigner: AssignerService;

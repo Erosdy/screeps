@@ -22,7 +22,7 @@ export const LogEvent = {
   /** Un creep a réservé une place à une source ; `freeSlots` ≤ 0 : il fait la queue. */
   SourceReserved: "source.reserved",
   /** Un creep plein part livrer son ticket. */
-  DeliveryStarted: "trip.delivery_started",
+  DeliveryStarted: "work-cycle.delivery_started",
   /** Le jeu a refusé une action d'un creep pour une raison anormale (`code` : code Screeps). */
   CreepActionFailed: "creep.action_failed",
 } as const;

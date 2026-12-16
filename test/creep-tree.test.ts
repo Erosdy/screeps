@@ -3,7 +3,7 @@ import { AssignerService } from "../src/assignment/assigner.service";
 import type { CreepContext } from "../src/creep/creep-context";
 import type { CreepState } from "../src/creep/creep-state";
 import { buildCreepTree } from "../src/creep/creep-tree";
-import { TripService } from "../src/creep/trip.service";
+import { WorkCycleService } from "../src/creep/work-cycle.service";
 import type { Position } from "../src/map/position";
 import type { HarvestSource } from "../src/room/harvest-source";
 import { SourceService } from "../src/room/source.service";
@@ -44,7 +44,12 @@ const run = (creep: CreepState, ticket?: Ticket, target?: Position): Run => {
   const actions = new FakeCreepActionsAdapter();
   const sources = new SourceService({ findAll: () => [source] }, repository, log);
   const assigner = new AssignerService(repository, { findPosition: () => undefined }, log);
-  const tree = buildCreepTree(new TripService(repository, sources, assigner, log), sources, actions, log);
+  const tree = buildCreepTree(
+    new WorkCycleService(repository, sources, assigner, log),
+    sources,
+    actions,
+    log,
+  );
   const context: CreepContext = { creep, working: creep.working, ticket, target, source: undefined };
   tree.tick(context);
   return { actions, repository, log };

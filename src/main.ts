@@ -5,7 +5,7 @@ import { buildCreepTree } from "./creep/creep-tree";
 import { CreepRepositoryImpl } from "./creep/creep.repository.impl";
 import { PurgeDeadCreepsPhase } from "./creep/purge-dead-creeps.phase";
 import { RunCreepsPhase } from "./creep/run-creeps.phase";
-import { TripService } from "./creep/trip.service";
+import { WorkCycleService } from "./creep/work-cycle.service";
 import { CpuClockImpl } from "./kernel/cpu-clock.impl";
 import { Kernel } from "./kernel/kernel";
 import { MemoryAdapter } from "./kernel/memory.adapter";
@@ -61,7 +61,7 @@ const ticketTargetRepository = new TicketTargetRepositoryImpl();
 const assigner = new AssignerService(creepRepository, ticketTargetRepository, logger);
 const sourceService = new SourceService(new SourceRepositoryImpl(), creepRepository, logger);
 const creepTree = buildCreepTree(
-  new TripService(creepRepository, sourceService, assigner, logger),
+  new WorkCycleService(creepRepository, sourceService, assigner, logger),
   sourceService,
   new CreepActionsAdapterImpl(),
   logger,
