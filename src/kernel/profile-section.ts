@@ -8,5 +8,6 @@ export const ProfileSection = {
   PurgeDeadCreeps: "purge-dead-creeps",
   PlanTickets: "plan-tickets",
   AssignTickets: "assign-tickets",
+  RunCreeps: "run-creeps",
 } as const;
 export type ProfileSection = (typeof ProfileSection)[keyof typeof ProfileSection];

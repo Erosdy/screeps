@@ -1,5 +1,7 @@
 import type { CreepRepository } from "../creep/creep.repository";
 import type { CreepState } from "../creep/creep-state";
+import { LogEvent } from "../log/log-event";
+import type { Logger } from "../log/logger";
 import { findClosest } from "../map/range";
 import type { Position } from "../map/position";
 import type { HarvestSource } from "./harvest-source";
@@ -12,10 +14,22 @@ import type { SourceRepository } from "./source.repository";
 export class SourceService {
   private readonly sources: SourceRepository;
   private readonly creeps: CreepRepository;
+  private readonly log: Logger;
 
-  constructor(sources: SourceRepository, creeps: CreepRepository) {
+  constructor(sources: SourceRepository, creeps: CreepRepository, log: Logger) {
     this.sources = sources;
     this.creeps = creeps;
+    this.log = log;
+  }
+
+  /** La source que le creep a réservée si elle existe encore, sinon une nouvelle réservation. */
+  harvestSourceFor(creep: CreepState): HarvestSource | undefined {
+    const harvestSources: HarvestSource[] = this.sources.findAll();
+    const reserved: HarvestSource | undefined = harvestSources.find((source) => source.id === creep.sourceId);
+    if (reserved !== undefined) {
+      return reserved;
+    }
+    return this.reserveFreeSource(creep.creepName, creep.pos);
   }
 
   /**
@@ -32,9 +46,16 @@ export class SourceService {
     const candidates: HarvestSource[] = freeSources.length > 0 ? freeSources : harvestSources;
 
     const source: HarvestSource | undefined = findClosest(from, candidates);
-    if (source !== undefined) {
-      this.creeps.setSource(creepName, source.id);
+    if (source === undefined) {
+      return undefined;
     }
+    this.creeps.setSource(creepName, source.id);
+    this.log.debug(LogEvent.SourceReserved, {
+      creep: creepName,
+      sourceId: source.id,
+      // Places libres avant cette réservation : 0 ou moins, le creep fait la queue.
+      freeSlots: source.slots - (reservedSlots.get(source.id) ?? 0),
+    });
     return source;
   }
 

@@ -16,6 +16,9 @@ const game: GameMetrics = {
       energyCapacity: 550,
       storedEnergy: 1000,
       storedEnergyCapacity: 1_000_000,
+      creepsHarvesting: 2,
+      creepsDelivering: 1,
+      creepsWaiting: 0,
     },
   },
 };

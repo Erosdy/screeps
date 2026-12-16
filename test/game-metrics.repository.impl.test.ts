@@ -19,20 +19,25 @@ describe("GameMetricsRepositoryImpl.read", () => {
     vi.unstubAllGlobals();
   });
 
-  it("lit bucket, creeps et seulement les rooms possédées", () => {
+  it("lit bucket, creeps par trajet et seulement les rooms possédées", () => {
     vi.stubGlobal("FIND_STRUCTURES", 107);
     vi.stubGlobal("STRUCTURE_CONTAINER", "container");
     vi.stubGlobal("RESOURCE_ENERGY", "energy");
     vi.stubGlobal("Game", {
       cpu: { bucket: 9500, limit: 20 },
-      creeps: { Bob: {}, Alice: {} },
+      creeps: {
+        Bob: { spawning: false, room: { name: "W1N1" }, memory: {} },
+        Alice: { spawning: false, room: { name: "W1N1" }, memory: { working: true, ticketId: "fill:ext:0" } },
+        Carol: { spawning: false, room: { name: "W1N1" }, memory: { working: true } },
+        Dave: { spawning: true, room: { name: "W1N1" }, memory: {} },
+      },
       rooms: { W1N1: room("W1N1", true), W2N1: room("W2N1", false), W3N1: room("W3N1", undefined) },
     });
 
     expect(new GameMetricsRepositoryImpl().read()).toEqual({
       bucket: 9500,
       cpuLimit: 20,
-      creeps: 2,
+      creeps: 4,
       rooms: {
         W1N1: {
           rcl: 2,
@@ -42,6 +47,9 @@ describe("GameMetricsRepositoryImpl.read", () => {
           energyCapacity: 550,
           storedEnergy: 1200,
           storedEnergyCapacity: 1_002_000,
+          creepsHarvesting: 1,
+          creepsDelivering: 1,
+          creepsWaiting: 1,
         },
       },
     });

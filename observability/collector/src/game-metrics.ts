@@ -22,6 +22,9 @@ const ROOM_GAUGES: readonly (readonly [string, RoomField, string])[] = [
   ["screeps_room_energy_capacity", "energyCapacity", "Capacité des spawns et extensions"],
   ["screeps_room_stored_energy", "storedEnergy", "Énergie en réserve : storage, terminal et containers"],
   ["screeps_room_stored_energy_capacity", "storedEnergyCapacity", "Capacité de ces réserves"],
+  ["screeps_room_creeps_harvesting", "creepsHarvesting", "Creeps qui récoltent"],
+  ["screeps_room_creeps_delivering", "creepsDelivering", "Creeps qui livrent leur ticket"],
+  ["screeps_room_creeps_waiting", "creepsWaiting", "Creeps pleins sans ticket, en attente de travail"],
 ];
 
 /**

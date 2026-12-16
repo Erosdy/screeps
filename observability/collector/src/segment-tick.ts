@@ -24,4 +24,7 @@ export interface SegmentRoom {
   readonly energyCapacity: number;
   readonly storedEnergy: number;
   readonly storedEnergyCapacity: number;
+  readonly creepsHarvesting: number;
+  readonly creepsDelivering: number;
+  readonly creepsWaiting: number;
 }
