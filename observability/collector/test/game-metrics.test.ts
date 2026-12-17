@@ -84,4 +84,13 @@ describe("GameMetrics", () => {
     expect(valueOf(text, 'screeps_source_energy{shard="shard3",room="W1N1",source="src1"}')).toBe(1200);
     expect(valueOf(text, 'screeps_source_reserved{shard="shard3",room="W1N1",source="src1"}')).toBe(2);
   });
+
+  it("publie les tickets par room et par type au dernier tick", () => {
+    const metrics = new GameMetrics("shard3");
+    metrics.ingest([segmentTick(10)]);
+
+    const text = metrics.render();
+    expect(valueOf(text, 'screeps_tickets{shard="shard3",room="W1N1",type="build"}')).toBe(3);
+    expect(valueOf(text, 'screeps_tickets_assigned{shard="shard3",room="W1N1",type="build"}')).toBe(1);
+  });
 });

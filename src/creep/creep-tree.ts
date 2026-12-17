@@ -5,6 +5,7 @@ import type { SourceService } from "../room/source.service";
 import type { ActionReporter } from "./action-reporter";
 import type { CreepActionsAdapter } from "./creep-actions.adapter";
 import type { CreepContext } from "./creep-context";
+import { BuildNode } from "./build.node";
 import { HarvestNode } from "./harvest.node";
 import { IsDeliveringNode } from "./is-delivering.node";
 import { IsHarvestingNode } from "./is-harvesting.node";
@@ -21,7 +22,7 @@ import { UpgradeControllerNode } from "./upgrade-controller.node";
  * Sequence
  * ├─ UpdateWorkCycle                       plein → livrer ; vide → trajet terminé
  * └─ Selector
- *    ├─ Sequence « livrer »   [IsDelivering, MoveToTarget, Selector[TransferEnergy, UpgradeController]]
+ *    ├─ Sequence « livrer »   [IsDelivering, MoveToTarget, Selector[TransferEnergy, Build, UpgradeController]]
  *    └─ Sequence « récolter » [IsHarvesting, MoveToSource, Harvest]
  * ```
  * Un creep qui livre sans ticket ne tombe pas dans « récolter » (`IsHarvesting`) : il est plein,
@@ -38,6 +39,7 @@ export const buildCreepTree = (
     new MoveToTargetNode(actions, reporter),
     new SelectorNode<CreepContext>([
       new TransferEnergyNode(actions, reporter),
+      new BuildNode(actions, reporter),
       new UpgradeControllerNode(actions, reporter),
     ]),
   ]);

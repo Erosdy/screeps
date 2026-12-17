@@ -8,9 +8,10 @@ import { CreepAction } from "./creep-action";
 import type { CreepActionsAdapter } from "./creep-actions.adapter";
 import type { CreepContext } from "./creep-context";
 
-/** Portée de l'action de chaque type de ticket : `transfer` au contact, `upgradeController` à 3. */
+/** Portée de l'action de chaque type de ticket : `transfer` au contact, `build` et `upgradeController` à 3. */
 const TARGET_RANGE: Readonly<Record<CreepTicket["type"], number>> = {
   [TicketType.Fill]: 1,
+  [TicketType.Build]: 3,
   [TicketType.Upgrade]: 3,
 };
 

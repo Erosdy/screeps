@@ -3,6 +3,9 @@ import { ProfileSection } from "../src/kernel/profile-section";
 import type { GameMetrics } from "../src/metrics/game-metrics";
 import { ActionCounter } from "../src/metrics/action-counter";
 import { MetricsService } from "../src/metrics/metrics.service";
+import { TicketStatsService } from "../src/metrics/ticket-stats.service";
+import { TicketBoard } from "../src/ticket/ticket-board";
+import { FakeCreepRepository } from "./fake-creep.repository";
 
 const game: GameMetrics = {
   bucket: 9500,
@@ -34,6 +37,7 @@ const setup = (historySize: number) => {
     { read: () => game },
     { write: (content) => writes.push(content) },
     actions,
+    new TicketStatsService(new TicketBoard(), new FakeCreepRepository()),
     historySize,
   );
   const lastTicks = (): unknown[] => {
@@ -59,6 +63,7 @@ describe("MetricsService.record", () => {
           t: 42,
           cpu: { total: 2.5, sections: { "memory.parse": 1.23, "purge-dead-creeps": 0.1 } },
           actions: { "move:-11": 1 },
+          tickets: {},
           ...game,
         },
       ],

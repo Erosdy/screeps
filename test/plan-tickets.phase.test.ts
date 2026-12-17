@@ -5,12 +5,18 @@ import type { Need } from "../src/need/need";
 import { PlanTicketsPhase } from "../src/ticket/plan-tickets.phase";
 import { TicketBoard } from "../src/ticket/ticket-board";
 import { TicketPlanner } from "../src/ticket/ticket-planner.service";
+import { BuildTicketSplitter } from "../src/ticket/build-ticket.splitter";
 import { FillTicketSplitter } from "../src/ticket/fill-ticket.splitter";
 import { SpawnTicketSplitter } from "../src/ticket/spawn-ticket.splitter";
 import { UpgradeTicketSplitter } from "../src/ticket/upgrade-ticket.splitter";
 
 const planner = () =>
-  new TicketPlanner(new FillTicketSplitter(), new UpgradeTicketSplitter(), new SpawnTicketSplitter());
+  new TicketPlanner(
+    new FillTicketSplitter(),
+    new BuildTicketSplitter(),
+    new UpgradeTicketSplitter(),
+    new SpawnTicketSplitter(),
+  );
 
 // ids factices : cast sans risque dans un test
 const fill: Need = {

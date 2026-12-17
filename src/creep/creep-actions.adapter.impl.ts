@@ -29,6 +29,15 @@ export class CreepActionsAdapterImpl implements CreepActionsAdapter {
     return creep.transfer(target, RESOURCE_ENERGY);
   }
 
+  build(creepName: string, siteId: Id<ConstructionSite>): ScreepsReturnCode {
+    const creep: Creep | undefined = Game.creeps[creepName];
+    const site: ConstructionSite | null = Game.getObjectById(siteId);
+    if (creep === undefined || site === null) {
+      return ERR_NOT_FOUND;
+    }
+    return creep.build(site);
+  }
+
   upgradeController(
     creepName: string,
     controllerId: Id<StructureController>,

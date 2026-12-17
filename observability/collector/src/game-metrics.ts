@@ -2,7 +2,7 @@ import type { IngestReport } from "./ingest-report.ts";
 import type { PrometheusSample } from "./prometheus-sample.ts";
 import { renderMetric } from "./prometheus-text.ts";
 import { returnCodeName } from "./return-code-name.ts";
-import type { SegmentRoom, SegmentSource, SegmentTick } from "./segment-tick.ts";
+import type { SegmentRoom, SegmentSource, SegmentTick, SegmentTicketCounts } from "./segment-tick.ts";
 import type { TickGap } from "./tick-gap.ts";
 
 /** Bornes de l'histogramme du CPU par tick, en millisecondes CPU (la limite d'un petit compte est 20). */
@@ -153,7 +153,36 @@ export class GameMetrics {
       }
       blocks.push(renderMetric(name, "gauge", help, samples));
     }
+    blocks.push(
+      renderMetric(
+        "screeps_tickets",
+        "gauge",
+        "Tickets du tick, par room et par type",
+        this.ticketSamples(latest, "total"),
+      ),
+      renderMetric(
+        "screeps_tickets_assigned",
+        "gauge",
+        "Tickets tenus par un creep, par room et par type",
+        this.ticketSamples(latest, "assigned"),
+      ),
+    );
     return blocks.join("\n") + "\n";
+  }
+
+  private ticketSamples(tick: SegmentTick, field: keyof SegmentTicketCounts): PrometheusSample[] {
+    const shard = { shard: this.shard };
+    const samples: PrometheusSample[] = [];
+    const rooms: [string, Readonly<Record<string, SegmentTicketCounts>>][] = Object.entries(
+      tick.tickets ?? {},
+    );
+    for (const [room, types] of rooms) {
+      const counts: [string, SegmentTicketCounts][] = Object.entries(types);
+      for (const [type, values] of counts) {
+        samples.push({ labels: { ...shard, room, type }, value: values[field] });
+      }
+    }
+    return samples;
   }
 
   private record(tick: SegmentTick): void {

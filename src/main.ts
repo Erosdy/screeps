@@ -23,9 +23,12 @@ import { ActionCounter } from "./metrics/action-counter";
 import { GameMetricsRepositoryImpl } from "./metrics/game-metrics.repository.impl";
 import { MetricsSegmentRepositoryImpl } from "./metrics/metrics-segment.repository.impl";
 import { MetricsService } from "./metrics/metrics.service";
+import { TicketStatsService } from "./metrics/ticket-stats.service";
+import { BuildNeedSource } from "./need/build-need.source";
 import { FillNeedSource } from "./need/fill-need.source";
 import { SpawnNeedSource } from "./need/spawn-need.source";
 import { UpgradeNeedSource } from "./need/upgrade-need.source";
+import { ConstructionSiteRepositoryImpl } from "./room/construction-site.repository.impl";
 import { ControllerRepositoryImpl } from "./room/controller.repository.impl";
 import { EnergyStructureRepositoryImpl } from "./room/energy-structure.repository.impl";
 import { SourceRepositoryImpl } from "./room/source.repository.impl";
@@ -34,6 +37,7 @@ import { TicketTargetRepositoryImpl } from "./ticket/ticket-target.repository.im
 import { PlanTicketsPhase } from "./ticket/plan-tickets.phase";
 import { TicketBoard } from "./ticket/ticket-board";
 import { TicketPlanner } from "./ticket/ticket-planner.service";
+import { BuildTicketSplitter } from "./ticket/build-ticket.splitter";
 import { FillTicketSplitter } from "./ticket/fill-ticket.splitter";
 import { SpawnTicketSplitter } from "./ticket/spawn-ticket.splitter";
 import { SpawnActionsAdapterImpl } from "./spawn/spawn-actions.adapter.impl";
@@ -60,24 +64,27 @@ const sourceRepository = new SourceRepositoryImpl();
 // Résultats des actions du tick, vidés par les métriques en fin de tick.
 const actionCounter = new ActionCounter();
 
-// Segment 90 : lu par l'outil externe (#7). 30 ticks d'historique, environ 1 min 30 de jeu.
-const metrics = new MetricsService(
-  new GameMetricsRepositoryImpl(sourceRepository),
-  new MetricsSegmentRepositoryImpl(90),
-  actionCounter,
-  30,
-);
-
 const ticketBoard = new TicketBoard();
 const needSources = [
   new FillNeedSource(new EnergyStructureRepositoryImpl()),
+  new BuildNeedSource(new ConstructionSiteRepositoryImpl()),
   new UpgradeNeedSource(new ControllerRepositoryImpl()),
   new SpawnNeedSource(sourceRepository, creepRepository),
 ];
 const ticketPlanner = new TicketPlanner(
   new FillTicketSplitter(),
+  new BuildTicketSplitter(),
   new UpgradeTicketSplitter(),
   new SpawnTicketSplitter(),
+);
+
+// Segment 90 : lu par l'outil externe (#7). 30 ticks d'historique, environ 1 min 30 de jeu.
+const metrics = new MetricsService(
+  new GameMetricsRepositoryImpl(sourceRepository),
+  new MetricsSegmentRepositoryImpl(90),
+  actionCounter,
+  new TicketStatsService(ticketBoard, creepRepository),
+  30,
 );
 
 const ticketTargetRepository = new TicketTargetRepositoryImpl();

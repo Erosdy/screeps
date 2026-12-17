@@ -25,6 +25,13 @@ const fill: CreepTicket = {
   priority: 3,
   roomName: "W1N1",
 };
+const build: CreepTicket = {
+  id: "build:site:0",
+  type: "build",
+  targetId: "site" as Id<ConstructionSite>,
+  priority: 2,
+  roomName: "W1N1",
+};
 const upgrade: CreepTicket = {
   id: "upgrade:ctrl:0",
   type: "upgrade",
@@ -102,6 +109,13 @@ describe("arbre du creep polyvalent", () => {
       const creep = creepState("Bob", at(5, 6), { ticketId: fill.id, energy: 50, working: true });
 
       expect(run(creep, fill, at(5, 5)).actions.calls).toEqual(["Bob transfer-energy ext"]);
+    });
+
+    it("construit le chantier à 3 cases", () => {
+      const creep = creepState("Bob", at(20, 20), { ticketId: build.id, energy: 50, working: true });
+
+      expect(run(creep, build, at(30, 20)).actions.calls).toEqual(["Bob move 30,20 range 3"]);
+      expect(run(creep, build, at(23, 20)).actions.calls).toEqual(["Bob build site"]);
     });
 
     it("plein et sans ticket, il attend sans rien faire", () => {
