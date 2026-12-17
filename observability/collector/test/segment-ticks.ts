@@ -8,6 +8,7 @@ export const segmentTick = (t: number, cpu = 5, sections: Record<string, number>
   cpuLimit: 20,
   creeps: 3,
   actions: { "move:0": 2, "move:-11": 1 },
+  tickets: { W1N1: { build: { total: 3, assigned: 1 } } },
   rooms: {
     W1N1: {
       rcl: 2,

@@ -25,6 +25,11 @@ export class FakeCreepActionsAdapter implements CreepActionsAdapter {
     return this.code;
   }
 
+  build(creepName: string, siteId: Id<ConstructionSite>): ScreepsReturnCode {
+    this.calls.push(`${creepName} build ${siteId}`);
+    return this.code;
+  }
+
   upgradeController(creepName: string, controllerId: Id<StructureController>): ScreepsReturnCode {
     this.calls.push(`${creepName} upgrade-controller ${controllerId}`);
     return this.code;

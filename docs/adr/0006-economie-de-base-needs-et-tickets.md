@@ -22,7 +22,7 @@ La v1 séparait le **need** (l'expression d'un besoin) du **ticket** (la tâche 
 - **Un ticket = un creep.** Plusieurs creeps sur un besoin, c'est plusieurs tickets.
 - Règles de découpage pour ce jalon :
   - fill : un ticket par tranche de 50 énergie manquante (la capacité d'un creep de base) ;
-  - build : un ticket par tranche de 50 points restants, au plus 3 par chantier ;
+  - build : un ticket par tranche de 50 points restants, au plus 3 par chantier, pour tout chantier quel que soit le bâtiment (routes et containers dès le RCL 1) ;
   - upgrade : autant de tickets que de creeps, pour qu'aucun creep ne reste sans rien faire.
 - Ids déterministes : `<type>:<cibleId>:<index>` (`build:5f3a…:0`, `build:5f3a…:1`). Quand un besoin diminue, les tickets aux index les plus grands disparaissent en premier.
 - Priorités, du plus urgent au moins urgent : fill (spawn et extensions), build, upgrade.

@@ -9,6 +9,7 @@ export interface CreepActionsAdapter {
   moveTo(creepName: string, target: Position, range: number): ScreepsReturnCode;
   harvest(creepName: string, sourceId: Id<Source>): ScreepsReturnCode;
   transferEnergy(creepName: string, targetId: Id<StructureSpawn | StructureExtension>): ScreepsReturnCode;
+  build(creepName: string, siteId: Id<ConstructionSite>): ScreepsReturnCode;
   upgradeController(
     creepName: string,
     controllerId: Id<StructureController>,

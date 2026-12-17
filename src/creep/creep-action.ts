@@ -3,6 +3,7 @@ export const CreepAction = {
   Move: "move",
   Harvest: "harvest",
   TransferEnergy: "transfer-energy",
+  Build: "build",
   UpgradeController: "upgrade-controller",
 } as const;
 export type CreepAction = (typeof CreepAction)[keyof typeof CreepAction];

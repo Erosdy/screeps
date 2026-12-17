@@ -12,7 +12,13 @@ describe("CreepActionsAdapterImpl", () => {
   const transfer = vi.fn(() => 0);
   const upgradeController = vi.fn(() => 0);
   const moveTo = vi.fn(() => 0);
-  const objects: Record<string, object> = { src: { id: "src" }, ext: { id: "ext" }, ctrl: { id: "ctrl" } };
+  const build = vi.fn(() => 0);
+  const objects: Record<string, object> = {
+    src: { id: "src" },
+    ext: { id: "ext" },
+    ctrl: { id: "ctrl" },
+    site: { id: "site" },
+  };
 
   beforeEach(() => {
     stubScreepsReturnCodes();
@@ -31,7 +37,7 @@ describe("CreepActionsAdapterImpl", () => {
       },
     );
     vi.stubGlobal("Game", {
-      creeps: { Bob: { harvest, transfer, upgradeController, moveTo } },
+      creeps: { Bob: { harvest, transfer, upgradeController, moveTo, build } },
       getObjectById: (id: string) => objects[id] ?? null,
     });
   });
@@ -47,11 +53,13 @@ describe("CreepActionsAdapterImpl", () => {
     adapter.harvest("Bob", sourceId);
     adapter.transferEnergy("Bob", extensionId);
     adapter.upgradeController("Bob", controllerId);
+    adapter.build("Bob", "site" as Id<ConstructionSite>); // id factice : cast sans risque dans un test
     adapter.moveTo("Bob", { x: 5, y: 6, roomName: "W1N1" }, 3);
 
     expect(harvest).toHaveBeenCalledWith(objects["src"]);
     expect(transfer).toHaveBeenCalledWith(objects["ext"], "energy");
     expect(upgradeController).toHaveBeenCalledWith(objects["ctrl"]);
+    expect(build).toHaveBeenCalledWith(objects["site"]);
     expect(moveTo).toHaveBeenCalledWith({ x: 5, y: 6, roomName: "W1N1" }, { range: 3 });
   });
 
