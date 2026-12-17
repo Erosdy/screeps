@@ -1,5 +1,6 @@
 import { ProfileSection } from "../kernel/profile-section";
 import type { TickProfile } from "../kernel/tick-profile";
+import type { ActionCounter } from "./action-counter";
 import type { GameMetricsRepository } from "./game-metrics.repository";
 import type { MetricsSegmentRepository } from "./metrics-segment.repository";
 import type { TickMetrics } from "./tick-metrics";
@@ -17,12 +18,19 @@ const round = (cpu: number): number => Math.round(cpu * 100) / 100;
 export class MetricsService {
   private readonly game: GameMetricsRepository;
   private readonly segment: MetricsSegmentRepository;
+  private readonly actions: ActionCounter;
   private readonly historySize: number;
   private readonly history: TickMetrics[] = [];
 
-  constructor(game: GameMetricsRepository, segment: MetricsSegmentRepository, historySize: number) {
+  constructor(
+    game: GameMetricsRepository,
+    segment: MetricsSegmentRepository,
+    actions: ActionCounter,
+    historySize: number,
+  ) {
     this.game = game;
     this.segment = segment;
+    this.actions = actions;
     this.historySize = historySize;
   }
 
@@ -35,7 +43,12 @@ export class MetricsService {
         sections[name] = round(cpu);
       }
     }
-    this.history.push({ t: time, cpu: { total: round(profile.total), sections }, ...this.game.read() });
+    this.history.push({
+      t: time,
+      cpu: { total: round(profile.total), sections },
+      actions: this.actions.drain(),
+      ...this.game.read(),
+    });
     if (this.history.length > this.historySize) {
       this.history.splice(0, this.history.length - this.historySize);
     }

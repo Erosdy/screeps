@@ -13,6 +13,8 @@ export interface SegmentTick {
   readonly bucket: number;
   readonly cpuLimit: number;
   readonly creeps: number;
+  /** Résultats des actions du tick : `<action>:<code>` → nombre. Absent avant la version du bot qui l'ajoute. */
+  readonly actions?: Readonly<Record<string, number>>;
   readonly rooms: Readonly<Record<string, SegmentRoom>>;
 }
 
@@ -28,4 +30,13 @@ export interface SegmentRoom {
   readonly creepsDelivering: number;
   readonly creepsWaiting: number;
   readonly creepsTarget: number;
+  /** Sources de la room, par id. Absent avant la version du bot qui l'ajoute. */
+  readonly sources?: Readonly<Record<string, SegmentSource>>;
+}
+
+export interface SegmentSource {
+  readonly energy: number;
+  readonly energyCapacity: number;
+  readonly slots: number;
+  readonly reserved: number;
 }

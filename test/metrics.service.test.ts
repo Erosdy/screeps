@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ProfileSection } from "../src/kernel/profile-section";
 import type { GameMetrics } from "../src/metrics/game-metrics";
+import { ActionCounter } from "../src/metrics/action-counter";
 import { MetricsService } from "../src/metrics/metrics.service";
 
 const game: GameMetrics = {
@@ -20,15 +21,19 @@ const game: GameMetrics = {
       creepsDelivering: 1,
       creepsWaiting: 0,
       creepsTarget: 4,
+      sources: { src1: { energy: 1200, energyCapacity: 3000, slots: 3, reserved: 2 } },
     },
   },
 };
 
 const setup = (historySize: number) => {
   const writes: string[] = [];
+  const actions = new ActionCounter();
+  actions.record("move", -11);
   const service = new MetricsService(
     { read: () => game },
     { write: (content) => writes.push(content) },
+    actions,
     historySize,
   );
   const lastTicks = (): unknown[] => {
@@ -53,6 +58,7 @@ describe("MetricsService.record", () => {
         {
           t: 42,
           cpu: { total: 2.5, sections: { "memory.parse": 1.23, "purge-dead-creeps": 0.1 } },
+          actions: { "move:-11": 1 },
           ...game,
         },
       ],

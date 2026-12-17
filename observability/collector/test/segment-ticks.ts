@@ -7,6 +7,7 @@ export const segmentTick = (t: number, cpu = 5, sections: Record<string, number>
   bucket: 9500,
   cpuLimit: 20,
   creeps: 3,
+  actions: { "move:0": 2, "move:-11": 1 },
   rooms: {
     W1N1: {
       rcl: 2,
@@ -20,6 +21,7 @@ export const segmentTick = (t: number, cpu = 5, sections: Record<string, number>
       creepsDelivering: 1,
       creepsWaiting: 0,
       creepsTarget: 4,
+      sources: { src1: { energy: 1200, energyCapacity: 3000, slots: 3, reserved: 2 } },
     },
   },
 });

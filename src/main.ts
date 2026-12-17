@@ -1,5 +1,6 @@
 import { AssignTicketsPhase } from "./assignment/assign-tickets.phase";
 import { AssignerService } from "./assignment/assigner.service";
+import { ActionReporter } from "./creep/action-reporter";
 import { CreepActionsAdapterImpl } from "./creep/creep-actions.adapter.impl";
 import { buildCreepTree } from "./creep/creep-tree";
 import { CreepRepositoryImpl } from "./creep/creep.repository.impl";
@@ -18,6 +19,7 @@ import { LogEvent } from "./log/log-event";
 import { LogConfigRepositoryImpl } from "./log/log-config.repository.impl";
 import { LogWriter } from "./log/log-writer";
 import { LoggerImpl } from "./log/logger.impl";
+import { ActionCounter } from "./metrics/action-counter";
 import { GameMetricsRepositoryImpl } from "./metrics/game-metrics.repository.impl";
 import { MetricsSegmentRepositoryImpl } from "./metrics/metrics-segment.repository.impl";
 import { MetricsService } from "./metrics/metrics.service";
@@ -55,10 +57,14 @@ const memory = new MemoryAdapter();
 const creepRepository = new CreepRepositoryImpl();
 const sourceRepository = new SourceRepositoryImpl();
 
+// Résultats des actions du tick, vidés par les métriques en fin de tick.
+const actionCounter = new ActionCounter();
+
 // Segment 90 : lu par l'outil externe (#7). 30 ticks d'historique, environ 1 min 30 de jeu.
 const metrics = new MetricsService(
   new GameMetricsRepositoryImpl(sourceRepository),
   new MetricsSegmentRepositoryImpl(90),
+  actionCounter,
   30,
 );
 
@@ -81,9 +87,9 @@ const creepTree = buildCreepTree(
   new WorkCycleService(creepRepository, sourceService, assigner, logger),
   sourceService,
   new CreepActionsAdapterImpl(),
-  logger,
+  new ActionReporter(logger, actionCounter),
 );
-const spawnTree = buildSpawnTree(new SpawnActionsAdapterImpl(), logger, () => Game.time);
+const spawnTree = buildSpawnTree(new SpawnActionsAdapterImpl(), logger, actionCounter, () => Game.time);
 
 const kernel = new Kernel(
   [

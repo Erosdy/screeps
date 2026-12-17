@@ -3,6 +3,7 @@ import type { HarvestSource } from "../room/harvest-source";
 import type { SourceRepository } from "../room/source.repository";
 import type { GameMetricsRepository } from "./game-metrics.repository";
 import type { RoomMetrics } from "./room-metrics";
+import type { SourceMetrics } from "./source-metrics";
 
 type EnergyStore = StructureStorage | StructureTerminal | StructureContainer;
 
@@ -61,6 +62,47 @@ const countCreepsByTrip = (): Map<string, TripCounts> => {
   return counts;
 };
 
+/** Même règle que `SpawnNeedSource` : une place pour récolter = un creep. */
+const countTargetByRoom = (harvestSources: readonly HarvestSource[]): Map<string, number> => {
+  const targetByRoom = new Map<string, number>();
+  for (const source of harvestSources) {
+    const roomName = source.pos.roomName;
+    targetByRoom.set(roomName, (targetByRoom.get(roomName) ?? 0) + source.slots);
+  }
+  return targetByRoom;
+};
+
+/** Énergie, places et réservations de chaque source, par room puis par id. */
+const readSources = (
+  harvestSources: readonly HarvestSource[],
+): Map<string, Record<string, SourceMetrics>> => {
+  const reservedBySource = new Map<string, number>();
+  const creeps: Creep[] = Object.values(Game.creeps);
+  for (const creep of creeps) {
+    const sourceId: string | undefined = creep.memory.sourceId;
+    if (sourceId !== undefined) {
+      reservedBySource.set(sourceId, (reservedBySource.get(sourceId) ?? 0) + 1);
+    }
+  }
+
+  const sourcesByRoom = new Map<string, Record<string, SourceMetrics>>();
+  for (const harvestSource of harvestSources) {
+    const source: Source | null = Game.getObjectById(harvestSource.id);
+    if (source === null) {
+      continue;
+    }
+    const roomSources: Record<string, SourceMetrics> = sourcesByRoom.get(harvestSource.pos.roomName) ?? {};
+    roomSources[harvestSource.id] = {
+      energy: source.energy,
+      energyCapacity: source.energyCapacity,
+      slots: harvestSource.slots,
+      reserved: reservedBySource.get(harvestSource.id) ?? 0,
+    };
+    sourcesByRoom.set(harvestSource.pos.roomName, roomSources);
+  }
+  return sourcesByRoom;
+};
+
 export class GameMetricsRepositoryImpl implements GameMetricsRepository {
   private readonly sources: SourceRepository;
 
@@ -69,7 +111,9 @@ export class GameMetricsRepositoryImpl implements GameMetricsRepository {
   }
 
   read(): GameMetrics {
-    const targetByRoom: Map<string, number> = this.countTargetByRoom();
+    const harvestSources: HarvestSource[] = this.sources.findAll();
+    const targetByRoom: Map<string, number> = countTargetByRoom(harvestSources);
+    const sourcesByRoom: Map<string, Record<string, SourceMetrics>> = readSources(harvestSources);
     const rooms: Record<string, RoomMetrics> = {};
     const tripCounts: Map<string, TripCounts> = countCreepsByTrip();
     const visibleRooms: Room[] = Object.values(Game.rooms);
@@ -90,6 +134,7 @@ export class GameMetricsRepositoryImpl implements GameMetricsRepository {
           creepsDelivering: trips?.delivering ?? 0,
           creepsWaiting: trips?.waiting ?? 0,
           creepsTarget: targetByRoom.get(room.name) ?? 0,
+          sources: sourcesByRoom.get(room.name) ?? {},
         };
       }
     }
@@ -99,16 +144,5 @@ export class GameMetricsRepositoryImpl implements GameMetricsRepository {
       creeps: Object.keys(Game.creeps).length,
       rooms,
     };
-  }
-
-  /** Même règle que `SpawnNeedSource` : une place pour récolter = un creep. */
-  private countTargetByRoom(): Map<string, number> {
-    const targetByRoom = new Map<string, number>();
-    const harvestSources: HarvestSource[] = this.sources.findAll();
-    for (const source of harvestSources) {
-      const roomName = source.pos.roomName;
-      targetByRoom.set(roomName, (targetByRoom.get(roomName) ?? 0) + source.slots);
-    }
-    return targetByRoom;
   }
 }

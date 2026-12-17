@@ -1,13 +1,22 @@
 import type { IngestReport } from "./ingest-report.ts";
 import type { PrometheusSample } from "./prometheus-sample.ts";
 import { renderMetric } from "./prometheus-text.ts";
-import type { SegmentRoom, SegmentTick } from "./segment-tick.ts";
+import { returnCodeName } from "./return-code-name.ts";
+import type { SegmentRoom, SegmentSource, SegmentTick } from "./segment-tick.ts";
 import type { TickGap } from "./tick-gap.ts";
 
 /** Bornes de l'histogramme du CPU par tick, en millisecondes CPU (la limite d'un petit compte est 20). */
 const CPU_BUCKETS: readonly number[] = [1, 2, 5, 10, 15, 20, 30, 50, 100, 200, 500];
 
-type RoomField = keyof SegmentRoom;
+type RoomField = Exclude<keyof SegmentRoom, "sources">;
+
+/** Jauges par source : nom de la métrique, champ lu dans le segment, aide. */
+const SOURCE_GAUGES: readonly (readonly [string, keyof SegmentSource, string])[] = [
+  ["screeps_source_energy", "energy", "Énergie restante dans la source"],
+  ["screeps_source_energy_capacity", "energyCapacity", "Énergie de la source à pleine charge"],
+  ["screeps_source_slots", "slots", "Places pour récolter autour de la source"],
+  ["screeps_source_reserved", "reserved", "Creeps qui ont réservé une place à la source"],
+];
 
 /** Jauges par room : nom de la métrique, champ lu dans le segment, aide. */
 const ROOM_GAUGES: readonly (readonly [string, RoomField, string])[] = [
@@ -46,6 +55,8 @@ export class GameMetrics {
   private cpuSum = 0;
   private tickCount = 0;
   private readonly sectionCpu = new Map<string, number>();
+  /** Résultats d'actions cumulés, par clé `<action>:<code>`. */
+  private readonly actionCounts = new Map<string, number>();
   private missedTicks = 0;
 
   constructor(shard: string) {
@@ -101,6 +112,12 @@ export class GameMetrics {
         "CPU cumulé par section du profiler, en millisecondes CPU",
         [...this.sectionCpu].map(([section, value]) => ({ labels: { ...shard, section }, value })),
       ),
+      renderMetric(
+        "screeps_actions_total",
+        "counter",
+        "Actions lancées dans le jeu, par action et code de retour (codes tolérés compris)",
+        this.actionSamples(),
+      ),
     ];
     const latest: SegmentTick | undefined = this.latest;
     if (latest === undefined) {
@@ -126,6 +143,16 @@ export class GameMetrics {
       }));
       blocks.push(renderMetric(name, "gauge", help, samples));
     }
+    for (const [name, field, help] of SOURCE_GAUGES) {
+      const samples: PrometheusSample[] = [];
+      for (const [room, metrics] of rooms) {
+        const sources: [string, SegmentSource][] = Object.entries(metrics.sources ?? {});
+        for (const [source, values] of sources) {
+          samples.push({ labels: { ...shard, room, source }, value: values[field] });
+        }
+      }
+      blocks.push(renderMetric(name, "gauge", help, samples));
+    }
     return blocks.join("\n") + "\n";
   }
 
@@ -141,6 +168,23 @@ export class GameMetrics {
     for (const [section, cpu] of sections) {
       this.sectionCpu.set(section, (this.sectionCpu.get(section) ?? 0) + cpu);
     }
+    const actions: [string, number][] = Object.entries(tick.actions ?? {});
+    for (const [key, count] of actions) {
+      this.actionCounts.set(key, (this.actionCounts.get(key) ?? 0) + count);
+    }
+  }
+
+  /** Une série par action et code : la clé `move:-11` devient `action="move",code="ERR_TIRED"`. */
+  private actionSamples(): PrometheusSample[] {
+    const shard = { shard: this.shard };
+    const samples: PrometheusSample[] = [];
+    for (const [key, value] of this.actionCounts) {
+      const separator = key.lastIndexOf(":");
+      const action = key.slice(0, separator);
+      const code = returnCodeName(key.slice(separator + 1));
+      samples.push({ labels: { ...shard, action, code }, value });
+    }
+    return samples;
   }
 
   private histogramSamples(): (PrometheusSample & { suffix: string })[] {

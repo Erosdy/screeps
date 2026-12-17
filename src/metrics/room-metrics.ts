@@ -1,3 +1,5 @@
+import type { SourceMetrics } from "./source-metrics";
+
 /** État d'une room possédée à la fin d'un tick. */
 export interface RoomMetrics {
   readonly rcl: number;
@@ -17,4 +19,6 @@ export interface RoomMetrics {
   readonly creepsWaiting: number;
   /** Population cible : places pour récolter autour des sources (ADR 0006). */
   readonly creepsTarget: number;
+  /** Sources de la room, par id. */
+  readonly sources: Readonly<Record<string, SourceMetrics>>;
 }

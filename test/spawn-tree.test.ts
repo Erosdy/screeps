@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { ActionCounter } from "../src/metrics/action-counter";
 import type { SpawnContext } from "../src/spawn/spawn-context";
 import { buildSpawnTree } from "../src/spawn/spawn-tree";
 import { FakeLogger } from "./fake-logger";
@@ -11,7 +12,7 @@ const run = (
   actions = new FakeSpawnActionsAdapter(),
 ): { actions: FakeSpawnActionsAdapter; log: FakeLogger } => {
   const log = new FakeLogger();
-  buildSpawnTree(actions, log, () => 1234).tick(context);
+  buildSpawnTree(actions, log, new ActionCounter(), () => 1234).tick(context);
   return { actions, log };
 };
 

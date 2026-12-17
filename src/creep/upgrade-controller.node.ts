@@ -1,8 +1,7 @@
 import type { BehaviourNode } from "../behaviour/behaviour-node";
 import { NodeStatus } from "../behaviour/node-status";
-import type { Logger } from "../log/logger";
 import { TicketType } from "../ticket/ticket-type";
-import { actionStatus } from "./action-status";
+import type { ActionReporter } from "./action-reporter";
 import { CreepAction } from "./creep-action";
 import type { CreepActionsAdapter } from "./creep-actions.adapter";
 import type { CreepContext } from "./creep-context";
@@ -10,11 +9,11 @@ import type { CreepContext } from "./creep-context";
 /** Ticket upgrade : verse l'énergie dans le controller. Échoue pour un autre ticket. */
 export class UpgradeControllerNode implements BehaviourNode<CreepContext> {
   private readonly actions: CreepActionsAdapter;
-  private readonly log: Logger;
+  private readonly reporter: ActionReporter;
 
-  constructor(actions: CreepActionsAdapter, log: Logger) {
+  constructor(actions: CreepActionsAdapter, reporter: ActionReporter) {
     this.actions = actions;
-    this.log = log;
+    this.reporter = reporter;
   }
 
   tick(context: CreepContext): NodeStatus {
@@ -26,6 +25,6 @@ export class UpgradeControllerNode implements BehaviourNode<CreepContext> {
       context.creep.creepName,
       ticket.targetId,
     );
-    return actionStatus(code, CreepAction.UpgradeController, context, this.log);
+    return this.reporter.status(code, CreepAction.UpgradeController, context);
   }
 }

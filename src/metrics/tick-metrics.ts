@@ -8,4 +8,6 @@ export interface TickMetrics extends GameMetrics {
     readonly total: number;
     readonly sections: Readonly<Partial<Record<ProfileSection, number>>>;
   };
+  /** Résultats des actions du tick : `<action>:<code>` → nombre (`move:-11` : `ERR_TIRED`). */
+  readonly actions: Readonly<Record<string, number>>;
 }

@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { AssignerService } from "../src/assignment/assigner.service";
+import { ActionReporter } from "../src/creep/action-reporter";
+import { ActionCounter } from "../src/metrics/action-counter";
 import type { CreepContext } from "../src/creep/creep-context";
 import type { CreepState } from "../src/creep/creep-state";
 import { buildCreepTree } from "../src/creep/creep-tree";
@@ -48,7 +50,7 @@ const run = (creep: CreepState, ticket?: CreepTicket, target?: Position): Run =>
     new WorkCycleService(repository, sources, assigner, log),
     sources,
     actions,
-    log,
+    new ActionReporter(log, new ActionCounter()),
   );
   const context: CreepContext = { creep, working: creep.working, ticket, target, source: undefined };
   tree.tick(context);

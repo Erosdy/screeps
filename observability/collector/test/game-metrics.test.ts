@@ -66,4 +66,22 @@ describe("GameMetrics", () => {
     expect(valueOf(text, 'screeps_tick{shard="shard3"}')).toBeUndefined();
     expect(valueOf(text, 'screeps_tick_cpu_ms_count{shard="shard3"}')).toBe(0);
   });
+
+  it("cumule les résultats d'actions par action et code, avec le nom du code", () => {
+    const metrics = new GameMetrics("shard3");
+    metrics.ingest([segmentTick(10), segmentTick(11)]);
+
+    const text = metrics.render();
+    expect(valueOf(text, 'screeps_actions_total{shard="shard3",action="move",code="ERR_TIRED"}')).toBe(2);
+    expect(valueOf(text, 'screeps_actions_total{shard="shard3",action="move",code="OK"}')).toBe(4);
+  });
+
+  it("publie l'état de chaque source au dernier tick", () => {
+    const metrics = new GameMetrics("shard3");
+    metrics.ingest([segmentTick(10)]);
+
+    const text = metrics.render();
+    expect(valueOf(text, 'screeps_source_energy{shard="shard3",room="W1N1",source="src1"}')).toBe(1200);
+    expect(valueOf(text, 'screeps_source_reserved{shard="shard3",room="W1N1",source="src1"}')).toBe(2);
+  });
 });

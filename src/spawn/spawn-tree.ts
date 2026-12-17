@@ -1,6 +1,7 @@
 import type { BehaviourNode } from "../behaviour/behaviour-node";
 import { SequenceNode } from "../behaviour/sequence.node";
 import type { Logger } from "../log/logger";
+import type { ActionCounter } from "../metrics/action-counter";
 import { HasEnoughEnergyNode } from "./has-enough-energy.node";
 import { HasSpawnTicketNode } from "./has-spawn-ticket.node";
 import type { SpawnActionsAdapter } from "./spawn-actions.adapter";
@@ -14,10 +15,11 @@ import { SpawnWorkerNode } from "./spawn-worker.node";
 export const buildSpawnTree = (
   actions: SpawnActionsAdapter,
   log: Logger,
+  counter: ActionCounter,
   now: () => number,
 ): BehaviourNode<SpawnContext> =>
   new SequenceNode<SpawnContext>([
     new HasSpawnTicketNode(),
     new HasEnoughEnergyNode(),
-    new SpawnWorkerNode(actions, log, now),
+    new SpawnWorkerNode(actions, log, counter, now),
   ]);
