@@ -1,8 +1,8 @@
 import type { BehaviourNode } from "../behaviour/behaviour-node";
 import { SelectorNode } from "../behaviour/selector.node";
 import { SequenceNode } from "../behaviour/sequence.node";
-import type { Logger } from "../log/logger";
 import type { SourceService } from "../room/source.service";
+import type { ActionReporter } from "./action-reporter";
 import type { CreepActionsAdapter } from "./creep-actions.adapter";
 import type { CreepContext } from "./creep-context";
 import { HarvestNode } from "./harvest.node";
@@ -31,20 +31,20 @@ export const buildCreepTree = (
   workCycle: WorkCycleService,
   sources: SourceService,
   actions: CreepActionsAdapter,
-  log: Logger,
+  reporter: ActionReporter,
 ): BehaviourNode<CreepContext> => {
   const deliver = new SequenceNode<CreepContext>([
     new IsDeliveringNode(),
-    new MoveToTargetNode(actions, log),
+    new MoveToTargetNode(actions, reporter),
     new SelectorNode<CreepContext>([
-      new TransferEnergyNode(actions, log),
-      new UpgradeControllerNode(actions, log),
+      new TransferEnergyNode(actions, reporter),
+      new UpgradeControllerNode(actions, reporter),
     ]),
   ]);
   const harvest = new SequenceNode<CreepContext>([
     new IsHarvestingNode(),
-    new MoveToSourceNode(sources, actions, log),
-    new HarvestNode(actions, log),
+    new MoveToSourceNode(sources, actions, reporter),
+    new HarvestNode(actions, reporter),
   ]);
   return new SequenceNode<CreepContext>([
     new UpdateWorkCycleNode(workCycle),

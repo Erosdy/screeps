@@ -1,10 +1,9 @@
 import type { BehaviourNode } from "../behaviour/behaviour-node";
 import { NodeStatus } from "../behaviour/node-status";
-import type { Logger } from "../log/logger";
 import { rangeBetween } from "../map/range";
 import type { HarvestSource } from "../room/harvest-source";
 import type { SourceService } from "../room/source.service";
-import { actionStatus } from "./action-status";
+import type { ActionReporter } from "./action-reporter";
 import { CreepAction } from "./creep-action";
 import type { CreepActionsAdapter } from "./creep-actions.adapter";
 import type { CreepContext } from "./creep-context";
@@ -16,12 +15,12 @@ import type { CreepContext } from "./creep-context";
 export class MoveToSourceNode implements BehaviourNode<CreepContext> {
   private readonly sources: SourceService;
   private readonly actions: CreepActionsAdapter;
-  private readonly log: Logger;
+  private readonly reporter: ActionReporter;
 
-  constructor(sources: SourceService, actions: CreepActionsAdapter, log: Logger) {
+  constructor(sources: SourceService, actions: CreepActionsAdapter, reporter: ActionReporter) {
     this.sources = sources;
     this.actions = actions;
-    this.log = log;
+    this.reporter = reporter;
   }
 
   tick(context: CreepContext): NodeStatus {
@@ -35,6 +34,6 @@ export class MoveToSourceNode implements BehaviourNode<CreepContext> {
       return NodeStatus.Success;
     }
     const code: ScreepsReturnCode = this.actions.moveTo(creep.creepName, source.pos, 1);
-    return actionStatus(code, CreepAction.Move, context, this.log);
+    return this.reporter.status(code, CreepAction.Move, context);
   }
 }

@@ -34,3 +34,5 @@ On veut pouvoir répondre aux questions qu'on se pose quand ça casse (« pourqu
 | `creep.action_failed`         | warn   | Pourquoi ce creep reste planté sur place ?                    |
 | `creep.spawned`               | info   | Quand et avec quel corps ce creep est-il né ?                 |
 | `spawn.failed`                | warn   | Pourquoi ma room ne spawn pas alors qu'il manque des creeps ? |
+
+Les codes de retour normaux en jeu (`ERR_TIRED` dans un marais, `ERR_NOT_ENOUGH_RESOURCES` sur une source à sec, `ERR_FULL`) ne sont pas loggés : ils se répètent à chaque tick. Ils sont comptés dans la métrique `screeps_actions_total{action, code}`, qui répond à « pourquoi ce creep est si lent ? ». L'état des sources (énergie, places, réservations) est aussi en métriques.

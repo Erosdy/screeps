@@ -1,8 +1,7 @@
 import type { BehaviourNode } from "../behaviour/behaviour-node";
 import { NodeStatus } from "../behaviour/node-status";
-import type { Logger } from "../log/logger";
 import { TicketType } from "../ticket/ticket-type";
-import { actionStatus } from "./action-status";
+import type { ActionReporter } from "./action-reporter";
 import { CreepAction } from "./creep-action";
 import type { CreepActionsAdapter } from "./creep-actions.adapter";
 import type { CreepContext } from "./creep-context";
@@ -10,11 +9,11 @@ import type { CreepContext } from "./creep-context";
 /** Ticket fill : verse l'énergie dans le spawn ou l'extension. Échoue pour un autre ticket. */
 export class TransferEnergyNode implements BehaviourNode<CreepContext> {
   private readonly actions: CreepActionsAdapter;
-  private readonly log: Logger;
+  private readonly reporter: ActionReporter;
 
-  constructor(actions: CreepActionsAdapter, log: Logger) {
+  constructor(actions: CreepActionsAdapter, reporter: ActionReporter) {
     this.actions = actions;
-    this.log = log;
+    this.reporter = reporter;
   }
 
   tick(context: CreepContext): NodeStatus {
@@ -24,6 +23,6 @@ export class TransferEnergyNode implements BehaviourNode<CreepContext> {
     }
     const code: ScreepsReturnCode = this.actions.transferEnergy(context.creep.creepName, ticket.targetId);
     // ERR_FULL : un autre creep a rempli la cible juste avant ; le ticket disparaîtra au tick suivant.
-    return actionStatus(code, CreepAction.TransferEnergy, context, this.log, [ERR_FULL]);
+    return this.reporter.status(code, CreepAction.TransferEnergy, context, [ERR_FULL]);
   }
 }

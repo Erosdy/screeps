@@ -1,10 +1,9 @@
 import type { BehaviourNode } from "../behaviour/behaviour-node";
 import { NodeStatus } from "../behaviour/node-status";
-import type { Logger } from "../log/logger";
 import { rangeBetween } from "../map/range";
 import type { CreepTicket } from "../ticket/ticket";
 import { TicketType } from "../ticket/ticket-type";
-import { actionStatus } from "./action-status";
+import type { ActionReporter } from "./action-reporter";
 import { CreepAction } from "./creep-action";
 import type { CreepActionsAdapter } from "./creep-actions.adapter";
 import type { CreepContext } from "./creep-context";
@@ -18,11 +17,11 @@ const TARGET_RANGE: Readonly<Record<CreepTicket["type"], number>> = {
 /** Va à portée de la cible du ticket. Réussit une fois à portée, échoue sans ticket ni cible. */
 export class MoveToTargetNode implements BehaviourNode<CreepContext> {
   private readonly actions: CreepActionsAdapter;
-  private readonly log: Logger;
+  private readonly reporter: ActionReporter;
 
-  constructor(actions: CreepActionsAdapter, log: Logger) {
+  constructor(actions: CreepActionsAdapter, reporter: ActionReporter) {
     this.actions = actions;
-    this.log = log;
+    this.reporter = reporter;
   }
 
   tick(context: CreepContext): NodeStatus {
@@ -35,6 +34,6 @@ export class MoveToTargetNode implements BehaviourNode<CreepContext> {
       return NodeStatus.Success;
     }
     const code: ScreepsReturnCode = this.actions.moveTo(creep.creepName, target, range);
-    return actionStatus(code, CreepAction.Move, context, this.log);
+    return this.reporter.status(code, CreepAction.Move, context);
   }
 }

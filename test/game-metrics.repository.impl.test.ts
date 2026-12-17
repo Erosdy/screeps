@@ -26,11 +26,12 @@ describe("GameMetricsRepositoryImpl.read", () => {
     vi.stubGlobal("Game", {
       cpu: { bucket: 9500, limit: 20 },
       creeps: {
-        Bob: { spawning: false, room: { name: "W1N1" }, memory: {} },
+        Bob: { spawning: false, room: { name: "W1N1" }, memory: { sourceId: "a" } },
         Alice: { spawning: false, room: { name: "W1N1" }, memory: { working: true, ticketId: "fill:ext:0" } },
         Carol: { spawning: false, room: { name: "W1N1" }, memory: { working: true } },
         Dave: { spawning: true, room: { name: "W1N1" }, memory: {} },
       },
+      getObjectById: (id: string) => ({ a: { energy: 1200, energyCapacity: 3000 } })[id] ?? null,
       rooms: { W1N1: room("W1N1", true), W2N1: room("W2N1", false), W3N1: room("W3N1", undefined) },
     });
 
@@ -59,6 +60,7 @@ describe("GameMetricsRepositoryImpl.read", () => {
           creepsDelivering: 1,
           creepsWaiting: 1,
           creepsTarget: 5,
+          sources: { a: { energy: 1200, energyCapacity: 3000, slots: 3, reserved: 1 } },
         },
       },
     });
