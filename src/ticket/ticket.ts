@@ -19,5 +19,11 @@ export interface UpgradeTicket extends TicketBase<typeof TicketType.Upgrade> {
   readonly targetId: Id<StructureController>;
 }
 
+/** Spawner un creep dans la room. Pas de cible : n'importe quel spawn libre de la room convient. */
+export type SpawnTicket = TicketBase<typeof TicketType.Spawn>;
+
 /** Le travail d'un creep : un ticket = un creep (ADR 0006). */
-export type Ticket = FillTicket | UpgradeTicket;
+export type CreepTicket = FillTicket | UpgradeTicket;
+
+/** Le travail d'un creep ou d'un spawn. */
+export type Ticket = CreepTicket | SpawnTicket;

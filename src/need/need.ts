@@ -16,8 +16,16 @@ export interface UpgradeNeed {
   readonly roomName: string;
 }
 
+/** Une room à qui il manque des creeps pour atteindre sa population cible. */
+export interface SpawnNeed {
+  readonly type: typeof TicketType.Spawn;
+  readonly roomName: string;
+  /** Creeps manquants, toujours strictement positif. */
+  readonly missing: number;
+}
+
 /**
  * Ce dont la colonie a besoin. Un need dit quoi, jamais qui ni combien de creeps : c'est le
  * `TicketPlanner` qui en décide (ADR 0006).
  */
-export type Need = FillNeed | UpgradeNeed;
+export type Need = FillNeed | UpgradeNeed | SpawnNeed;

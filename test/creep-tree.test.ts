@@ -7,7 +7,7 @@ import { WorkCycleService } from "../src/creep/work-cycle.service";
 import type { Position } from "../src/map/position";
 import type { HarvestSource } from "../src/room/harvest-source";
 import { SourceService } from "../src/room/source.service";
-import type { Ticket } from "../src/ticket/ticket";
+import type { CreepTicket } from "../src/ticket/ticket";
 import { at, creepState } from "./creep-state.fixture";
 import { FakeCreepActionsAdapter } from "./fake-creep-actions.adapter";
 import { FakeCreepRepository } from "./fake-creep.repository";
@@ -16,14 +16,14 @@ import { stubScreepsReturnCodes } from "./screeps-return-codes";
 
 // ids factices : casts sans risque dans un test
 const source: HarvestSource = { id: "src" as Id<Source>, pos: at(12, 10), slots: 2 };
-const fill: Ticket = {
+const fill: CreepTicket = {
   id: "fill:ext:0",
   type: "fill",
   targetId: "ext" as Id<StructureExtension>,
   priority: 3,
   roomName: "W1N1",
 };
-const upgrade: Ticket = {
+const upgrade: CreepTicket = {
   id: "upgrade:ctrl:0",
   type: "upgrade",
   targetId: "ctrl" as Id<StructureController>,
@@ -38,7 +38,7 @@ interface Run {
 }
 
 /** Évalue l'arbre pour un creep, avec son ticket et la position de la cible. */
-const run = (creep: CreepState, ticket?: Ticket, target?: Position): Run => {
+const run = (creep: CreepState, ticket?: CreepTicket, target?: Position): Run => {
   const repository = new FakeCreepRepository([creep]);
   const log = new FakeLogger();
   const actions = new FakeCreepActionsAdapter();

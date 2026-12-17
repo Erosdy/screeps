@@ -26,6 +26,15 @@ export class CreepRepositoryImpl implements CreepRepository {
     return Object.keys(Game.creeps).length;
   }
 
+  countByRoom(): Map<string, number> {
+    const counts = new Map<string, number>();
+    const creeps: Creep[] = Object.values(Game.creeps);
+    for (const creep of creeps) {
+      counts.set(creep.room.name, (counts.get(creep.room.name) ?? 0) + 1);
+    }
+    return counts;
+  }
+
   findReady(): CreepState[] {
     const creeps: Creep[] = Object.values(Game.creeps);
     const ready: Creep[] = creeps.filter((creep) => !creep.spawning);

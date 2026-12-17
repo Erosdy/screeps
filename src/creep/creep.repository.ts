@@ -9,6 +9,9 @@ export interface CreepRepository {
   /** Nombre de creeps vivants. */
   count(): number;
 
+  /** Nombre de creeps vivants par room où ils se trouvent, creeps en train de spawner compris. */
+  countByRoom(): Map<string, number>;
+
   /** Les creeps vivants, hors creeps en train de spawner. */
   findReady(): CreepState[];
 

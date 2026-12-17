@@ -4,14 +4,14 @@ import { LogEvent } from "../log/log-event";
 import type { Logger } from "../log/logger";
 import type { Position } from "../map/position";
 import { rangeBetween } from "../map/range";
-import type { Ticket } from "../ticket/ticket";
+import type { CreepTicket } from "../ticket/ticket";
 import type { TicketId } from "../ticket/ticket-id";
 import type { TicketTargetRepository } from "../ticket/ticket-target.repository";
 import { ReleaseReason } from "./release-reason";
 
 /** Un ticket libre et la position de sa cible. */
 interface FreeTicket {
-  readonly ticket: Ticket;
+  readonly ticket: CreepTicket;
   readonly pos: Position;
 }
 
@@ -44,7 +44,7 @@ export class AssignerService {
     this.log.debug(LogEvent.TicketReleased, { creep: creepName, ticketId, reason: ReleaseReason.Done });
   }
 
-  assign(tickets: readonly Ticket[]): void {
+  assign(tickets: readonly CreepTicket[]): void {
     const existingIds = new Set<string>(tickets.map((ticket) => ticket.id));
     const creeps: CreepState[] = this.creeps.findReady();
     const takenIds = new Set<string>();
@@ -86,7 +86,7 @@ export class AssignerService {
   }
 
   /** Les tickets que personne ne tient, dont la cible est encore visible. */
-  private findFreeTickets(tickets: readonly Ticket[], takenIds: ReadonlySet<string>): FreeTicket[] {
+  private findFreeTickets(tickets: readonly CreepTicket[], takenIds: ReadonlySet<string>): FreeTicket[] {
     const free: FreeTicket[] = [];
     for (const ticket of tickets) {
       if (takenIds.has(ticket.id)) {

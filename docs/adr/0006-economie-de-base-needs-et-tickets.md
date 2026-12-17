@@ -51,16 +51,20 @@ La v1 séparait le **need** (l'expression d'un besoin) du **ticket** (la tâche 
 
 ### Spawn
 
-- Population minimale : le nombre de cases praticables autour des sources de la room. Ça évite les creeps inactifs faute de place pour récolter.
+- Population cible : le nombre de cases praticables autour des sources de la room, creeps présents dans la room comptés (en train de spawner compris). Ça évite les creeps inactifs faute de place pour récolter.
+- Le spawn suit la même mécanique que les creeps, sans exception : un need spawn (creeps manquants), découpé en un ticket par creep manquant, exécuté par un behaviour tree (`HasSpawnTicket`, `HasEnoughEnergy`, `SpawnWorker`).
+- L'assignation des tickets spawn n'est pas persistée : un spawn exécute son ticket dans le tick, puis il est occupé, ce que `Game` dit déjà. Elle est recalculée à chaque tick, ce qui réagit tout de suite à la mort d'un creep.
+- Le spawn ne demande pas son énergie : le need fill existe déjà pour les spawns et extensions pas pleins.
+- Corps : `WORK, CARRY, MOVE` répété autant que la capacité d'énergie de la room le permet (48 parts au plus). À zéro creep, on se contente de l'énergie disponible : sinon personne ne remplirait les extensions et la room ne redémarrerait jamais.
 - Le spawn piloté par le volume de tickets en attente viendra avec l'économie stationnaire (#13).
 
 ### Ordre des phases
 
 1. Purge des creeps morts.
 2. Calcul des needs, puis des tickets.
-3. Assignation.
-4. Spawn.
-5. Exécution des behaviour trees.
+3. Assignation des creeps.
+4. Spawn (assignation et exécution).
+5. Exécution des creeps.
 
 ## Alternatives rejetées
 

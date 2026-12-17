@@ -630,6 +630,15 @@
           "expr": "screeps_room_creeps_waiting{shard=\"$shard\"}",
           "legendFormat": "attendent un ticket {{room}}",
           "refId": "D"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "screeps_room_creeps_target{shard=\"$shard\"}",
+          "legendFormat": "cible {{room}}",
+          "refId": "E"
         }
       ],
       "fieldConfig": {

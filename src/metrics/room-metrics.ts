@@ -15,4 +15,6 @@ export interface RoomMetrics {
   readonly creepsDelivering: number;
   /** Creeps pleins sans ticket : ils attendent du travail, signe qu'il y a trop de creeps. */
   readonly creepsWaiting: number;
+  /** Population cible : places pour récolter autour des sources (ADR 0006). */
+  readonly creepsTarget: number;
 }

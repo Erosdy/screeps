@@ -19,6 +19,7 @@ export const segmentTick = (t: number, cpu = 5, sections: Record<string, number>
       creepsHarvesting: 2,
       creepsDelivering: 1,
       creepsWaiting: 0,
+      creepsTarget: 4,
     },
   },
 });

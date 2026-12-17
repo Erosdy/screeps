@@ -2,6 +2,7 @@ import type { BehaviourNode } from "../behaviour/behaviour-node";
 import { NodeStatus } from "../behaviour/node-status";
 import type { Logger } from "../log/logger";
 import { rangeBetween } from "../map/range";
+import type { CreepTicket } from "../ticket/ticket";
 import { TicketType } from "../ticket/ticket-type";
 import { actionStatus } from "./action-status";
 import { CreepAction } from "./creep-action";
@@ -9,7 +10,7 @@ import type { CreepActionsAdapter } from "./creep-actions.adapter";
 import type { CreepContext } from "./creep-context";
 
 /** Portée de l'action de chaque type de ticket : `transfer` au contact, `upgradeController` à 3. */
-const TARGET_RANGE: Readonly<Record<TicketType, number>> = {
+const TARGET_RANGE: Readonly<Record<CreepTicket["type"], number>> = {
   [TicketType.Fill]: 1,
   [TicketType.Upgrade]: 3,
 };

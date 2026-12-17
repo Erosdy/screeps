@@ -16,6 +16,6 @@ export class AssignTicketsPhase implements Phase {
   }
 
   run(): void {
-    this.assigner.assign(this.board.all());
+    this.assigner.assign(this.board.creepTickets());
   }
 }

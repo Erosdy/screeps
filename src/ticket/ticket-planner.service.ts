@@ -1,4 +1,4 @@
-import type { FillNeed, Need, UpgradeNeed } from "../need/need";
+import type { FillNeed, Need, SpawnNeed, UpgradeNeed } from "../need/need";
 import type { PlanningContext } from "./planning-context";
 import type { Ticket } from "./ticket";
 import type { TicketSplitter } from "./ticket-splitter";
@@ -10,10 +10,16 @@ import { TicketType } from "./ticket-type";
 export class TicketPlanner {
   private readonly fill: TicketSplitter<FillNeed>;
   private readonly upgrade: TicketSplitter<UpgradeNeed>;
+  private readonly spawn: TicketSplitter<SpawnNeed>;
 
-  constructor(fill: TicketSplitter<FillNeed>, upgrade: TicketSplitter<UpgradeNeed>) {
+  constructor(
+    fill: TicketSplitter<FillNeed>,
+    upgrade: TicketSplitter<UpgradeNeed>,
+    spawn: TicketSplitter<SpawnNeed>,
+  ) {
     this.fill = fill;
     this.upgrade = upgrade;
+    this.spawn = spawn;
   }
 
   plan(needs: readonly Need[], context: PlanningContext): Ticket[] {
@@ -30,6 +36,8 @@ export class TicketPlanner {
         return this.fill.split(need, context);
       case TicketType.Upgrade:
         return this.upgrade.split(need, context);
+      case TicketType.Spawn:
+        return this.spawn.split(need, context);
     }
   }
 }

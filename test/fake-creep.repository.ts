@@ -29,6 +29,14 @@ export class FakeCreepRepository implements CreepRepository {
     return this.creeps.length;
   }
 
+  countByRoom(): Map<string, number> {
+    const counts = new Map<string, number>();
+    for (const creep of this.creeps) {
+      counts.set(creep.pos.roomName, (counts.get(creep.pos.roomName) ?? 0) + 1);
+    }
+    return counts;
+  }
+
   findReady(): CreepState[] {
     return this.creeps.map((creep) => ({
       ...creep,

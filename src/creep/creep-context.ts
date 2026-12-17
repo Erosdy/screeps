@@ -1,6 +1,6 @@
 import type { Position } from "../map/position";
 import type { HarvestSource } from "../room/harvest-source";
-import type { Ticket } from "../ticket/ticket";
+import type { CreepTicket } from "../ticket/ticket";
 import type { CreepState } from "./creep-state";
 
 /**
@@ -12,7 +12,7 @@ import type { CreepState } from "./creep-state";
 export interface CreepContext {
   readonly creep: CreepState;
   working: boolean;
-  ticket: Ticket | undefined;
+  ticket: CreepTicket | undefined;
   /** Position de la cible du ticket, `undefined` sans ticket ou si elle n'est plus visible. */
   readonly target: Position | undefined;
   /** Source où récolter ce tick, `undefined` tant que `MoveToSourceNode` n'est pas passé. */

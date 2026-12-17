@@ -19,16 +19,18 @@ On veut pouvoir répondre aux questions qu'on se pose quand ça casse (« pourqu
 
 ## Événements
 
-| Événement                     | Niveau | Question à laquelle il répond                             |
-| ----------------------------- | ------ | --------------------------------------------------------- |
-| `phase.failed`                | error  | Pourquoi cette phase plante, et depuis quel tick ?        |
-| `global.reset`                | info   | Est-ce que mon dernier merge tourne vraiment ? (`build`)  |
-| `creep.purged`                | info   | Quand ce creep a-t-il disparu ?                           |
-| `log.level.changed`           | info   | Pourquoi je ne vois plus (ou soudain) mes logs debug ?    |
-| `metrics.failed`              | error  | Pourquoi Grafana n'a plus de données ?                    |
-| `log.dropped`                 | warn   | Est-ce qu'on a perdu des logs ce tick-là ?                |
-| `ticket.assigned`             | debug  | Pourquoi ce creep fait des allers-retours ?               |
-| `ticket.released`             | debug  | Pourquoi ce creep fait des allers-retours ?               |
-| `source.reserved`             | debug  | Pourquoi tous mes creeps s'entassent sur la même source ? |
-| `work-cycle.delivery_started` | debug  | Pourquoi ce creep plein ne part pas livrer ?              |
-| `creep.action_failed`         | warn   | Pourquoi ce creep reste planté sur place ?                |
+| Événement                     | Niveau | Question à laquelle il répond                                 |
+| ----------------------------- | ------ | ------------------------------------------------------------- |
+| `phase.failed`                | error  | Pourquoi cette phase plante, et depuis quel tick ?            |
+| `global.reset`                | info   | Est-ce que mon dernier merge tourne vraiment ? (`build`)      |
+| `creep.purged`                | info   | Quand ce creep a-t-il disparu ?                               |
+| `log.level.changed`           | info   | Pourquoi je ne vois plus (ou soudain) mes logs debug ?        |
+| `metrics.failed`              | error  | Pourquoi Grafana n'a plus de données ?                        |
+| `log.dropped`                 | warn   | Est-ce qu'on a perdu des logs ce tick-là ?                    |
+| `ticket.assigned`             | debug  | Pourquoi ce creep fait des allers-retours ?                   |
+| `ticket.released`             | debug  | Pourquoi ce creep fait des allers-retours ?                   |
+| `source.reserved`             | debug  | Pourquoi tous mes creeps s'entassent sur la même source ?     |
+| `work-cycle.delivery_started` | debug  | Pourquoi ce creep plein ne part pas livrer ?                  |
+| `creep.action_failed`         | warn   | Pourquoi ce creep reste planté sur place ?                    |
+| `creep.spawned`               | info   | Quand et avec quel corps ce creep est-il né ?                 |
+| `spawn.failed`                | warn   | Pourquoi ma room ne spawn pas alors qu'il manque des creeps ? |

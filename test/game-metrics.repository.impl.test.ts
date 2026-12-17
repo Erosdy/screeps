@@ -34,7 +34,15 @@ describe("GameMetricsRepositoryImpl.read", () => {
       rooms: { W1N1: room("W1N1", true), W2N1: room("W2N1", false), W3N1: room("W3N1", undefined) },
     });
 
-    expect(new GameMetricsRepositoryImpl().read()).toEqual({
+    expect(
+      new GameMetricsRepositoryImpl({
+        findAll: () => [
+          // ids factices : casts sans risque dans un test
+          { id: "a" as Id<Source>, pos: { x: 10, y: 10, roomName: "W1N1" }, slots: 3 },
+          { id: "b" as Id<Source>, pos: { x: 30, y: 30, roomName: "W1N1" }, slots: 2 },
+        ],
+      }).read(),
+    ).toEqual({
       bucket: 9500,
       cpuLimit: 20,
       creeps: 4,
@@ -50,6 +58,7 @@ describe("GameMetricsRepositoryImpl.read", () => {
           creepsHarvesting: 1,
           creepsDelivering: 1,
           creepsWaiting: 1,
+          creepsTarget: 5,
         },
       },
     });

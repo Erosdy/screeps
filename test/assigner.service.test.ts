@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { AssignerService } from "../src/assignment/assigner.service";
 import type { CreepState } from "../src/creep/creep-state";
 import type { Position } from "../src/map/position";
-import type { Ticket } from "../src/ticket/ticket";
+import type { CreepTicket } from "../src/ticket/ticket";
 import type { TicketId } from "../src/ticket/ticket-id";
 import type { TicketTargetRepository } from "../src/ticket/ticket-target.repository";
 import { at, creepState } from "./creep-state.fixture";
@@ -10,14 +10,14 @@ import { FakeCreepRepository } from "./fake-creep.repository";
 import { FakeLogger } from "./fake-logger";
 
 // ids factices : casts sans risque dans un test
-const fill = (target: string, index = 0): Ticket => ({
+const fill = (target: string, index = 0): CreepTicket => ({
   id: `fill:${target}:${String(index)}` as TicketId,
   type: "fill",
   targetId: target as Id<StructureExtension>,
   priority: 3,
   roomName: "W1N1",
 });
-const upgrade = (index = 0): Ticket => ({
+const upgrade = (index = 0): CreepTicket => ({
   id: `upgrade:ctrl:${String(index)}` as TicketId,
   type: "upgrade",
   targetId: "ctrl" as Id<StructureController>,
@@ -32,7 +32,7 @@ const targets = targetsAt({ near: at(11, 10), far: at(40, 40), ctrl: at(25, 25) 
 
 const assign = (
   creeps: CreepState[],
-  tickets: Ticket[],
+  tickets: CreepTicket[],
   log = new FakeLogger(),
   targetRepository = targets,
 ): FakeCreepRepository => {
