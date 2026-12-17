@@ -1,4 +1,6 @@
 import type { GameMetrics } from "./game-metrics";
+import type { HarvestSource } from "../room/harvest-source";
+import type { SourceRepository } from "../room/source.repository";
 import type { GameMetricsRepository } from "./game-metrics.repository";
 import type { RoomMetrics } from "./room-metrics";
 
@@ -60,7 +62,14 @@ const countCreepsByTrip = (): Map<string, TripCounts> => {
 };
 
 export class GameMetricsRepositoryImpl implements GameMetricsRepository {
+  private readonly sources: SourceRepository;
+
+  constructor(sources: SourceRepository) {
+    this.sources = sources;
+  }
+
   read(): GameMetrics {
+    const targetByRoom: Map<string, number> = this.countTargetByRoom();
     const rooms: Record<string, RoomMetrics> = {};
     const tripCounts: Map<string, TripCounts> = countCreepsByTrip();
     const visibleRooms: Room[] = Object.values(Game.rooms);
@@ -80,6 +89,7 @@ export class GameMetricsRepositoryImpl implements GameMetricsRepository {
           creepsHarvesting: trips?.harvesting ?? 0,
           creepsDelivering: trips?.delivering ?? 0,
           creepsWaiting: trips?.waiting ?? 0,
+          creepsTarget: targetByRoom.get(room.name) ?? 0,
         };
       }
     }
@@ -89,5 +99,16 @@ export class GameMetricsRepositoryImpl implements GameMetricsRepository {
       creeps: Object.keys(Game.creeps).length,
       rooms,
     };
+  }
+
+  /** Même règle que `SpawnNeedSource` : une place pour récolter = un creep. */
+  private countTargetByRoom(): Map<string, number> {
+    const targetByRoom = new Map<string, number>();
+    const harvestSources: HarvestSource[] = this.sources.findAll();
+    for (const source of harvestSources) {
+      const roomName = source.pos.roomName;
+      targetByRoom.set(roomName, (targetByRoom.get(roomName) ?? 0) + source.slots);
+    }
+    return targetByRoom;
   }
 }

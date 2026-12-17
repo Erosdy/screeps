@@ -11,6 +11,7 @@ const fill: Need = {
   missing: 50,
 };
 const upgrade: Need = { type: "upgrade", targetId: "ctrl1" as Id<StructureController>, roomName: "W1N1" };
+const spawn: Need = { type: "spawn", roomName: "W1N1", missing: 2 };
 
 const ticket = (id: Ticket["id"]): Ticket => ({
   id,
@@ -25,10 +26,11 @@ describe("TicketPlanner", () => {
     const planner = new TicketPlanner(
       { split: () => [ticket("fill:a:0")] },
       { split: (_need, context) => [ticket(`upgrade:creeps:${String(context.creepCount)}`)] },
+      { split: () => [ticket("spawn:W1N1:0")] },
     );
 
-    const tickets = planner.plan([upgrade, fill], { creepCount: 4 });
+    const tickets = planner.plan([upgrade, fill, spawn], { creepCount: 4 });
 
-    expect(tickets.map((t) => t.id)).toEqual(["upgrade:creeps:4", "fill:a:0"]);
+    expect(tickets.map((t) => t.id)).toEqual(["upgrade:creeps:4", "fill:a:0", "spawn:W1N1:0"]);
   });
 });

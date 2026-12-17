@@ -47,6 +47,23 @@ describe("CreepRepositoryImpl.count", () => {
 
     expect(new CreepRepositoryImpl().count()).toBe(2);
   });
+
+  it("compte les creeps par room, creeps en train de spawner compris", () => {
+    vi.stubGlobal("Game", {
+      creeps: {
+        alice: { room: { name: "W1N1" }, spawning: true },
+        bob: { room: { name: "W1N1" }, spawning: false },
+        carol: { room: { name: "W2N1" }, spawning: false },
+      },
+    });
+
+    expect(new CreepRepositoryImpl().countByRoom()).toEqual(
+      new Map([
+        ["W1N1", 2],
+        ["W2N1", 1],
+      ]),
+    );
+  });
 });
 
 const readyCreep = (name: string, memory: object, spawning = false) => ({

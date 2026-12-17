@@ -25,6 +25,11 @@ const ROOM_GAUGES: readonly (readonly [string, RoomField, string])[] = [
   ["screeps_room_creeps_harvesting", "creepsHarvesting", "Creeps qui récoltent"],
   ["screeps_room_creeps_delivering", "creepsDelivering", "Creeps qui livrent leur ticket"],
   ["screeps_room_creeps_waiting", "creepsWaiting", "Creeps pleins sans ticket, en attente de travail"],
+  [
+    "screeps_room_creeps_target",
+    "creepsTarget",
+    "Population cible : places pour récolter autour des sources",
+  ],
 ];
 
 /**

@@ -27,4 +27,5 @@ export interface SegmentRoom {
   readonly creepsHarvesting: number;
   readonly creepsDelivering: number;
   readonly creepsWaiting: number;
+  readonly creepsTarget: number;
 }

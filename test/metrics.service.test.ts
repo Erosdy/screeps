@@ -19,6 +19,7 @@ const game: GameMetrics = {
       creepsHarvesting: 2,
       creepsDelivering: 1,
       creepsWaiting: 0,
+      creepsTarget: 4,
     },
   },
 };

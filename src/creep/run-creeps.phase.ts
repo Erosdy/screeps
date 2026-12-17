@@ -2,7 +2,7 @@ import type { BehaviourNode } from "../behaviour/behaviour-node";
 import type { Phase } from "../kernel/phase";
 import { ProfileSection } from "../kernel/profile-section";
 import type { Position } from "../map/position";
-import type { Ticket } from "../ticket/ticket";
+import type { CreepTicket } from "../ticket/ticket";
 import type { TicketBoard } from "../ticket/ticket-board";
 import type { TicketTargetRepository } from "../ticket/ticket-target.repository";
 import type { CreepContext } from "./creep-context";
@@ -34,10 +34,12 @@ export class RunCreepsPhase implements Phase {
   }
 
   run(): void {
-    const ticketsById = new Map<string, Ticket>(this.board.all().map((ticket) => [ticket.id, ticket]));
+    const ticketsById = new Map<string, CreepTicket>(
+      this.board.creepTickets().map((ticket) => [ticket.id, ticket]),
+    );
     const creeps: CreepState[] = this.creeps.findReady();
     for (const creep of creeps) {
-      const ticket: Ticket | undefined =
+      const ticket: CreepTicket | undefined =
         creep.ticketId === undefined ? undefined : ticketsById.get(creep.ticketId);
       const target: Position | undefined =
         ticket === undefined ? undefined : this.targets.findPosition(ticket.targetId);

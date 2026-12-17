@@ -22,6 +22,7 @@ import { GameMetricsRepositoryImpl } from "./metrics/game-metrics.repository.imp
 import { MetricsSegmentRepositoryImpl } from "./metrics/metrics-segment.repository.impl";
 import { MetricsService } from "./metrics/metrics.service";
 import { FillNeedSource } from "./need/fill-need.source";
+import { SpawnNeedSource } from "./need/spawn-need.source";
 import { UpgradeNeedSource } from "./need/upgrade-need.source";
 import { ControllerRepositoryImpl } from "./room/controller.repository.impl";
 import { EnergyStructureRepositoryImpl } from "./room/energy-structure.repository.impl";
@@ -32,6 +33,12 @@ import { PlanTicketsPhase } from "./ticket/plan-tickets.phase";
 import { TicketBoard } from "./ticket/ticket-board";
 import { TicketPlanner } from "./ticket/ticket-planner.service";
 import { FillTicketSplitter } from "./ticket/fill-ticket.splitter";
+import { SpawnTicketSplitter } from "./ticket/spawn-ticket.splitter";
+import { SpawnActionsAdapterImpl } from "./spawn/spawn-actions.adapter.impl";
+import { SpawnAssignerService } from "./spawn/spawn-assigner.service";
+import { SpawnRepositoryImpl } from "./spawn/spawn.repository.impl";
+import { buildSpawnTree } from "./spawn/spawn-tree";
+import { RunSpawnsPhase } from "./spawn/run-spawns.phase";
 import { UpgradeTicketSplitter } from "./ticket/upgrade-ticket.splitter";
 
 // Composition root : tout le câblage se fait ici, une seule fois par global
@@ -45,33 +52,50 @@ const logger = new LoggerImpl(logWriter);
 const profiler = new TickProfiler(new CpuClockImpl());
 const memory = new MemoryAdapter();
 
-// Segment 90 : lu par l'outil externe (#7). 30 ticks d'historique, environ 1 min 30 de jeu.
-const metrics = new MetricsService(new GameMetricsRepositoryImpl(), new MetricsSegmentRepositoryImpl(90), 30);
-
 const creepRepository = new CreepRepositoryImpl();
+const sourceRepository = new SourceRepositoryImpl();
+
+// Segment 90 : lu par l'outil externe (#7). 30 ticks d'historique, environ 1 min 30 de jeu.
+const metrics = new MetricsService(
+  new GameMetricsRepositoryImpl(sourceRepository),
+  new MetricsSegmentRepositoryImpl(90),
+  30,
+);
 
 const ticketBoard = new TicketBoard();
 const needSources = [
   new FillNeedSource(new EnergyStructureRepositoryImpl()),
   new UpgradeNeedSource(new ControllerRepositoryImpl()),
+  new SpawnNeedSource(sourceRepository, creepRepository),
 ];
-const ticketPlanner = new TicketPlanner(new FillTicketSplitter(), new UpgradeTicketSplitter());
+const ticketPlanner = new TicketPlanner(
+  new FillTicketSplitter(),
+  new UpgradeTicketSplitter(),
+  new SpawnTicketSplitter(),
+);
 
 const ticketTargetRepository = new TicketTargetRepositoryImpl();
 const assigner = new AssignerService(creepRepository, ticketTargetRepository, logger);
-const sourceService = new SourceService(new SourceRepositoryImpl(), creepRepository, logger);
+const sourceService = new SourceService(sourceRepository, creepRepository, logger);
 const creepTree = buildCreepTree(
   new WorkCycleService(creepRepository, sourceService, assigner, logger),
   sourceService,
   new CreepActionsAdapterImpl(),
   logger,
 );
+const spawnTree = buildSpawnTree(new SpawnActionsAdapterImpl(), logger, () => Game.time);
 
 const kernel = new Kernel(
   [
     new PurgeDeadCreepsPhase(creepRepository, logger),
     new PlanTicketsPhase(needSources, ticketPlanner, creepRepository, ticketBoard),
     new AssignTicketsPhase(ticketBoard, assigner),
+    new RunSpawnsPhase(
+      ticketBoard,
+      new SpawnAssignerService(new SpawnRepositoryImpl()),
+      creepRepository,
+      spawnTree,
+    ),
     new RunCreepsPhase(ticketBoard, creepRepository, ticketTargetRepository, creepTree),
   ],
   profiler,
