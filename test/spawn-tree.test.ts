@@ -32,7 +32,14 @@ describe("arbre du spawn", () => {
       {
         level: "info",
         event: "creep.spawned",
-        fields: { creep: "Spawn1-1234", spawn: "Spawn1", ticketId: "spawn:W1N1:0", parts: 3, cost: 200 },
+        fields: {
+          creep: "Spawn1-1234",
+          spawn: "Spawn1",
+          ticketId: "spawn:W1N1:0",
+          parts: 3,
+          cost: 200,
+          budget: "capacity",
+        },
       },
     ]);
   });

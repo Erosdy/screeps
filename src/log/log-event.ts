@@ -25,7 +25,10 @@ export const LogEvent = {
   DeliveryStarted: "work-cycle.delivery_started",
   /** Le jeu a refusé une action d'un creep pour une raison anormale (`code` : code Screeps). */
   CreepActionFailed: "creep.action_failed",
-  /** Un spawn a lancé la fabrication d'un creep (`parts` : nombre de parts, `cost` : énergie). */
+  /**
+   * Un spawn a lancé la fabrication d'un creep (`parts` : nombre de parts, `cost` : énergie,
+   * `budget` : pourquoi cette taille, voir `SpawnBudget`).
+   */
   CreepSpawned: "creep.spawned",
   /** Le jeu a refusé un spawn (`code` : code Screeps). */
   SpawnFailed: "spawn.failed",

@@ -20,7 +20,7 @@ export class SpawnWorkerNode implements BehaviourNode<SpawnContext> {
 
   tick(context: SpawnContext): NodeStatus {
     const { spawn, ticket } = context;
-    const { parts, cost } = workerBodyFor(context);
+    const { parts, cost, budget } = workerBodyFor(context);
     const creepName = `${spawn.spawnName}-${String(this.now())}`;
     const code: ScreepsReturnCode = this.actions.spawnCreep(spawn.spawnName, creepName, parts);
     if (code !== OK) {
@@ -33,6 +33,7 @@ export class SpawnWorkerNode implements BehaviourNode<SpawnContext> {
       ticketId: ticket?.id,
       parts: parts.length,
       cost,
+      budget,
     });
     return NodeStatus.Success;
   }

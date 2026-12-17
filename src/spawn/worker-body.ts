@@ -1,3 +1,4 @@
+import { SpawnBudget } from "./spawn-budget";
 import type { SpawnContext } from "./spawn-context";
 
 /** Un motif `WORK, CARRY, MOVE` : 100 + 50 + 50 d'énergie. */
@@ -9,6 +10,7 @@ const MAX_PATTERNS = 16;
 interface WorkerBody {
   readonly parts: BodyPartConstant[];
   readonly cost: number;
+  readonly budget: SpawnBudget;
 }
 
 /**
@@ -19,11 +21,12 @@ interface WorkerBody {
  */
 export const workerBodyFor = (context: SpawnContext): WorkerBody => {
   const { spawn } = context;
-  const budget: number = context.roomCreepCount === 0 ? spawn.energyAvailable : spawn.energyCapacity;
-  const patterns: number = Math.min(Math.floor(budget / PATTERN_COST), MAX_PATTERNS);
+  const budget: SpawnBudget = context.roomCreepCount === 0 ? SpawnBudget.Recovery : SpawnBudget.Capacity;
+  const energy: number = budget === SpawnBudget.Recovery ? spawn.energyAvailable : spawn.energyCapacity;
+  const patterns: number = Math.min(Math.floor(energy / PATTERN_COST), MAX_PATTERNS);
   const parts: BodyPartConstant[] = [];
   for (let index = 0; index < patterns; index++) {
     parts.push(...PATTERN);
   }
-  return { parts, cost: patterns * PATTERN_COST };
+  return { parts, cost: patterns * PATTERN_COST, budget };
 };

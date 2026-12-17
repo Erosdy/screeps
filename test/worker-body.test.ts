@@ -10,7 +10,11 @@ describe("workerBodyFor", () => {
       roomCreepCount: 3,
     });
 
-    expect(body).toEqual({ parts: ["work", "carry", "move", "work", "carry", "move"], cost: 400 });
+    expect(body).toEqual({
+      parts: ["work", "carry", "move", "work", "carry", "move"],
+      cost: 400,
+      budget: "capacity",
+    });
   });
 
   it("à zéro creep, se contente de l'énergie disponible pour redémarrer", () => {
@@ -21,6 +25,7 @@ describe("workerBodyFor", () => {
     });
 
     expect(body.cost).toBe(200);
+    expect(body.budget).toBe("recovery");
   });
 
   it("plafonne à 48 parts", () => {
@@ -40,6 +45,6 @@ describe("workerBodyFor", () => {
       roomCreepCount: 0,
     });
 
-    expect(body).toEqual({ parts: [], cost: 0 });
+    expect(body).toEqual({ parts: [], cost: 0, budget: "recovery" });
   });
 });
