@@ -19,20 +19,26 @@ On veut pouvoir répondre aux questions qu'on se pose quand ça casse (« pourqu
 
 ## Événements
 
-| Événement                     | Niveau | Question à laquelle il répond                                 |
-| ----------------------------- | ------ | ------------------------------------------------------------- |
-| `phase.failed`                | error  | Pourquoi cette phase plante, et depuis quel tick ?            |
-| `global.reset`                | info   | Est-ce que mon dernier merge tourne vraiment ? (`build`)      |
-| `creep.purged`                | info   | Quand ce creep a-t-il disparu ?                               |
-| `log.level.changed`           | info   | Pourquoi je ne vois plus (ou soudain) mes logs debug ?        |
-| `metrics.failed`              | error  | Pourquoi Grafana n'a plus de données ?                        |
-| `log.dropped`                 | warn   | Est-ce qu'on a perdu des logs ce tick-là ?                    |
-| `ticket.assigned`             | debug  | Pourquoi ce creep fait des allers-retours ?                   |
-| `ticket.released`             | debug  | Pourquoi ce creep fait des allers-retours ?                   |
-| `source.reserved`             | debug  | Pourquoi tous mes creeps s'entassent sur la même source ?     |
-| `work-cycle.delivery_started` | debug  | Pourquoi ce creep plein ne part pas livrer ?                  |
-| `creep.action_failed`         | warn   | Pourquoi ce creep reste planté sur place ?                    |
-| `creep.spawned`               | info   | Quand et avec quel corps ce creep est-il né ?                 |
-| `spawn.failed`                | warn   | Pourquoi ma room ne spawn pas alors qu'il manque des creeps ? |
+| Événement                     | Niveau                    | Question à laquelle il répond                                 |
+| ----------------------------- | ------------------------- | ------------------------------------------------------------- |
+| `phase.failed`                | error                     | Pourquoi cette phase plante, et depuis quel tick ?            |
+| `global.reset`                | info                      | Est-ce que mon dernier merge tourne vraiment ? (`build`)      |
+| `creep.purged`                | info                      | Quand ce creep a-t-il disparu ?                               |
+| `log.level.changed`           | info                      | Pourquoi je ne vois plus (ou soudain) mes logs debug ?        |
+| `metrics.failed`              | error                     | Pourquoi Grafana n'a plus de données ?                        |
+| `log.dropped`                 | warn                      | Est-ce qu'on a perdu des logs ce tick-là ?                    |
+| `ticket.assigned`             | debug                     | Pourquoi ce creep fait des allers-retours ?                   |
+| `ticket.released`             | debug                     | Pourquoi ce creep fait des allers-retours ?                   |
+| `source.reserved`             | debug                     | Pourquoi tous mes creeps s'entassent sur la même source ?     |
+| `work-cycle.delivery_started` | debug                     | Pourquoi ce creep plein ne part pas livrer ?                  |
+| `creep.action_failed`         | warn                      | Pourquoi ce creep reste planté sur place ?                    |
+| `creep.spawned`               | info                      | Quand et avec quel corps ce creep est-il né ?                 |
+| `spawn.failed`                | warn                      | Pourquoi ma room ne spawn pas alors qu'il manque des creeps ? |
+| `room.hostiles_seen`          | warn                      | Qui m'a attaqué, quand et avec quoi ? (`owners`, parts)       |
+| `room.hostiles_left`          | info                      | Combien de temps l'attaque a-t-elle duré ? (`ticks`)          |
+| `structure.destroyed`         | warn, error pour un spawn | Qu'est-ce que j'ai perdu ?                                    |
+| `creep.killed`                | warn                      | Ce creep est-il mort au combat ou de vieillesse ?             |
+| `colony.dead`                 | error                     | Depuis quand ma colonie est-elle morte ?                      |
+| `colony.revived`              | info                      | Combien de temps est-elle restée morte ? (`ticks`)            |
 
-Les codes de retour normaux en jeu (`ERR_TIRED` dans un marais, `ERR_NOT_ENOUGH_RESOURCES` sur une source à sec, `ERR_FULL`) ne sont pas loggés : ils se répètent à chaque tick. Ils sont comptés dans la métrique `screeps_actions_total{action, code}`, qui répond à « pourquoi ce creep est si lent ? ». L'état des sources (énergie, places, réservations) est aussi en métriques.
+Les codes de retour normaux en jeu (`ERR_TIRED` dans un marais, `ERR_NOT_ENOUGH_RESOURCES` sur une source à sec, `ERR_FULL`) ne sont pas loggés : ils se répètent à chaque tick. Ils sont comptés dans la métrique `screeps_actions_total{action, code}`, qui répond à « pourquoi ce creep est si lent ? ». L'état des sources (énergie, places, réservations) est aussi en métriques. Les hostiles présents, leurs parts et nos spawns par room aussi : le log dit quand une attaque commence, la métrique montre son évolution.

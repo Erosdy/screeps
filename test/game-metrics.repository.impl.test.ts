@@ -1,5 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { GameMetricsRepositoryImpl } from "../src/metrics/game-metrics.repository.impl";
+import { noHostileParts } from "../src/threat/no-hostile-parts";
+
+const FIND_MY_SPAWNS = 112;
 
 const room = (name: string, my: boolean | undefined) => ({
   name,
@@ -8,10 +11,13 @@ const room = (name: string, my: boolean | undefined) => ({
   controller: my === undefined ? undefined : { my, level: 2, progress: 10, progressTotal: 45000 },
   storage: { store: { energy: 1000, getCapacity: () => 1_000_000 } },
   terminal: undefined,
-  find: () => [
-    { structureType: "container", store: { energy: 200, getCapacity: () => 2000 } },
-    { structureType: "extension", store: { energy: 50, getCapacity: () => 50 } },
-  ],
+  find: (type: number) =>
+    type === FIND_MY_SPAWNS
+      ? [{ structureType: "spawn" }]
+      : [
+          { structureType: "container", store: { energy: 200, getCapacity: () => 2000 } },
+          { structureType: "extension", store: { energy: 50, getCapacity: () => 50 } },
+        ],
 });
 
 describe("GameMetricsRepositoryImpl.read", () => {
@@ -21,6 +27,7 @@ describe("GameMetricsRepositoryImpl.read", () => {
 
   it("lit bucket, creeps par trajet et seulement les rooms possédées", () => {
     vi.stubGlobal("FIND_STRUCTURES", 107);
+    vi.stubGlobal("FIND_MY_SPAWNS", FIND_MY_SPAWNS);
     vi.stubGlobal("STRUCTURE_CONTAINER", "container");
     vi.stubGlobal("RESOURCE_ENERGY", "energy");
     vi.stubGlobal("Game", {
@@ -36,13 +43,21 @@ describe("GameMetricsRepositoryImpl.read", () => {
     });
 
     expect(
-      new GameMetricsRepositoryImpl({
-        findAll: () => [
-          // ids factices : casts sans risque dans un test
-          { id: "a" as Id<Source>, pos: { x: 10, y: 10, roomName: "W1N1" }, slots: 3 },
-          { id: "b" as Id<Source>, pos: { x: 30, y: 30, roomName: "W1N1" }, slots: 2 },
-        ],
-      }).read(),
+      new GameMetricsRepositoryImpl(
+        {
+          findAll: () => [
+            // ids factices : casts sans risque dans un test
+            { id: "a" as Id<Source>, pos: { x: 10, y: 10, roomName: "W1N1" }, slots: 3 },
+            { id: "b" as Id<Source>, pos: { x: 30, y: 30, roomName: "W1N1" }, slots: 2 },
+          ],
+        },
+        {
+          findRoomThreats: () => [
+            { roomName: "W1N1", hostiles: 1, owners: ["Invader"], parts: { ...noHostileParts(), attack: 2 } },
+          ],
+          findLosses: () => [],
+        },
+      ).read(),
     ).toEqual({
       bucket: 9500,
       cpuLimit: 20,
@@ -60,6 +75,9 @@ describe("GameMetricsRepositoryImpl.read", () => {
           creepsDelivering: 1,
           creepsWaiting: 1,
           creepsTarget: 5,
+          spawns: 1,
+          hostiles: 1,
+          hostileParts: { attack: 2, ranged_attack: 0, heal: 0, work: 0, claim: 0 },
           sources: { a: { energy: 1200, energyCapacity: 3000, slots: 3, reserved: 1 } },
         },
       },

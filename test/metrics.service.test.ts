@@ -4,6 +4,7 @@ import type { GameMetrics } from "../src/metrics/game-metrics";
 import { ActionCounter } from "../src/metrics/action-counter";
 import { MetricsService } from "../src/metrics/metrics.service";
 import { TicketStatsService } from "../src/metrics/ticket-stats.service";
+import { noHostileParts } from "../src/threat/no-hostile-parts";
 import { TicketBoard } from "../src/ticket/ticket-board";
 import { FakeCreepRepository } from "./fake-creep.repository";
 
@@ -24,6 +25,9 @@ const game: GameMetrics = {
       creepsDelivering: 1,
       creepsWaiting: 0,
       creepsTarget: 4,
+      spawns: 1,
+      hostiles: 0,
+      hostileParts: noHostileParts(),
       sources: { src1: { energy: 1200, energyCapacity: 3000, slots: 3, reserved: 2 } },
     },
   },

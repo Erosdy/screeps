@@ -1,6 +1,9 @@
 import type { GameMetrics } from "./game-metrics";
 import type { HarvestSource } from "../room/harvest-source";
 import type { SourceRepository } from "../room/source.repository";
+import { noHostileParts } from "../threat/no-hostile-parts";
+import type { RoomThreat } from "../threat/room-threat";
+import type { ThreatRepository } from "../threat/threat.repository";
 import type { GameMetricsRepository } from "./game-metrics.repository";
 import type { RoomMetrics } from "./room-metrics";
 import type { SourceMetrics } from "./source-metrics";
@@ -105,9 +108,11 @@ const readSources = (
 
 export class GameMetricsRepositoryImpl implements GameMetricsRepository {
   private readonly sources: SourceRepository;
+  private readonly threats: ThreatRepository;
 
-  constructor(sources: SourceRepository) {
+  constructor(sources: SourceRepository, threats: ThreatRepository) {
     this.sources = sources;
+    this.threats = threats;
   }
 
   read(): GameMetrics {
@@ -116,12 +121,16 @@ export class GameMetricsRepositoryImpl implements GameMetricsRepository {
     const sourcesByRoom: Map<string, Record<string, SourceMetrics>> = readSources(harvestSources);
     const rooms: Record<string, RoomMetrics> = {};
     const tripCounts: Map<string, TripCounts> = countCreepsByTrip();
+    const roomThreats: RoomThreat[] = this.threats.findRoomThreats();
+    const threatByRoom = new Map<string, RoomThreat>(roomThreats.map((threat) => [threat.roomName, threat]));
     const visibleRooms: Room[] = Object.values(Game.rooms);
     for (const room of visibleRooms) {
       const controller: StructureController | undefined = room.controller;
       if (controller?.my === true) {
         const { stored, capacity } = reserve(room);
         const trips: TripCounts | undefined = tripCounts.get(room.name);
+        const threat: RoomThreat | undefined = threatByRoom.get(room.name);
+        const spawns: StructureSpawn[] = room.find(FIND_MY_SPAWNS);
         rooms[room.name] = {
           rcl: controller.level,
           progress: controller.progress,
@@ -134,6 +143,9 @@ export class GameMetricsRepositoryImpl implements GameMetricsRepository {
           creepsDelivering: trips?.delivering ?? 0,
           creepsWaiting: trips?.waiting ?? 0,
           creepsTarget: targetByRoom.get(room.name) ?? 0,
+          spawns: spawns.length,
+          hostiles: threat?.hostiles ?? 0,
+          hostileParts: threat?.parts ?? noHostileParts(),
           sources: sourcesByRoom.get(room.name) ?? {},
         };
       }
