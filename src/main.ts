@@ -45,6 +45,9 @@ import { SpawnAssignerService } from "./spawn/spawn-assigner.service";
 import { SpawnRepositoryImpl } from "./spawn/spawn.repository.impl";
 import { buildSpawnTree } from "./spawn/spawn-tree";
 import { RunSpawnsPhase } from "./spawn/run-spawns.phase";
+import { ThreatRepositoryImpl } from "./threat/threat.repository.impl";
+import { ThreatWatchService } from "./threat/threat-watch.service";
+import { WatchThreatsPhase } from "./threat/watch-threats.phase";
 import { UpgradeTicketSplitter } from "./ticket/upgrade-ticket.splitter";
 
 // Composition root : tout le câblage se fait ici, une seule fois par global
@@ -60,6 +63,8 @@ const memory = new MemoryAdapter();
 
 const creepRepository = new CreepRepositoryImpl();
 const sourceRepository = new SourceRepositoryImpl();
+const spawnRepository = new SpawnRepositoryImpl();
+const threatRepository = new ThreatRepositoryImpl();
 
 // Résultats des actions du tick, vidés par les métriques en fin de tick.
 const actionCounter = new ActionCounter();
@@ -80,7 +85,7 @@ const ticketPlanner = new TicketPlanner(
 
 // Segment 90 : lu par l'outil externe (#7). 30 ticks d'historique, environ 1 min 30 de jeu.
 const metrics = new MetricsService(
-  new GameMetricsRepositoryImpl(sourceRepository),
+  new GameMetricsRepositoryImpl(sourceRepository, threatRepository),
   new MetricsSegmentRepositoryImpl(90),
   actionCounter,
   new TicketStatsService(ticketBoard, creepRepository),
@@ -101,14 +106,13 @@ const spawnTree = buildSpawnTree(new SpawnActionsAdapterImpl(), logger, actionCo
 const kernel = new Kernel(
   [
     new PurgeDeadCreepsPhase(creepRepository, logger),
+    new WatchThreatsPhase(
+      new ThreatWatchService(threatRepository, creepRepository, spawnRepository, logger),
+      () => Game.time,
+    ),
     new PlanTicketsPhase(needSources, ticketPlanner, creepRepository, ticketBoard),
     new AssignTicketsPhase(ticketBoard, assigner),
-    new RunSpawnsPhase(
-      ticketBoard,
-      new SpawnAssignerService(new SpawnRepositoryImpl()),
-      creepRepository,
-      spawnTree,
-    ),
+    new RunSpawnsPhase(ticketBoard, new SpawnAssignerService(spawnRepository), creepRepository, spawnTree),
     new RunCreepsPhase(ticketBoard, creepRepository, ticketTargetRepository, creepTree),
   ],
   profiler,

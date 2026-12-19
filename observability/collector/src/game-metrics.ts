@@ -8,7 +8,15 @@ import type { TickGap } from "./tick-gap.ts";
 /** Bornes de l'histogramme du CPU par tick, en millisecondes CPU (la limite d'un petit compte est 20). */
 const CPU_BUCKETS: readonly number[] = [1, 2, 5, 10, 15, 20, 30, 50, 100, 200, 500];
 
-type RoomField = Exclude<keyof SegmentRoom, "sources">;
+/** Champs ajoutés après la v1 : absents des segments d'un bot plus ancien. */
+type OptionalRoomField = "sources" | "spawns" | "hostiles" | "hostileParts";
+type RoomField = Exclude<keyof SegmentRoom, OptionalRoomField>;
+
+/** Jauges par room publiées seulement quand le bot les fournit. */
+const OPTIONAL_ROOM_GAUGES: readonly (readonly [string, "spawns" | "hostiles", string])[] = [
+  ["screeps_room_spawns", "spawns", "Nos spawns dans la room : 0, elle ne peut plus produire de creeps"],
+  ["screeps_room_hostiles", "hostiles", "Creeps hostiles présents dans la room"],
+];
 
 /** Jauges par source : nom de la métrique, champ lu dans le segment, aide. */
 const SOURCE_GAUGES: readonly (readonly [string, keyof SegmentSource, string])[] = [
@@ -143,6 +151,24 @@ export class GameMetrics {
       }));
       blocks.push(renderMetric(name, "gauge", help, samples));
     }
+    for (const [name, field, help] of OPTIONAL_ROOM_GAUGES) {
+      const samples: PrometheusSample[] = [];
+      for (const [room, metrics] of rooms) {
+        const value: number | undefined = metrics[field];
+        if (value !== undefined) {
+          samples.push({ labels: { ...shard, room }, value });
+        }
+      }
+      blocks.push(renderMetric(name, "gauge", help, samples));
+    }
+    blocks.push(
+      renderMetric(
+        "screeps_room_hostile_parts",
+        "gauge",
+        "Parts des creeps hostiles présents, par type : ce qu'ils peuvent nous faire",
+        this.hostilePartSamples(rooms),
+      ),
+    );
     for (const [name, field, help] of SOURCE_GAUGES) {
       const samples: PrometheusSample[] = [];
       for (const [room, metrics] of rooms) {
@@ -168,6 +194,18 @@ export class GameMetrics {
       ),
     );
     return blocks.join("\n") + "\n";
+  }
+
+  private hostilePartSamples(rooms: readonly [string, SegmentRoom][]): PrometheusSample[] {
+    const shard = { shard: this.shard };
+    const samples: PrometheusSample[] = [];
+    for (const [room, metrics] of rooms) {
+      const parts: [string, number][] = Object.entries(metrics.hostileParts ?? {});
+      for (const [part, value] of parts) {
+        samples.push({ labels: { ...shard, room, part }, value });
+      }
+    }
+    return samples;
   }
 
   private ticketSamples(tick: SegmentTick, field: keyof SegmentTicketCounts): PrometheusSample[] {

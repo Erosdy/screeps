@@ -93,4 +93,14 @@ describe("GameMetrics", () => {
     expect(valueOf(text, 'screeps_tickets{shard="shard3",room="W1N1",type="build"}')).toBe(3);
     expect(valueOf(text, 'screeps_tickets_assigned{shard="shard3",room="W1N1",type="build"}')).toBe(1);
   });
+
+  it("publie les spawns et les hostiles de chaque room au dernier tick", () => {
+    const metrics = new GameMetrics("shard3");
+    metrics.ingest([segmentTick(10)]);
+
+    const text = metrics.render();
+    expect(valueOf(text, 'screeps_room_spawns{shard="shard3",room="W1N1"}')).toBe(1);
+    expect(valueOf(text, 'screeps_room_hostiles{shard="shard3",room="W1N1"}')).toBe(2);
+    expect(valueOf(text, 'screeps_room_hostile_parts{shard="shard3",room="W1N1",part="attack"}')).toBe(3);
+  });
 });

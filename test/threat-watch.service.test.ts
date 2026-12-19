@@ -1,0 +1,108 @@
+import { describe, expect, it } from "vitest";
+import type { SpawnRepository } from "../src/spawn/spawn.repository";
+import { noHostileParts } from "../src/threat/no-hostile-parts";
+import type { RoomThreat } from "../src/threat/room-threat";
+import { ThreatWatchService } from "../src/threat/threat-watch.service";
+import { creepState } from "./creep-state.fixture";
+import { FakeCreepRepository } from "./fake-creep.repository";
+import { FakeLogger } from "./fake-logger";
+import { FakeThreatRepository } from "./fake-threat.repository";
+
+const spawnsCount = (count: () => number): SpawnRepository => ({ findFree: () => [], count });
+
+const calm: RoomThreat = { roomName: "W1N1", hostiles: 0, owners: [], parts: noHostileParts() };
+const invaded: RoomThreat = {
+  roomName: "W1N1",
+  hostiles: 2,
+  owners: ["Invader"],
+  parts: { ...noHostileParts(), attack: 3, heal: 1 },
+};
+
+describe("ThreatWatchService", () => {
+  it("logge l'arrivée des hostiles une seule fois, puis leur départ avec la durée", () => {
+    const threats = new FakeThreatRepository();
+    const log = new FakeLogger();
+    const watcher = new ThreatWatchService(
+      threats,
+      new FakeCreepRepository([creepState("Bob", { x: 1, y: 1, roomName: "W1N1" })]),
+      spawnsCount(() => 1),
+      log,
+    );
+
+    threats.roomThreats = [invaded];
+    watcher.watch(100);
+    watcher.watch(101);
+    threats.roomThreats = [calm];
+    watcher.watch(130);
+
+    expect(log.events).toEqual([
+      {
+        level: "warn",
+        event: "room.hostiles_seen",
+        fields: {
+          room: "W1N1",
+          hostiles: 2,
+          owners: "Invader",
+          attack: 3,
+          ranged_attack: 0,
+          heal: 1,
+          work: 0,
+          claim: 0,
+        },
+      },
+      { level: "info", event: "room.hostiles_left", fields: { room: "W1N1", ticks: 30 } },
+    ]);
+  });
+
+  it("logge nos pertes : creep tué en warn, spawn détruit en error", () => {
+    const threats = new FakeThreatRepository();
+    const log = new FakeLogger();
+    threats.losses = [
+      { roomName: "W1N1", id: "c1", type: "creep", creepName: "Bob" },
+      { roomName: "W1N1", id: "s1", type: "spawn", creepName: undefined },
+      { roomName: "W1N1", id: "e1", type: "extension", creepName: undefined },
+    ];
+
+    new ThreatWatchService(
+      threats,
+      new FakeCreepRepository([creepState("Bob", { x: 1, y: 1, roomName: "W1N1" })]),
+      spawnsCount(() => 1),
+      log,
+    ).watch(1);
+
+    expect(log.events).toEqual([
+      { level: "warn", event: "creep.killed", fields: { creep: "Bob", room: "W1N1" } },
+      {
+        level: "error",
+        event: "structure.destroyed",
+        fields: { room: "W1N1", structureType: "spawn", id: "s1" },
+      },
+      {
+        level: "warn",
+        event: "structure.destroyed",
+        fields: { room: "W1N1", structureType: "extension", id: "e1" },
+      },
+    ]);
+  });
+
+  it("logge la mort de la colonie une seule fois, puis sa renaissance avec la durée", () => {
+    const log = new FakeLogger();
+    let spawns = 0;
+    const watcher = new ThreatWatchService(
+      new FakeThreatRepository(),
+      new FakeCreepRepository(),
+      spawnsCount(() => spawns),
+      log,
+    );
+
+    watcher.watch(10);
+    watcher.watch(11);
+    spawns = 1;
+    watcher.watch(510);
+
+    expect(log.events).toEqual([
+      { level: "error", event: "colony.dead", fields: {} },
+      { level: "info", event: "colony.revived", fields: { ticks: 500 } },
+    ]);
+  });
+});

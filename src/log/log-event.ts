@@ -32,5 +32,17 @@ export const LogEvent = {
   CreepSpawned: "creep.spawned",
   /** Le jeu a refusé un spawn (`code` : code Screeps). */
   SpawnFailed: "spawn.failed",
+  /** Des creeps hostiles viennent d'entrer dans une de nos rooms (loggé une fois par présence). */
+  HostilesSeen: "room.hostiles_seen",
+  /** Les hostiles sont partis ; `ticks` : durée de leur présence. */
+  HostilesLeft: "room.hostiles_left",
+  /** Une de nos structures a été détruite ; en error si c'est un spawn. */
+  StructureDestroyed: "structure.destroyed",
+  /** Un de nos creeps a été tué (la mort de vieillesse n'en est pas). */
+  CreepKilled: "creep.killed",
+  /** Plus aucun spawn ni creep : la colonie ne peut plus repartir seule. */
+  ColonyDead: "colony.dead",
+  /** La colonie a de nouveau un spawn ou un creep ; `ticks` : durée de la mort. */
+  ColonyRevived: "colony.revived",
 } as const;
 export type LogEvent = (typeof LogEvent)[keyof typeof LogEvent];
