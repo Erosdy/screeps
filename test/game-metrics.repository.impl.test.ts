@@ -53,7 +53,7 @@ describe("GameMetricsRepositoryImpl.read", () => {
         },
         {
           findThreat: () => ({ hostiles: 1, owners: ["Invader"], parts: { ...noHostileParts(), attack: 2 } }),
-          findLosses: () => [],
+          findDestroyedIds: () => [],
         },
       ).read(),
     ).toEqual({

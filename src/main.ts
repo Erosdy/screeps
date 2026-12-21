@@ -33,6 +33,7 @@ import { ControllerRepositoryImpl } from "./room/controller.repository.impl";
 import { EnergyStructureRepositoryImpl } from "./room/energy-structure.repository.impl";
 import { RoomRepositoryImpl } from "./room/room.repository.impl";
 import { SourceRepositoryImpl } from "./room/source.repository.impl";
+import { StructureRepositoryImpl } from "./room/structure.repository.impl";
 import { SourceService } from "./room/source.service";
 import { TicketTargetRepositoryImpl } from "./ticket/ticket-target.repository.impl";
 import { PlanTicketsPhase } from "./ticket/plan-tickets.phase";
@@ -46,6 +47,7 @@ import { SpawnAssignerService } from "./spawn/spawn-assigner.service";
 import { SpawnRepositoryImpl } from "./spawn/spawn.repository.impl";
 import { buildSpawnTree } from "./spawn/spawn-tree";
 import { RunSpawnsPhase } from "./spawn/run-spawns.phase";
+import { LossService } from "./threat/loss.service";
 import { ThreatRepositoryImpl } from "./threat/threat.repository.impl";
 import { ThreatWatchService } from "./threat/threat-watch.service";
 import { WatchThreatsPhase } from "./threat/watch-threats.phase";
@@ -109,7 +111,14 @@ const kernel = new Kernel(
   [
     new PurgeDeadCreepsPhase(creepRepository, logger),
     new WatchThreatsPhase(
-      new ThreatWatchService(roomRepository, threatRepository, creepRepository, spawnRepository, logger),
+      new ThreatWatchService(
+        roomRepository,
+        threatRepository,
+        new LossService(threatRepository, creepRepository, new StructureRepositoryImpl()),
+        creepRepository,
+        spawnRepository,
+        logger,
+      ),
       () => Game.time,
     ),
     new PlanTicketsPhase(needSources, ticketPlanner, creepRepository, ticketBoard),

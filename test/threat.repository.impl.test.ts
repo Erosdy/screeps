@@ -75,26 +75,13 @@ describe("ThreatRepositoryImpl", () => {
     expect(repository.findThreat("W9N9")).toBeUndefined();
   });
 
-  it("reconnaît nos objets détruits grâce à ce qu'on possédait au tick précédent", () => {
+  it("liste les ids détruits au tick précédent, et rien sans vision", () => {
     const room = fakeRoom("W1N1");
-    room.myStructures = [{ id: "s1", structureType: "spawn" }];
-    room.myCreeps = [
-      { id: "c1", name: "Bob", ticksToLive: 800 },
-      { id: "c2", name: "Old", ticksToLive: 1 },
-    ];
+    room.events = [destroyed("s1"), { event: 1, objectId: "c1", data: {} }, destroyed("h1")];
     stubRooms([room]);
     const repository = new ThreatRepositoryImpl();
-    expect(repository.findLosses("W1N1")).toEqual([]);
 
-    room.myStructures = [];
-    room.myCreeps = [];
-    // c2 meurt de vieillesse, h1 est un hostile : aucun des deux n'est une perte.
-    room.events = [destroyed("s1"), destroyed("c1"), destroyed("c2"), destroyed("h1")];
-    stubRooms([room]);
-
-    expect(repository.findLosses("W1N1")).toEqual([
-      { id: "s1", type: "spawn", creepName: undefined },
-      { id: "c1", type: "creep", creepName: "Bob" },
-    ]);
+    expect(repository.findDestroyedIds("W1N1")).toEqual(["s1", "h1"]);
+    expect(repository.findDestroyedIds("W9N9")).toEqual([]);
   });
 });

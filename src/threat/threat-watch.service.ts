@@ -3,6 +3,7 @@ import { LogEvent } from "../log/log-event";
 import type { Logger } from "../log/logger";
 import type { RoomRepository } from "../room/room.repository";
 import type { SpawnRepository } from "../spawn/spawn.repository";
+import type { LossService } from "./loss.service";
 import type { LostObject } from "./lost-object";
 import type { RoomThreat } from "./room-threat";
 import type { ThreatRepository } from "./threat.repository";
@@ -15,6 +16,7 @@ import type { ThreatRepository } from "./threat.repository";
 export class ThreatWatchService {
   private readonly rooms: RoomRepository;
   private readonly threats: ThreatRepository;
+  private readonly lossService: LossService;
   private readonly creeps: CreepRepository;
   private readonly spawns: SpawnRepository;
   private readonly log: Logger;
@@ -26,12 +28,14 @@ export class ThreatWatchService {
   constructor(
     rooms: RoomRepository,
     threats: ThreatRepository,
+    lossService: LossService,
     creeps: CreepRepository,
     spawns: SpawnRepository,
     log: Logger,
   ) {
     this.rooms = rooms;
     this.threats = threats;
+    this.lossService = lossService;
     this.creeps = creeps;
     this.spawns = spawns;
     this.log = log;
@@ -44,7 +48,7 @@ export class ThreatWatchService {
       if (threat !== undefined) {
         this.watchHostiles(roomName, threat, tick);
       }
-      this.reportLosses(roomName, this.threats.findLosses(roomName));
+      this.reportLosses(roomName, this.lossService.findLosses(roomName));
     }
     this.forgetLostRooms(roomNames);
     this.watchColony(tick);

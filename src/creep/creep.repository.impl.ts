@@ -1,4 +1,5 @@
 import type { TicketId } from "../ticket/ticket-id";
+import type { CreepLifespan } from "./creep-lifespan";
 import type { CreepRepository } from "./creep.repository";
 import type { CreepState } from "./creep-state";
 
@@ -33,6 +34,12 @@ export class CreepRepositoryImpl implements CreepRepository {
       counts.set(creep.room.name, (counts.get(creep.room.name) ?? 0) + 1);
     }
     return counts;
+  }
+
+  findLifespansInRoom(roomName: string): CreepLifespan[] {
+    const creeps: Creep[] = Object.values(Game.creeps);
+    const inRoom: Creep[] = creeps.filter((creep) => creep.room.name === roomName);
+    return inRoom.map((creep) => ({ id: creep.id, creepName: creep.name, ticksToLive: creep.ticksToLive }));
   }
 
   findReady(): CreepState[] {
