@@ -121,15 +121,13 @@ export class GameMetricsRepositoryImpl implements GameMetricsRepository {
     const sourcesByRoom: Map<string, Record<string, SourceMetrics>> = readSources(harvestSources);
     const rooms: Record<string, RoomMetrics> = {};
     const tripCounts: Map<string, TripCounts> = countCreepsByTrip();
-    const roomThreats: RoomThreat[] = this.threats.findRoomThreats();
-    const threatByRoom = new Map<string, RoomThreat>(roomThreats.map((threat) => [threat.roomName, threat]));
     const visibleRooms: Room[] = Object.values(Game.rooms);
     for (const room of visibleRooms) {
       const controller: StructureController | undefined = room.controller;
       if (controller?.my === true) {
         const { stored, capacity } = reserve(room);
         const trips: TripCounts | undefined = tripCounts.get(room.name);
-        const threat: RoomThreat | undefined = threatByRoom.get(room.name);
+        const threat: RoomThreat | undefined = this.threats.findThreat(room.name);
         const spawns: StructureSpawn[] = room.find(FIND_MY_SPAWNS);
         rooms[room.name] = {
           rcl: controller.level,

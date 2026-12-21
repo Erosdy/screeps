@@ -1,5 +1,4 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { RoomRepository } from "../src/room/room.repository";
 import { ThreatRepositoryImpl } from "../src/threat/threat.repository.impl";
 
 const FIND_HOSTILE_CREEPS = 103;
@@ -9,16 +8,14 @@ const EVENT_OBJECT_DESTROYED = 2;
 
 interface FakeRoom {
   name: string;
-  controller: { my: boolean };
   hostiles: unknown[];
   myCreeps: unknown[];
   myStructures: unknown[];
   events: unknown[];
 }
 
-const fakeRoom = (name: string, my = true): FakeRoom => ({
+const fakeRoom = (name: string): FakeRoom => ({
   name,
-  controller: { my },
   hostiles: [],
   myCreeps: [],
   myStructures: [],
@@ -30,7 +27,6 @@ const stubRooms = (rooms: FakeRoom[]): void => {
   for (const room of rooms) {
     gameRooms[room.name] = {
       name: room.name,
-      controller: room.controller,
       find: (type: number) =>
         ({
           [FIND_HOSTILE_CREEPS]: room.hostiles,
@@ -57,28 +53,26 @@ describe("ThreatRepositoryImpl", () => {
     vi.unstubAllGlobals();
   });
 
-  it("résume les hostiles de chaque room possédée, room calme comprise", () => {
+  it("résume les hostiles d'une room, et rien sans vision", () => {
     const invaded = fakeRoom("W1N1");
     invaded.hostiles = [
       { owner: { username: "Invader" }, body: [{ type: "attack" }, { type: "move" }, { type: "heal" }] },
       { owner: { username: "Invader" }, body: [{ type: "ranged_attack" }] },
     ];
-    stubRooms([invaded, fakeRoom("W2N1"), fakeRoom("W3N1", false)]);
+    stubRooms([invaded, fakeRoom("W2N1")]);
+    const repository = new ThreatRepositoryImpl();
 
-    expect(new ThreatRepositoryImpl(new RoomRepository()).findRoomThreats()).toEqual([
-      {
-        roomName: "W1N1",
-        hostiles: 2,
-        owners: ["Invader"],
-        parts: { attack: 1, ranged_attack: 1, heal: 1, work: 0, claim: 0 },
-      },
-      {
-        roomName: "W2N1",
-        hostiles: 0,
-        owners: [],
-        parts: { attack: 0, ranged_attack: 0, heal: 0, work: 0, claim: 0 },
-      },
-    ]);
+    expect(repository.findThreat("W1N1")).toEqual({
+      hostiles: 2,
+      owners: ["Invader"],
+      parts: { attack: 1, ranged_attack: 1, heal: 1, work: 0, claim: 0 },
+    });
+    expect(repository.findThreat("W2N1")).toEqual({
+      hostiles: 0,
+      owners: [],
+      parts: { attack: 0, ranged_attack: 0, heal: 0, work: 0, claim: 0 },
+    });
+    expect(repository.findThreat("W9N9")).toBeUndefined();
   });
 
   it("reconnaît nos objets détruits grâce à ce qu'on possédait au tick précédent", () => {
@@ -89,8 +83,8 @@ describe("ThreatRepositoryImpl", () => {
       { id: "c2", name: "Old", ticksToLive: 1 },
     ];
     stubRooms([room]);
-    const repository = new ThreatRepositoryImpl(new RoomRepository());
-    expect(repository.findLosses()).toEqual([]);
+    const repository = new ThreatRepositoryImpl();
+    expect(repository.findLosses("W1N1")).toEqual([]);
 
     room.myStructures = [];
     room.myCreeps = [];
@@ -98,9 +92,9 @@ describe("ThreatRepositoryImpl", () => {
     room.events = [destroyed("s1"), destroyed("c1"), destroyed("c2"), destroyed("h1")];
     stubRooms([room]);
 
-    expect(repository.findLosses()).toEqual([
-      { roomName: "W1N1", id: "s1", type: "spawn", creepName: undefined },
-      { roomName: "W1N1", id: "c1", type: "creep", creepName: "Bob" },
+    expect(repository.findLosses("W1N1")).toEqual([
+      { id: "s1", type: "spawn", creepName: undefined },
+      { id: "c1", type: "creep", creepName: "Bob" },
     ]);
   });
 });

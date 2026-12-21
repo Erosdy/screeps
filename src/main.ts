@@ -31,7 +31,7 @@ import { UpgradeNeedSource } from "./need/upgrade-need.source";
 import { ConstructionSiteRepositoryImpl } from "./room/construction-site.repository.impl";
 import { ControllerRepositoryImpl } from "./room/controller.repository.impl";
 import { EnergyStructureRepositoryImpl } from "./room/energy-structure.repository.impl";
-import { RoomRepository } from "./room/room.repository";
+import { RoomRepositoryImpl } from "./room/room.repository.impl";
 import { SourceRepositoryImpl } from "./room/source.repository.impl";
 import { SourceService } from "./room/source.service";
 import { TicketTargetRepositoryImpl } from "./ticket/ticket-target.repository.impl";
@@ -65,7 +65,8 @@ const memory = new MemoryAdapter();
 const creepRepository = new CreepRepositoryImpl();
 const sourceRepository = new SourceRepositoryImpl();
 const spawnRepository = new SpawnRepositoryImpl();
-const threatRepository = new ThreatRepositoryImpl(new RoomRepository());
+const roomRepository = new RoomRepositoryImpl();
+const threatRepository = new ThreatRepositoryImpl();
 
 // Résultats des actions du tick, vidés par les métriques en fin de tick.
 const actionCounter = new ActionCounter();
@@ -108,7 +109,7 @@ const kernel = new Kernel(
   [
     new PurgeDeadCreepsPhase(creepRepository, logger),
     new WatchThreatsPhase(
-      new ThreatWatchService(threatRepository, creepRepository, spawnRepository, logger),
+      new ThreatWatchService(roomRepository, threatRepository, creepRepository, spawnRepository, logger),
       () => Game.time,
     ),
     new PlanTicketsPhase(needSources, ticketPlanner, creepRepository, ticketBoard),

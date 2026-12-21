@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { RoomRepository } from "../src/room/room.repository";
 import type { SpawnRepository } from "../src/spawn/spawn.repository";
 import { noHostileParts } from "../src/threat/no-hostile-parts";
 import type { RoomThreat } from "../src/threat/room-threat";
@@ -8,11 +9,13 @@ import { FakeCreepRepository } from "./fake-creep.repository";
 import { FakeLogger } from "./fake-logger";
 import { FakeThreatRepository } from "./fake-threat.repository";
 
+const ownedRooms = (names: readonly string[]): RoomRepository => ({ findOwnedNames: () => [...names] });
 const spawnsCount = (count: () => number): SpawnRepository => ({ findFree: () => [], count });
+const aliveCreeps = (): FakeCreepRepository =>
+  new FakeCreepRepository([creepState("Bob", { x: 1, y: 1, roomName: "W1N1" })]);
 
-const calm: RoomThreat = { roomName: "W1N1", hostiles: 0, owners: [], parts: noHostileParts() };
+const calm: RoomThreat = { hostiles: 0, owners: [], parts: noHostileParts() };
 const invaded: RoomThreat = {
-  roomName: "W1N1",
   hostiles: 2,
   owners: ["Invader"],
   parts: { ...noHostileParts(), attack: 3, heal: 1 },
@@ -23,16 +26,17 @@ describe("ThreatWatchService", () => {
     const threats = new FakeThreatRepository();
     const log = new FakeLogger();
     const watcher = new ThreatWatchService(
+      ownedRooms(["W1N1"]),
       threats,
-      new FakeCreepRepository([creepState("Bob", { x: 1, y: 1, roomName: "W1N1" })]),
+      aliveCreeps(),
       spawnsCount(() => 1),
       log,
     );
 
-    threats.roomThreats = [invaded];
+    threats.threats.set("W1N1", invaded);
     watcher.watch(100);
     watcher.watch(101);
-    threats.roomThreats = [calm];
+    threats.threats.set("W1N1", calm);
     watcher.watch(130);
 
     expect(log.events).toEqual([
@@ -54,18 +58,39 @@ describe("ThreatWatchService", () => {
     ]);
   });
 
+  it("oublie les hostiles d'une room perdue : ils ne sont pas loggés comme partis", () => {
+    const threats = new FakeThreatRepository();
+    const log = new FakeLogger();
+    const rooms: string[] = ["W1N1"];
+    const watcher = new ThreatWatchService(
+      ownedRooms(rooms),
+      threats,
+      aliveCreeps(),
+      spawnsCount(() => 1),
+      log,
+    );
+    threats.threats.set("W1N1", invaded);
+    watcher.watch(100);
+
+    rooms.pop();
+    watcher.watch(101);
+
+    expect(log.events.map((event) => event.event)).toEqual(["room.hostiles_seen"]);
+  });
+
   it("logge nos pertes : creep tué en warn, spawn détruit en error", () => {
     const threats = new FakeThreatRepository();
     const log = new FakeLogger();
-    threats.losses = [
-      { roomName: "W1N1", id: "c1", type: "creep", creepName: "Bob" },
-      { roomName: "W1N1", id: "s1", type: "spawn", creepName: undefined },
-      { roomName: "W1N1", id: "e1", type: "extension", creepName: undefined },
-    ];
+    threats.losses.set("W1N1", [
+      { id: "c1", type: "creep", creepName: "Bob" },
+      { id: "s1", type: "spawn", creepName: undefined },
+      { id: "e1", type: "extension", creepName: undefined },
+    ]);
 
     new ThreatWatchService(
+      ownedRooms(["W1N1"]),
       threats,
-      new FakeCreepRepository([creepState("Bob", { x: 1, y: 1, roomName: "W1N1" })]),
+      aliveCreeps(),
       spawnsCount(() => 1),
       log,
     ).watch(1);
@@ -89,6 +114,7 @@ describe("ThreatWatchService", () => {
     const log = new FakeLogger();
     let spawns = 0;
     const watcher = new ThreatWatchService(
+      ownedRooms([]),
       new FakeThreatRepository(),
       new FakeCreepRepository(),
       spawnsCount(() => spawns),

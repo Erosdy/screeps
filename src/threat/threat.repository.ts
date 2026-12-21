@@ -1,14 +1,15 @@
 import type { LostObject } from "./lost-object";
 import type { RoomThreat } from "./room-threat";
 
-/** Ce que l'ennemi fait dans nos rooms : hostiles présents et pertes subies. */
+/** Ce que l'ennemi fait dans une de nos rooms : hostiles présents et pertes subies. */
 export interface ThreatRepository {
-  /** Une entrée par room possédée, calme ou non. */
-  findRoomThreats(): RoomThreat[];
+  /** Hostiles présents dans la room ; `undefined` si on n'y a pas de vision. */
+  findThreat(roomName: string): RoomThreat | undefined;
 
   /**
-   * Nos creeps et structures détruits au tick précédent (journal d'événements des rooms).
-   * À appeler une fois par tick : chaque appel mémorise ce qu'on possède pour le tick suivant.
+   * Nos creeps et structures de la room détruits au tick précédent (journal d'événements).
+   * À appeler une fois par tick et par room : chaque appel mémorise ce qu'on y possède pour le
+   * tick suivant.
    */
-  findLosses(): LostObject[];
+  findLosses(roomName: string): LostObject[];
 }

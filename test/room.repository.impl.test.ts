@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { RoomRepository } from "../src/room/room.repository";
+import { RoomRepositoryImpl } from "../src/room/room.repository.impl";
 
-describe("RoomRepository.findOwnedNames", () => {
+describe("RoomRepositoryImpl.findOwnedNames", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
@@ -15,6 +15,6 @@ describe("RoomRepository.findOwnedNames", () => {
       },
     });
 
-    expect(new RoomRepository().findOwnedNames()).toEqual(["W1N1"]);
+    expect(new RoomRepositoryImpl().findOwnedNames()).toEqual(["W1N1"]);
   });
 });

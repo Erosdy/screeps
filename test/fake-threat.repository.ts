@@ -2,16 +2,16 @@ import type { LostObject } from "../src/threat/lost-object";
 import type { RoomThreat } from "../src/threat/room-threat";
 import type { ThreatRepository } from "../src/threat/threat.repository";
 
-/** Menaces du tick, modifiables entre deux appels pour simuler plusieurs ticks. */
+/** Menaces par room, modifiables entre deux appels pour simuler plusieurs ticks. */
 export class FakeThreatRepository implements ThreatRepository {
-  roomThreats: RoomThreat[] = [];
-  losses: LostObject[] = [];
+  readonly threats = new Map<string, RoomThreat>();
+  readonly losses = new Map<string, LostObject[]>();
 
-  findRoomThreats(): RoomThreat[] {
-    return this.roomThreats;
+  findThreat(roomName: string): RoomThreat | undefined {
+    return this.threats.get(roomName);
   }
 
-  findLosses(): LostObject[] {
-    return this.losses;
+  findLosses(roomName: string): LostObject[] {
+    return this.losses.get(roomName) ?? [];
   }
 }
