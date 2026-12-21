@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { RoomRepository } from "../src/room/room.repository";
 import { ThreatRepositoryImpl } from "../src/threat/threat.repository.impl";
 
 const FIND_HOSTILE_CREEPS = 103;
@@ -64,7 +65,7 @@ describe("ThreatRepositoryImpl", () => {
     ];
     stubRooms([invaded, fakeRoom("W2N1"), fakeRoom("W3N1", false)]);
 
-    expect(new ThreatRepositoryImpl().findRoomThreats()).toEqual([
+    expect(new ThreatRepositoryImpl(new RoomRepository()).findRoomThreats()).toEqual([
       {
         roomName: "W1N1",
         hostiles: 2,
@@ -88,7 +89,7 @@ describe("ThreatRepositoryImpl", () => {
       { id: "c2", name: "Old", ticksToLive: 1 },
     ];
     stubRooms([room]);
-    const repository = new ThreatRepositoryImpl();
+    const repository = new ThreatRepositoryImpl(new RoomRepository());
     expect(repository.findLosses()).toEqual([]);
 
     room.myStructures = [];

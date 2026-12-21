@@ -1,3 +1,4 @@
+import type { RoomRepository } from "../room/room.repository";
 import { HostilePart } from "./hostile-part";
 import type { LostObject } from "./lost-object";
 import { noHostileParts } from "./no-hostile-parts";
@@ -18,22 +19,22 @@ const HOSTILE_PARTS: readonly HostilePart[] = Object.values(HostilePart);
 const isHostilePart = (part: BodyPartConstant): part is HostilePart =>
   HOSTILE_PARTS.some((hostilePart) => hostilePart === part);
 
-const ownedRooms = (): Room[] => {
-  const rooms: Room[] = Object.values(Game.rooms);
-  return rooms.filter((room) => room.controller?.my === true);
-};
-
 /**
  * Lit `Game` à chaque appel. Le journal d'événements ne dit pas à qui appartenait un objet détruit :
  * on garde dans le heap les ids de nos creeps et structures du tick précédent. Après un global
  * reset, la liste est vide : on rate au pire les pertes d'un tick.
  */
 export class ThreatRepositoryImpl implements ThreatRepository {
+  private readonly rooms: RoomRepository;
   private owned = new Map<string, OwnedObject>();
+
+  constructor(rooms: RoomRepository) {
+    this.rooms = rooms;
+  }
 
   findRoomThreats(): RoomThreat[] {
     const threats: RoomThreat[] = [];
-    const rooms: Room[] = ownedRooms();
+    const rooms: Room[] = this.ownedRooms();
     for (const room of rooms) {
       const hostiles: Creep[] = room.find(FIND_HOSTILE_CREEPS);
       const owners = new Set<string>();
@@ -53,7 +54,7 @@ export class ThreatRepositoryImpl implements ThreatRepository {
 
   findLosses(): LostObject[] {
     const losses: LostObject[] = [];
-    const rooms: Room[] = ownedRooms();
+    const rooms: Room[] = this.ownedRooms();
     for (const room of rooms) {
       const events: EventItem[] = room.getEventLog();
       for (const event of events) {
@@ -74,6 +75,18 @@ export class ThreatRepositoryImpl implements ThreatRepository {
     }
     this.owned = this.readOwned(rooms);
     return losses;
+  }
+
+  private ownedRooms(): Room[] {
+    const rooms: Room[] = [];
+    const roomNames: string[] = this.rooms.findOwnedNames();
+    for (const roomName of roomNames) {
+      const room: Room | undefined = Game.rooms[roomName];
+      if (room !== undefined) {
+        rooms.push(room);
+      }
+    }
+    return rooms;
   }
 
   private readOwned(rooms: readonly Room[]): Map<string, OwnedObject> {

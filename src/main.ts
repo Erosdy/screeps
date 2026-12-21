@@ -31,6 +31,7 @@ import { UpgradeNeedSource } from "./need/upgrade-need.source";
 import { ConstructionSiteRepositoryImpl } from "./room/construction-site.repository.impl";
 import { ControllerRepositoryImpl } from "./room/controller.repository.impl";
 import { EnergyStructureRepositoryImpl } from "./room/energy-structure.repository.impl";
+import { RoomRepository } from "./room/room.repository";
 import { SourceRepositoryImpl } from "./room/source.repository.impl";
 import { SourceService } from "./room/source.service";
 import { TicketTargetRepositoryImpl } from "./ticket/ticket-target.repository.impl";
@@ -64,7 +65,7 @@ const memory = new MemoryAdapter();
 const creepRepository = new CreepRepositoryImpl();
 const sourceRepository = new SourceRepositoryImpl();
 const spawnRepository = new SpawnRepositoryImpl();
-const threatRepository = new ThreatRepositoryImpl();
+const threatRepository = new ThreatRepositoryImpl(new RoomRepository());
 
 // Résultats des actions du tick, vidés par les métriques en fin de tick.
 const actionCounter = new ActionCounter();
