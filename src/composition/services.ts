@@ -1,4 +1,5 @@
 import { AssignerService } from "../assignment/assigner.service";
+import { ConfigWatchService } from "../config/config-watch.service";
 import { ActionReporter } from "../creep/action-reporter";
 import { WorkCycleService } from "../creep/work-cycle.service";
 import { MetricsConfig } from "../metrics/metrics-config";
@@ -24,19 +25,25 @@ import type { Repositories } from "./repositories";
 /** Les services : la logique métier, sans jamais toucher `Game` ni `Memory`. */
 export const createServices = (core: Core, repositories: Repositories) => {
   const { logger, actionCounter, ticketBoard } = core;
-  const { creepRepository, sourceRepository, threatRepository } = repositories;
+  const {
+    creepRepository,
+    sourceRepository,
+    threatRepository,
+    spawnSettingsRepository,
+    ticketSettingsRepository,
+  } = repositories;
 
   const needSources: NeedSource[] = [
     new FillNeedSource(repositories.energyStructureRepository),
     new BuildNeedSource(repositories.constructionSiteRepository),
     new UpgradeNeedSource(repositories.controllerRepository),
-    new SpawnNeedSource(sourceRepository, creepRepository),
+    new SpawnNeedSource(sourceRepository, creepRepository, spawnSettingsRepository),
   ];
   const ticketPlanner = new TicketPlanner(
-    new FillTicketSplitter(),
-    new BuildTicketSplitter(),
-    new UpgradeTicketSplitter(),
-    new SpawnTicketSplitter(),
+    new FillTicketSplitter(ticketSettingsRepository),
+    new BuildTicketSplitter(ticketSettingsRepository),
+    new UpgradeTicketSplitter(ticketSettingsRepository),
+    new SpawnTicketSplitter(ticketSettingsRepository),
   );
   const assignerService = new AssignerService(creepRepository, repositories.ticketTargetRepository, logger);
   const sourceService = new SourceService(sourceRepository, creepRepository, logger);
@@ -60,10 +67,16 @@ export const createServices = (core: Core, repositories: Repositories) => {
     MetricsConfig.historySize,
   );
   const actionReporter = new ActionReporter(logger, actionCounter);
+  const configWatchService = new ConfigWatchService(
+    spawnSettingsRepository,
+    ticketSettingsRepository,
+    logger,
+  );
 
   return {
     actionReporter,
     assignerService,
+    configWatchService,
     metricsService,
     needSources,
     sourceService,

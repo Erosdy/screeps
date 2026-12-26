@@ -2,6 +2,8 @@
 interface Memory {
   /** Surcharge à chaud de la config du logger, saisie à la main : validée à la lecture. */
   log?: unknown;
+  /** Surcharge à chaud des réglages de la colonie (`spawn`, `ticket`), saisie à la main : validée à la lecture. */
+  config?: unknown;
 }
 
 // Champs ajoutés à la mémoire de chaque creep.

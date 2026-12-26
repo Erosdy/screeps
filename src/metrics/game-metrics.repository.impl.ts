@@ -1,7 +1,9 @@
 import type { GameMetrics } from "./game-metrics";
 import type { HarvestSource } from "../room/harvest-source";
 import type { SourceRepository } from "../room/source.repository";
-import { SpawnConfig } from "../spawn/spawn-config";
+import { populationTarget } from "../spawn/population-target";
+import type { SpawnSettings } from "../spawn/spawn-settings";
+import type { SpawnSettingsRepository } from "../spawn/spawn-settings.repository";
 import { noHostileParts } from "../threat/no-hostile-parts";
 import type { RoomThreat } from "../threat/room-threat";
 import type { ThreatRepository } from "../threat/threat.repository";
@@ -66,8 +68,11 @@ const countCreepsByTrip = (): Map<string, TripCounts> => {
   return counts;
 };
 
-/** Même règle que `SpawnNeedSource` : `SpawnConfig.populationTarget` des places pour récolter. */
-const countTargetByRoom = (harvestSources: readonly HarvestSource[]): Map<string, number> => {
+/** Même règle que `SpawnNeedSource` : `populationTarget` des places pour récolter. */
+const countTargetByRoom = (
+  harvestSources: readonly HarvestSource[],
+  spawnSettings: SpawnSettings,
+): Map<string, number> => {
   const slotsByRoom = new Map<string, number>();
   for (const source of harvestSources) {
     const roomName = source.pos.roomName;
@@ -75,7 +80,7 @@ const countTargetByRoom = (harvestSources: readonly HarvestSource[]): Map<string
   }
   const targetByRoom = new Map<string, number>();
   for (const [roomName, harvestSlots] of slotsByRoom) {
-    targetByRoom.set(roomName, SpawnConfig.populationTarget({ harvestSlots }));
+    targetByRoom.set(roomName, populationTarget(harvestSlots, spawnSettings));
   }
   return targetByRoom;
 };
@@ -114,15 +119,24 @@ const readSources = (
 export class GameMetricsRepositoryImpl implements GameMetricsRepository {
   private readonly sourceRepository: SourceRepository;
   private readonly threatRepository: ThreatRepository;
+  private readonly spawnSettingsRepository: SpawnSettingsRepository;
 
-  constructor(sourceRepository: SourceRepository, threatRepository: ThreatRepository) {
+  constructor(
+    sourceRepository: SourceRepository,
+    threatRepository: ThreatRepository,
+    spawnSettingsRepository: SpawnSettingsRepository,
+  ) {
     this.sourceRepository = sourceRepository;
     this.threatRepository = threatRepository;
+    this.spawnSettingsRepository = spawnSettingsRepository;
   }
 
   read(): GameMetrics {
     const harvestSources: HarvestSource[] = this.sourceRepository.findAll();
-    const targetByRoom: Map<string, number> = countTargetByRoom(harvestSources);
+    const targetByRoom: Map<string, number> = countTargetByRoom(
+      harvestSources,
+      this.spawnSettingsRepository.get(),
+    );
     const sourcesByRoom: Map<string, Record<string, SourceMetrics>> = readSources(harvestSources);
     const rooms: Record<string, RoomMetrics> = {};
     const tripCounts: Map<string, TripCounts> = countCreepsByTrip();

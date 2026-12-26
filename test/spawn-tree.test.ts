@@ -6,6 +6,7 @@ import { FakeLogger } from "./fake-logger";
 import { FakeSpawnActionsAdapter } from "./fake-spawn-actions.adapter";
 import { stubScreepsReturnCodes } from "./screeps-return-codes";
 import { spawnState, spawnTicket } from "./spawn-state.fixture";
+import { SpawnConfig } from "../src/spawn/spawn-config";
 
 const run = (
   context: SpawnContext,
@@ -26,6 +27,7 @@ describe("arbre du spawn", () => {
       spawn: spawnState("Spawn1"),
       ticket: spawnTicket("W1N1"),
       roomCreepCount: 2,
+      spawnSettings: SpawnConfig,
     });
 
     expect(actions.calls).toEqual(["Spawn1 spawn Spawn1-1234 work,carry,move"]);
@@ -46,26 +48,38 @@ describe("arbre du spawn", () => {
   });
 
   it("sans ticket, ne fait rien", () => {
-    expect(run({ spawn: spawnState("Spawn1"), ticket: undefined, roomCreepCount: 2 }).actions.calls).toEqual(
-      [],
-    );
+    expect(
+      run({ spawn: spawnState("Spawn1"), ticket: undefined, roomCreepCount: 2, spawnSettings: SpawnConfig })
+        .actions.calls,
+    ).toEqual([]);
   });
 
   it("attend que la room ait l'énergie du plus gros creep possible", () => {
     const spawn = spawnState("Spawn1", { energyAvailable: 300, energyCapacity: 550 });
 
-    expect(run({ spawn, ticket: spawnTicket("W1N1"), roomCreepCount: 2 }).actions.calls).toEqual([]);
+    expect(
+      run({ spawn, ticket: spawnTicket("W1N1"), roomCreepCount: 2, spawnSettings: SpawnConfig }).actions
+        .calls,
+    ).toEqual([]);
   });
 
   it("à zéro creep, redémarre avec l'énergie disponible", () => {
     const spawn = spawnState("Spawn1", { energyAvailable: 300, energyCapacity: 550 });
 
-    expect(run({ spawn, ticket: spawnTicket("W1N1"), roomCreepCount: 0 }).actions.calls).toHaveLength(1);
+    expect(
+      run({ spawn, ticket: spawnTicket("W1N1"), roomCreepCount: 0, spawnSettings: SpawnConfig }).actions
+        .calls,
+    ).toHaveLength(1);
   });
 
   it("logge en warn un spawn refusé par le jeu", () => {
     const { log } = run(
-      { spawn: spawnState("Spawn1"), ticket: spawnTicket("W1N1"), roomCreepCount: 2 },
+      {
+        spawn: spawnState("Spawn1"),
+        ticket: spawnTicket("W1N1"),
+        roomCreepCount: 2,
+        spawnSettings: SpawnConfig,
+      },
       new FakeSpawnActionsAdapter(-3),
     );
 

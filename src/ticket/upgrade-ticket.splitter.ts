@@ -2,12 +2,20 @@ import type { UpgradeNeed } from "../need/need";
 import type { PlanningContext } from "./planning-context";
 import type { Ticket } from "./ticket";
 import { ticketId } from "./ticket-id";
-import { TicketConfig } from "./ticket-config";
+import type { TicketSettings } from "./ticket-settings";
+import type { TicketSettingsRepository } from "./ticket-settings.repository";
 import type { TicketSplitter } from "./ticket-splitter";
 
 /** Autant de tickets upgrade que de creeps : un creep sans autre travail ne reste jamais inactif. */
 export class UpgradeTicketSplitter implements TicketSplitter<UpgradeNeed> {
+  private readonly ticketSettingsRepository: TicketSettingsRepository;
+
+  constructor(ticketSettingsRepository: TicketSettingsRepository) {
+    this.ticketSettingsRepository = ticketSettingsRepository;
+  }
+
   split(need: UpgradeNeed, context: PlanningContext): Ticket[] {
+    const ticketSettings: TicketSettings = this.ticketSettingsRepository.get();
     const tickets: Ticket[] = [];
     for (let index = 0; index < context.creepCount; index++) {
       tickets.push({
@@ -15,7 +23,7 @@ export class UpgradeTicketSplitter implements TicketSplitter<UpgradeNeed> {
         type: need.type,
         targetId: need.targetId,
         roomName: need.roomName,
-        priority: TicketConfig.priority.upgrade,
+        priority: ticketSettings.priority.upgrade,
       });
     }
     return tickets;

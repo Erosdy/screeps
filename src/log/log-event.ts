@@ -44,5 +44,7 @@ export const LogEvent = {
   ColonyDead: "colony.dead",
   /** La colonie a de nouveau un spawn ou un creep ; `ticks` : durée de la mort. */
   ColonyRevived: "colony.revived",
+  /** Un réglage de la colonie a changé via `Memory.config` (`key`, `from`, `to`). */
+  ConfigChanged: "config.changed",
 } as const;
 export type LogEvent = (typeof LogEvent)[keyof typeof LogEvent];

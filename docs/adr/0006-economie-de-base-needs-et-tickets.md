@@ -18,7 +18,7 @@ La v1 séparait le **need** (l'expression d'un besoin) du **ticket** (la tâche 
 
 ### Ticket : le travail d'un creep
 
-- Un `TicketPlanner` transforme les needs en tickets. Il décide du nombre de tickets, de leur taille et de leur priorité. Les valeurs qui règlent l'économie (taille des tickets, priorités, plafond par chantier, population cible, corps des creeps) sont regroupées dans `TicketConfig` et `SpawnConfig`, pour pouvoir les faire varier sans toucher à la logique.
+- Un `TicketPlanner` transforme les needs en tickets. Il décide du nombre de tickets, de leur taille et de leur priorité. Les valeurs qui règlent l'économie (taille des tickets, priorités, plafond par chantier, population cible, corps des creeps) sont regroupées dans `TicketConfig` et `SpawnConfig`, pour pouvoir les faire varier sans toucher à la logique. Ce sont des défauts : `Memory.config.spawn` et `Memory.config.ticket` les surchargent à chaud depuis la console, champ par champ, et un champ invalide retombe sur son défaut.
 - **Un ticket = un creep.** Plusieurs creeps sur un besoin, c'est plusieurs tickets.
 - Règles de découpage pour ce jalon :
   - fill : un ticket par tranche de 50 énergie manquante (la capacité d'un creep de base) ;
