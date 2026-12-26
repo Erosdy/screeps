@@ -7,18 +7,18 @@ import type { CreepRepository } from "./creep.repository";
 export class PurgeDeadCreepsPhase implements Phase {
   readonly name = ProfileSection.PurgeDeadCreeps;
 
-  private readonly creeps: CreepRepository;
-  private readonly log: Logger;
+  private readonly creepRepository: CreepRepository;
+  private readonly logger: Logger;
 
-  constructor(creeps: CreepRepository, log: Logger) {
-    this.creeps = creeps;
-    this.log = log;
+  constructor(creepRepository: CreepRepository, logger: Logger) {
+    this.creepRepository = creepRepository;
+    this.logger = logger;
   }
 
   run(): void {
-    const purged: string[] = this.creeps.purgeDead();
+    const purged: string[] = this.creepRepository.purgeDead();
     for (const creep of purged) {
-      this.log.info(LogEvent.CreepPurged, { creep });
+      this.logger.info(LogEvent.CreepPurged, { creep });
     }
   }
 }

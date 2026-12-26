@@ -8,22 +8,22 @@ import type { WorkCycleService } from "./work-cycle.service";
  * Met à jour le contexte pour que la suite du tree voie la bascule dès ce tick. Réussit toujours.
  */
 export class UpdateWorkCycleNode implements BehaviourNode<CreepContext> {
-  private readonly workCycle: WorkCycleService;
+  private readonly workCycleService: WorkCycleService;
 
-  constructor(workCycle: WorkCycleService) {
-    this.workCycle = workCycle;
+  constructor(workCycleService: WorkCycleService) {
+    this.workCycleService = workCycleService;
   }
 
   tick(context: CreepContext): NodeStatus {
     const { creep } = context;
     const isFull = creep.energyCapacity > 0 && creep.energy >= creep.energyCapacity;
     if (!context.working && isFull) {
-      this.workCycle.startDelivery(creep.creepName, context.ticket?.id);
+      this.workCycleService.startDelivery(creep.creepName, context.ticket?.id);
       context.working = true;
       return NodeStatus.Success;
     }
     if (context.working && creep.energy === 0) {
-      this.workCycle.finishTrip(creep.creepName, context.ticket?.id);
+      this.workCycleService.finishTrip(creep.creepName, context.ticket?.id);
       context.working = false;
       context.ticket = undefined;
     }

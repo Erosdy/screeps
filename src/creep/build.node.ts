@@ -8,12 +8,12 @@ import type { CreepContext } from "./creep-context";
 
 /** Ticket build : verse l'énergie dans le chantier. Échoue pour un autre ticket. */
 export class BuildNode implements BehaviourNode<CreepContext> {
-  private readonly actions: CreepActionsAdapter;
-  private readonly reporter: ActionReporter;
+  private readonly creepActionsAdapter: CreepActionsAdapter;
+  private readonly actionReporter: ActionReporter;
 
-  constructor(actions: CreepActionsAdapter, reporter: ActionReporter) {
-    this.actions = actions;
-    this.reporter = reporter;
+  constructor(creepActionsAdapter: CreepActionsAdapter, actionReporter: ActionReporter) {
+    this.creepActionsAdapter = creepActionsAdapter;
+    this.actionReporter = actionReporter;
   }
 
   tick(context: CreepContext): NodeStatus {
@@ -21,7 +21,7 @@ export class BuildNode implements BehaviourNode<CreepContext> {
     if (ticket?.type !== TicketType.Build) {
       return NodeStatus.Failure;
     }
-    const code: ScreepsReturnCode = this.actions.build(context.creep.creepName, ticket.targetId);
-    return this.reporter.status(code, CreepAction.Build, context);
+    const code: ScreepsReturnCode = this.creepActionsAdapter.build(context.creep.creepName, ticket.targetId);
+    return this.actionReporter.status(code, CreepAction.Build, context);
   }
 }

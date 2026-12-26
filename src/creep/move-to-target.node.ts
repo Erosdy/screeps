@@ -17,12 +17,12 @@ const TARGET_RANGE: Readonly<Record<CreepTicket["type"], number>> = {
 
 /** Va à portée de la cible du ticket. Réussit une fois à portée, échoue sans ticket ni cible. */
 export class MoveToTargetNode implements BehaviourNode<CreepContext> {
-  private readonly actions: CreepActionsAdapter;
-  private readonly reporter: ActionReporter;
+  private readonly creepActionsAdapter: CreepActionsAdapter;
+  private readonly actionReporter: ActionReporter;
 
-  constructor(actions: CreepActionsAdapter, reporter: ActionReporter) {
-    this.actions = actions;
-    this.reporter = reporter;
+  constructor(creepActionsAdapter: CreepActionsAdapter, actionReporter: ActionReporter) {
+    this.creepActionsAdapter = creepActionsAdapter;
+    this.actionReporter = actionReporter;
   }
 
   tick(context: CreepContext): NodeStatus {
@@ -34,7 +34,7 @@ export class MoveToTargetNode implements BehaviourNode<CreepContext> {
     if (rangeBetween(creep.pos, target) <= range) {
       return NodeStatus.Success;
     }
-    const code: ScreepsReturnCode = this.actions.moveTo(creep.creepName, target, range);
-    return this.reporter.status(code, CreepAction.Move, context);
+    const code: ScreepsReturnCode = this.creepActionsAdapter.moveTo(creep.creepName, target, range);
+    return this.actionReporter.status(code, CreepAction.Move, context);
   }
 }

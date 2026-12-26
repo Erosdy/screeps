@@ -10,23 +10,23 @@ import type { NeedSource } from "./need-source";
  * places pour récolter autour de ses sources. Au-delà, des creeps attendraient une place.
  */
 export class SpawnNeedSource implements NeedSource {
-  private readonly sources: SourceRepository;
-  private readonly creeps: CreepRepository;
+  private readonly sourceRepository: SourceRepository;
+  private readonly creepRepository: CreepRepository;
 
-  constructor(sources: SourceRepository, creeps: CreepRepository) {
-    this.sources = sources;
-    this.creeps = creeps;
+  constructor(sourceRepository: SourceRepository, creepRepository: CreepRepository) {
+    this.sourceRepository = sourceRepository;
+    this.creepRepository = creepRepository;
   }
 
   collect(): Need[] {
     const targetByRoom = new Map<string, number>();
-    const harvestSources: HarvestSource[] = this.sources.findAll();
+    const harvestSources: HarvestSource[] = this.sourceRepository.findAll();
     for (const source of harvestSources) {
       const roomName = source.pos.roomName;
       targetByRoom.set(roomName, (targetByRoom.get(roomName) ?? 0) + source.slots);
     }
 
-    const creepsByRoom: Map<string, number> = this.creeps.countByRoom();
+    const creepsByRoom: Map<string, number> = this.creepRepository.countByRoom();
     const needs: Need[] = [];
     for (const [roomName, target] of targetByRoom) {
       const missing = target - (creepsByRoom.get(roomName) ?? 0);

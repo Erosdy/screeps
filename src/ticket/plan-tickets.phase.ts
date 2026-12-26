@@ -10,29 +10,29 @@ import type { TicketPlanner } from "./ticket-planner.service";
 export class PlanTicketsPhase implements Phase {
   readonly name = ProfileSection.PlanTickets;
 
-  private readonly sources: readonly NeedSource[];
-  private readonly planner: TicketPlanner;
-  private readonly creeps: CreepRepository;
-  private readonly board: TicketBoard;
+  private readonly needSources: readonly NeedSource[];
+  private readonly ticketPlanner: TicketPlanner;
+  private readonly creepRepository: CreepRepository;
+  private readonly ticketBoard: TicketBoard;
 
   constructor(
-    sources: readonly NeedSource[],
-    planner: TicketPlanner,
-    creeps: CreepRepository,
-    board: TicketBoard,
+    needSources: readonly NeedSource[],
+    ticketPlanner: TicketPlanner,
+    creepRepository: CreepRepository,
+    ticketBoard: TicketBoard,
   ) {
-    this.sources = sources;
-    this.planner = planner;
-    this.creeps = creeps;
-    this.board = board;
+    this.needSources = needSources;
+    this.ticketPlanner = ticketPlanner;
+    this.creepRepository = creepRepository;
+    this.ticketBoard = ticketBoard;
   }
 
   run(): void {
     const needs: Need[] = [];
-    for (const source of this.sources) {
+    for (const source of this.needSources) {
       needs.push(...source.collect());
     }
-    const context = { creepCount: this.creeps.count() };
-    this.board.replace(this.planner.plan(needs, context));
+    const context = { creepCount: this.creepRepository.count() };
+    this.ticketBoard.replace(this.ticketPlanner.plan(needs, context));
   }
 }

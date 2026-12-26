@@ -29,27 +29,27 @@ import { UpgradeControllerNode } from "./upgrade-controller.node";
  * il attend que l'assignateur lui en donne un.
  */
 export const buildCreepTree = (
-  workCycle: WorkCycleService,
-  sources: SourceService,
-  actions: CreepActionsAdapter,
-  reporter: ActionReporter,
+  workCycleService: WorkCycleService,
+  sourceService: SourceService,
+  creepActionsAdapter: CreepActionsAdapter,
+  actionReporter: ActionReporter,
 ): BehaviourNode<CreepContext> => {
   const deliver = new SequenceNode<CreepContext>([
     new IsDeliveringNode(),
-    new MoveToTargetNode(actions, reporter),
+    new MoveToTargetNode(creepActionsAdapter, actionReporter),
     new SelectorNode<CreepContext>([
-      new TransferEnergyNode(actions, reporter),
-      new BuildNode(actions, reporter),
-      new UpgradeControllerNode(actions, reporter),
+      new TransferEnergyNode(creepActionsAdapter, actionReporter),
+      new BuildNode(creepActionsAdapter, actionReporter),
+      new UpgradeControllerNode(creepActionsAdapter, actionReporter),
     ]),
   ]);
   const harvest = new SequenceNode<CreepContext>([
     new IsHarvestingNode(),
-    new MoveToSourceNode(sources, actions, reporter),
-    new HarvestNode(actions, reporter),
+    new MoveToSourceNode(sourceService, creepActionsAdapter, actionReporter),
+    new HarvestNode(creepActionsAdapter, actionReporter),
   ]);
   return new SequenceNode<CreepContext>([
-    new UpdateWorkCycleNode(workCycle),
+    new UpdateWorkCycleNode(workCycleService),
     new SelectorNode<CreepContext>([deliver, harvest]),
   ]);
 };
