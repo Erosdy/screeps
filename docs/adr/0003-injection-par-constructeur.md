@@ -9,7 +9,8 @@ La v1 utilisait des décorateurs `@Singleton` et `@Repository` et des appels `X.
 ## Décision
 
 - Chaque classe reçoit ses dépendances par son constructeur, typées par des interfaces.
-- Tout le câblage se fait dans une composition root unique, `src/main.ts`, exécutée une fois par global.
+- Tout le câblage se fait dans la composition root, exécutée une fois par global : `src/main.ts` assemble les couches, et `src/composition/` les câble, un fichier par couche (`core.ts`, `repositories.ts`, `services.ts`, `trees.ts`, `phases.ts`). Chaque fichier expose une fonction `createX(...)` et son type `X = ReturnType<typeof createX>` ; aucun `new` imbriqué : une dépendance utilisée deux fois a son nom (#43).
+- Pas de singleton exporté par module : la couche service importerait les implémentations, donc `Game`, et le câblage s'éparpillerait.
 - Pas de décorateurs, pas de `reflect-metadata`.
 
 ## Question ouverte
