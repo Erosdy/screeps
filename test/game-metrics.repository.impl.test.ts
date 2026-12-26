@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { GameMetricsRepositoryImpl } from "../src/metrics/game-metrics.repository.impl";
 import { noHostileParts } from "../src/threat/no-hostile-parts";
+import { FakeSpawnSettingsRepository } from "./fake-spawn-settings.repository";
 
 const FIND_MY_SPAWNS = 112;
 
@@ -55,6 +56,7 @@ describe("GameMetricsRepositoryImpl.read", () => {
           findThreat: () => ({ hostiles: 1, owners: ["Invader"], parts: { ...noHostileParts(), attack: 2 } }),
           findDestroyedIds: () => [],
         },
+        new FakeSpawnSettingsRepository(),
       ).read(),
     ).toEqual({
       bucket: 9500,

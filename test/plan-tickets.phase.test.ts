@@ -9,13 +9,14 @@ import { BuildTicketSplitter } from "../src/ticket/build-ticket.splitter";
 import { FillTicketSplitter } from "../src/ticket/fill-ticket.splitter";
 import { SpawnTicketSplitter } from "../src/ticket/spawn-ticket.splitter";
 import { UpgradeTicketSplitter } from "../src/ticket/upgrade-ticket.splitter";
+import { FakeTicketSettingsRepository } from "./fake-ticket-settings.repository";
 
 const planner = () =>
   new TicketPlanner(
-    new FillTicketSplitter(),
-    new BuildTicketSplitter(),
-    new UpgradeTicketSplitter(),
-    new SpawnTicketSplitter(),
+    new FillTicketSplitter(new FakeTicketSettingsRepository()),
+    new BuildTicketSplitter(new FakeTicketSettingsRepository()),
+    new UpgradeTicketSplitter(new FakeTicketSettingsRepository()),
+    new SpawnTicketSplitter(new FakeTicketSettingsRepository()),
   );
 
 // ids factices : cast sans risque dans un test
