@@ -2,14 +2,12 @@ import { CpuClockImpl } from "../kernel/cpu-clock.impl";
 import { MemoryAdapter } from "../kernel/memory.adapter";
 import { TickProfiler } from "../kernel/tick-profiler";
 import { ConsoleLogSink } from "../log/console.log-sink";
-import type { LogConfig } from "../log/log-config";
+import { defaultLogConfig } from "../log/default-log-config";
 import { LogConfigRepositoryImpl } from "../log/log-config.repository.impl";
 import { LogWriter } from "../log/log-writer";
 import { LoggerImpl } from "../log/logger.impl";
 import { ActionCounter } from "../metrics/action-counter";
 import { TicketBoard } from "../ticket/ticket-board";
-
-const defaultLogConfig: LogConfig = { level: "info", maxLinesPerTick: 20, sinks: ["console"] };
 
 /**
  * Le socle partagé par toutes les couches : logs, profiler, mémoire, et l'état du tick gardé
