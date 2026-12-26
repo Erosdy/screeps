@@ -1,18 +1,16 @@
 import type { BuildNeed } from "../need/need";
 import type { Ticket } from "./ticket";
 import { ticketId } from "./ticket-id";
-import { TicketPriority } from "./ticket-priority";
+import { TicketConfig } from "./ticket-config";
 import type { TicketSplitter } from "./ticket-splitter";
 
-/** Énergie portée par un creep de base (`WORK, CARRY, MOVE`) : la taille d'un ticket build. */
-const BUILD_UNIT = 50;
-/** Au-delà, un gros chantier aspirerait toute la colonie et rien d'autre n'avancerait. */
-const MAX_CREEPS_PER_SITE = 3;
-
-/** Un ticket build par tranche de 50 énergie restante, 3 au plus par chantier. */
+/** Un ticket build par tranche d'énergie restante, plafonné par chantier (voir `TicketConfig`). */
 export class BuildTicketSplitter implements TicketSplitter<BuildNeed> {
   split(need: BuildNeed): Ticket[] {
-    const count = Math.min(Math.ceil(need.missing / BUILD_UNIT), MAX_CREEPS_PER_SITE);
+    const count = Math.min(
+      Math.ceil(need.missing / TicketConfig.energyPerBuildTicket),
+      TicketConfig.maxCreepsPerSite,
+    );
     const tickets: Ticket[] = [];
     for (let index = 0; index < count; index++) {
       tickets.push({
@@ -20,7 +18,7 @@ export class BuildTicketSplitter implements TicketSplitter<BuildNeed> {
         type: need.type,
         targetId: need.targetId,
         roomName: need.roomName,
-        priority: TicketPriority.Build,
+        priority: TicketConfig.priority.build,
       });
     }
     return tickets;

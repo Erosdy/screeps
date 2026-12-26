@@ -1,7 +1,7 @@
 import type { SpawnNeed } from "../need/need";
 import type { Ticket } from "./ticket";
 import { ticketId } from "./ticket-id";
-import { TicketPriority } from "./ticket-priority";
+import { TicketConfig } from "./ticket-config";
 import type { TicketSplitter } from "./ticket-splitter";
 
 /** Un ticket par creep manquant : chaque spawn libre de la room en prend un. */
@@ -13,7 +13,7 @@ export class SpawnTicketSplitter implements TicketSplitter<SpawnNeed> {
         id: ticketId(need.type, need.roomName, index),
         type: need.type,
         roomName: need.roomName,
-        priority: TicketPriority.Spawn,
+        priority: TicketConfig.priority.spawn,
       });
     }
     return tickets;
