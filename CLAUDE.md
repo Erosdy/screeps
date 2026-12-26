@@ -12,7 +12,7 @@ Bot [Screeps](https://screeps.com) en TypeScript strict. La v1 (architecture « 
 
 ## Architecture
 
-- `src/main.ts` est la **composition root** : tout le câblage se fait là, par injection par constructeur. Pas de décorateurs, pas de `getInstance()`.
+- **Composition root** : `src/main.ts` assemble les couches, câblées une par une dans `src/composition/` (`createRepositories`, `createServices`…), par injection par constructeur. C'est le seul endroit qui fait des `new` de dépendances. Pas de décorateurs, pas de `getInstance()`, pas de singleton exporté par module.
 - La boucle est un `Kernel` qui exécute des `Phase` dans l'ordre. Une phase qui plante n'arrête pas les autres.
 - Trois couches, organisées par domaine (`src/<domaine>/`) :
   1. **Repositories / adaptateurs** : seuls à lire ou écrire `Memory`, `Game` et les caches heap.
