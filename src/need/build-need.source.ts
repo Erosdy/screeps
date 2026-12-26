@@ -6,15 +6,15 @@ import type { NeedSource } from "./need-source";
 
 /** Un need build par chantier pas encore fini, quel que soit le bâtiment. */
 export class BuildNeedSource implements NeedSource {
-  private readonly sites: ConstructionSiteRepository;
+  private readonly constructionSiteRepository: ConstructionSiteRepository;
 
-  constructor(sites: ConstructionSiteRepository) {
-    this.sites = sites;
+  constructor(constructionSiteRepository: ConstructionSiteRepository) {
+    this.constructionSiteRepository = constructionSiteRepository;
   }
 
   collect(): Need[] {
     const needs: Need[] = [];
-    const sites: ConstructionSiteState[] = this.sites.findAll();
+    const sites: ConstructionSiteState[] = this.constructionSiteRepository.findAll();
     for (const site of sites) {
       if (site.missing > 0) {
         needs.push({

@@ -8,12 +8,12 @@ import type { CreepContext } from "./creep-context";
 
 /** Ticket upgrade : verse l'énergie dans le controller. Échoue pour un autre ticket. */
 export class UpgradeControllerNode implements BehaviourNode<CreepContext> {
-  private readonly actions: CreepActionsAdapter;
-  private readonly reporter: ActionReporter;
+  private readonly creepActionsAdapter: CreepActionsAdapter;
+  private readonly actionReporter: ActionReporter;
 
-  constructor(actions: CreepActionsAdapter, reporter: ActionReporter) {
-    this.actions = actions;
-    this.reporter = reporter;
+  constructor(creepActionsAdapter: CreepActionsAdapter, actionReporter: ActionReporter) {
+    this.creepActionsAdapter = creepActionsAdapter;
+    this.actionReporter = actionReporter;
   }
 
   tick(context: CreepContext): NodeStatus {
@@ -21,10 +21,10 @@ export class UpgradeControllerNode implements BehaviourNode<CreepContext> {
     if (ticket?.type !== TicketType.Upgrade) {
       return NodeStatus.Failure;
     }
-    const code: ScreepsReturnCode | ERR_ACCESS_DENIED = this.actions.upgradeController(
+    const code: ScreepsReturnCode | ERR_ACCESS_DENIED = this.creepActionsAdapter.upgradeController(
       context.creep.creepName,
       ticket.targetId,
     );
-    return this.reporter.status(code, CreepAction.UpgradeController, context);
+    return this.actionReporter.status(code, CreepAction.UpgradeController, context);
   }
 }

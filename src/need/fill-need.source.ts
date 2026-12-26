@@ -6,15 +6,15 @@ import type { NeedSource } from "./need-source";
 
 /** Un need fill par spawn ou extension qui n'est pas plein. */
 export class FillNeedSource implements NeedSource {
-  private readonly structures: EnergyStructureRepository;
+  private readonly energyStructureRepository: EnergyStructureRepository;
 
-  constructor(structures: EnergyStructureRepository) {
-    this.structures = structures;
+  constructor(energyStructureRepository: EnergyStructureRepository) {
+    this.energyStructureRepository = energyStructureRepository;
   }
 
   collect(): Need[] {
     const needs: Need[] = [];
-    const structures: EnergyStructure[] = this.structures.findAll();
+    const structures: EnergyStructure[] = this.energyStructureRepository.findAll();
     for (const structure of structures) {
       if (structure.missing > 0) {
         needs.push({

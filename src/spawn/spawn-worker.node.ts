@@ -12,15 +12,20 @@ const SPAWN_ACTION = "spawn-creep";
 
 /** Fabrique un creep polyvalent. Son nom (`<spawn>-<tick>`) est unique : un spawn par tick. */
 export class SpawnWorkerNode implements BehaviourNode<SpawnContext> {
-  private readonly actions: SpawnActionsAdapter;
-  private readonly log: Logger;
-  private readonly counter: ActionCounter;
+  private readonly spawnActionsAdapter: SpawnActionsAdapter;
+  private readonly logger: Logger;
+  private readonly actionCounter: ActionCounter;
   private readonly now: () => number;
 
-  constructor(actions: SpawnActionsAdapter, log: Logger, counter: ActionCounter, now: () => number) {
-    this.actions = actions;
-    this.log = log;
-    this.counter = counter;
+  constructor(
+    spawnActionsAdapter: SpawnActionsAdapter,
+    logger: Logger,
+    actionCounter: ActionCounter,
+    now: () => number,
+  ) {
+    this.spawnActionsAdapter = spawnActionsAdapter;
+    this.logger = logger;
+    this.actionCounter = actionCounter;
     this.now = now;
   }
 
@@ -28,13 +33,13 @@ export class SpawnWorkerNode implements BehaviourNode<SpawnContext> {
     const { spawn, ticket } = context;
     const { parts, cost, budget } = workerBodyFor(context);
     const creepName = `${spawn.spawnName}-${String(this.now())}`;
-    const code: ScreepsReturnCode = this.actions.spawnCreep(spawn.spawnName, creepName, parts);
-    this.counter.record(SPAWN_ACTION, code);
+    const code: ScreepsReturnCode = this.spawnActionsAdapter.spawnCreep(spawn.spawnName, creepName, parts);
+    this.actionCounter.record(SPAWN_ACTION, code);
     if (code !== OK) {
-      this.log.warn(LogEvent.SpawnFailed, { spawn: spawn.spawnName, ticketId: ticket?.id, code });
+      this.logger.warn(LogEvent.SpawnFailed, { spawn: spawn.spawnName, ticketId: ticket?.id, code });
       return NodeStatus.Failure;
     }
-    this.log.info(LogEvent.CreepSpawned, {
+    this.logger.info(LogEvent.CreepSpawned, {
       creep: creepName,
       spawn: spawn.spawnName,
       ticketId: ticket?.id,

@@ -13,13 +13,13 @@ import { SpawnWorkerNode } from "./spawn-worker.node";
  * il garde le même fonctionnement que les creeps : need, ticket, puis behaviour tree.
  */
 export const buildSpawnTree = (
-  actions: SpawnActionsAdapter,
-  log: Logger,
-  counter: ActionCounter,
+  spawnActionsAdapter: SpawnActionsAdapter,
+  logger: Logger,
+  actionCounter: ActionCounter,
   now: () => number,
 ): BehaviourNode<SpawnContext> =>
   new SequenceNode<SpawnContext>([
     new HasSpawnTicketNode(),
     new HasEnoughEnergyNode(),
-    new SpawnWorkerNode(actions, log, counter, now),
+    new SpawnWorkerNode(spawnActionsAdapter, logger, actionCounter, now),
   ]);

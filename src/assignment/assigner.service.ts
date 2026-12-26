@@ -25,14 +25,18 @@ interface FreeTicket {
  * à chaud (`Memory.log`) pour retracer l'historique d'un creep.
  */
 export class AssignerService {
-  private readonly creeps: CreepRepository;
-  private readonly targets: TicketTargetRepository;
-  private readonly log: Logger;
+  private readonly creepRepository: CreepRepository;
+  private readonly ticketTargetRepository: TicketTargetRepository;
+  private readonly logger: Logger;
 
-  constructor(creeps: CreepRepository, targets: TicketTargetRepository, log: Logger) {
-    this.creeps = creeps;
-    this.targets = targets;
-    this.log = log;
+  constructor(
+    creepRepository: CreepRepository,
+    ticketTargetRepository: TicketTargetRepository,
+    logger: Logger,
+  ) {
+    this.creepRepository = creepRepository;
+    this.ticketTargetRepository = ticketTargetRepository;
+    this.logger = logger;
   }
 
   /**
@@ -40,13 +44,13 @@ export class AssignerService {
    * terminé, le ticket redevient libre.
    */
   finishTrip(creepName: string, ticketId: TicketId): void {
-    this.creeps.clearTicket(creepName);
-    this.log.debug(LogEvent.TicketReleased, { creep: creepName, ticketId, reason: ReleaseReason.Done });
+    this.creepRepository.clearTicket(creepName);
+    this.logger.debug(LogEvent.TicketReleased, { creep: creepName, ticketId, reason: ReleaseReason.Done });
   }
 
   assign(tickets: readonly CreepTicket[]): void {
     const existingIds = new Set<string>(tickets.map((ticket) => ticket.id));
-    const creeps: CreepState[] = this.creeps.findReady();
+    const creeps: CreepState[] = this.creepRepository.findReady();
     const takenIds = new Set<string>();
     const creepsWithoutTicket: CreepState[] = [];
 
@@ -57,8 +61,8 @@ export class AssignerService {
         continue;
       }
       if (!existingIds.has(ticketId)) {
-        this.creeps.clearTicket(creep.creepName);
-        this.log.debug(LogEvent.TicketReleased, {
+        this.creepRepository.clearTicket(creep.creepName);
+        this.logger.debug(LogEvent.TicketReleased, {
           creep: creep.creepName,
           ticketId,
           reason: ReleaseReason.Gone,
@@ -75,8 +79,8 @@ export class AssignerService {
       if (best === undefined) {
         break;
       }
-      this.creeps.setTicket(creep.creepName, best.ticket.id);
-      this.log.debug(LogEvent.TicketAssigned, {
+      this.creepRepository.setTicket(creep.creepName, best.ticket.id);
+      this.logger.debug(LogEvent.TicketAssigned, {
         creep: creep.creepName,
         ticketId: best.ticket.id,
         range: rangeBetween(creep.pos, best.pos),
@@ -92,7 +96,7 @@ export class AssignerService {
       if (takenIds.has(ticket.id)) {
         continue;
       }
-      const pos: Position | undefined = this.targets.findPosition(ticket.targetId);
+      const pos: Position | undefined = this.ticketTargetRepository.findPosition(ticket.targetId);
       if (pos !== undefined) {
         free.push({ ticket, pos });
       }

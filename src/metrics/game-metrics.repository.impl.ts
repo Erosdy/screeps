@@ -107,16 +107,16 @@ const readSources = (
 };
 
 export class GameMetricsRepositoryImpl implements GameMetricsRepository {
-  private readonly sources: SourceRepository;
-  private readonly threats: ThreatRepository;
+  private readonly sourceRepository: SourceRepository;
+  private readonly threatRepository: ThreatRepository;
 
-  constructor(sources: SourceRepository, threats: ThreatRepository) {
-    this.sources = sources;
-    this.threats = threats;
+  constructor(sourceRepository: SourceRepository, threatRepository: ThreatRepository) {
+    this.sourceRepository = sourceRepository;
+    this.threatRepository = threatRepository;
   }
 
   read(): GameMetrics {
-    const harvestSources: HarvestSource[] = this.sources.findAll();
+    const harvestSources: HarvestSource[] = this.sourceRepository.findAll();
     const targetByRoom: Map<string, number> = countTargetByRoom(harvestSources);
     const sourcesByRoom: Map<string, Record<string, SourceMetrics>> = readSources(harvestSources);
     const rooms: Record<string, RoomMetrics> = {};
@@ -127,7 +127,7 @@ export class GameMetricsRepositoryImpl implements GameMetricsRepository {
       if (controller?.my === true) {
         const { stored, capacity } = reserve(room);
         const trips: TripCounts | undefined = tripCounts.get(room.name);
-        const threat: RoomThreat | undefined = this.threats.findThreat(room.name);
+        const threat: RoomThreat | undefined = this.threatRepository.findThreat(room.name);
         const spawns: StructureSpawn[] = room.find(FIND_MY_SPAWNS);
         rooms[room.name] = {
           rcl: controller.level,

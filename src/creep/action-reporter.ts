@@ -13,12 +13,12 @@ import type { CreepContext } from "./creep-context";
  * Chaque code, normal ou non, est compté pour les métriques.
  */
 export class ActionReporter {
-  private readonly log: Logger;
-  private readonly counter: ActionCounter;
+  private readonly logger: Logger;
+  private readonly actionCounter: ActionCounter;
 
-  constructor(log: Logger, counter: ActionCounter) {
-    this.log = log;
-    this.counter = counter;
+  constructor(logger: Logger, actionCounter: ActionCounter) {
+    this.logger = logger;
+    this.actionCounter = actionCounter;
   }
 
   status(
@@ -27,12 +27,12 @@ export class ActionReporter {
     context: CreepContext,
     expectedFailures: readonly (ScreepsReturnCode | ERR_ACCESS_DENIED)[] = [],
   ): NodeStatus {
-    this.counter.record(action, code);
+    this.actionCounter.record(action, code);
     if (code === OK || code === ERR_TIRED) {
       return NodeStatus.Running;
     }
     if (!expectedFailures.includes(code)) {
-      this.log.warn(LogEvent.CreepActionFailed, {
+      this.logger.warn(LogEvent.CreepActionFailed, {
         creep: context.creep.creepName,
         ticketId: context.ticket?.id,
         action,

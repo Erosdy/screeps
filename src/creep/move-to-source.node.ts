@@ -13,19 +13,23 @@ import type { CreepContext } from "./creep-context";
  * s'il n'y a aucune source.
  */
 export class MoveToSourceNode implements BehaviourNode<CreepContext> {
-  private readonly sources: SourceService;
-  private readonly actions: CreepActionsAdapter;
-  private readonly reporter: ActionReporter;
+  private readonly sourceService: SourceService;
+  private readonly creepActionsAdapter: CreepActionsAdapter;
+  private readonly actionReporter: ActionReporter;
 
-  constructor(sources: SourceService, actions: CreepActionsAdapter, reporter: ActionReporter) {
-    this.sources = sources;
-    this.actions = actions;
-    this.reporter = reporter;
+  constructor(
+    sourceService: SourceService,
+    creepActionsAdapter: CreepActionsAdapter,
+    actionReporter: ActionReporter,
+  ) {
+    this.sourceService = sourceService;
+    this.creepActionsAdapter = creepActionsAdapter;
+    this.actionReporter = actionReporter;
   }
 
   tick(context: CreepContext): NodeStatus {
     const { creep } = context;
-    const source: HarvestSource | undefined = this.sources.harvestSourceFor(creep);
+    const source: HarvestSource | undefined = this.sourceService.harvestSourceFor(creep);
     if (source === undefined) {
       return NodeStatus.Failure;
     }
@@ -33,7 +37,7 @@ export class MoveToSourceNode implements BehaviourNode<CreepContext> {
     if (rangeBetween(creep.pos, source.pos) <= 1) {
       return NodeStatus.Success;
     }
-    const code: ScreepsReturnCode = this.actions.moveTo(creep.creepName, source.pos, 1);
-    return this.reporter.status(code, CreepAction.Move, context);
+    const code: ScreepsReturnCode = this.creepActionsAdapter.moveTo(creep.creepName, source.pos, 1);
+    return this.actionReporter.status(code, CreepAction.Move, context);
   }
 }

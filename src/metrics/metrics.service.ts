@@ -17,24 +17,24 @@ const round = (cpu: number): number => Math.round(cpu * 100) / 100;
  * et un global reset ne fait perdre que les ticks pas encore lus.
  */
 export class MetricsService {
-  private readonly game: GameMetricsRepository;
-  private readonly segment: MetricsSegmentRepository;
-  private readonly actions: ActionCounter;
-  private readonly tickets: TicketStatsService;
+  private readonly gameMetricsRepository: GameMetricsRepository;
+  private readonly metricsSegmentRepository: MetricsSegmentRepository;
+  private readonly actionCounter: ActionCounter;
+  private readonly ticketStatsService: TicketStatsService;
   private readonly historySize: number;
   private readonly history: TickMetrics[] = [];
 
   constructor(
-    game: GameMetricsRepository,
-    segment: MetricsSegmentRepository,
-    actions: ActionCounter,
-    tickets: TicketStatsService,
+    gameMetricsRepository: GameMetricsRepository,
+    metricsSegmentRepository: MetricsSegmentRepository,
+    actionCounter: ActionCounter,
+    ticketStatsService: TicketStatsService,
     historySize: number,
   ) {
-    this.game = game;
-    this.segment = segment;
-    this.actions = actions;
-    this.tickets = tickets;
+    this.gameMetricsRepository = gameMetricsRepository;
+    this.metricsSegmentRepository = metricsSegmentRepository;
+    this.actionCounter = actionCounter;
+    this.ticketStatsService = ticketStatsService;
     this.historySize = historySize;
   }
 
@@ -50,13 +50,13 @@ export class MetricsService {
     this.history.push({
       t: time,
       cpu: { total: round(profile.total), sections },
-      actions: this.actions.drain(),
-      tickets: this.tickets.countByRoom(),
-      ...this.game.read(),
+      actions: this.actionCounter.drain(),
+      tickets: this.ticketStatsService.countByRoom(),
+      ...this.gameMetricsRepository.read(),
     });
     if (this.history.length > this.historySize) {
       this.history.splice(0, this.history.length - this.historySize);
     }
-    this.segment.write(JSON.stringify({ v: FORMAT_VERSION, ticks: this.history }));
+    this.metricsSegmentRepository.write(JSON.stringify({ v: FORMAT_VERSION, ticks: this.history }));
   }
 }

@@ -10,18 +10,18 @@ import type { TickProfiler } from "./tick-profiler";
  */
 export class Kernel {
   private readonly phases: readonly Phase[];
-  private readonly profiler: TickProfiler;
-  private readonly log: Logger;
+  private readonly tickProfiler: TickProfiler;
+  private readonly logger: Logger;
 
-  constructor(phases: readonly Phase[], profiler: TickProfiler, log: Logger) {
+  constructor(phases: readonly Phase[], tickProfiler: TickProfiler, logger: Logger) {
     this.phases = phases;
-    this.profiler = profiler;
-    this.log = log;
+    this.tickProfiler = tickProfiler;
+    this.logger = logger;
   }
 
   tick(): void {
     for (const phase of this.phases) {
-      this.profiler.measure(phase.name, () => {
+      this.tickProfiler.measure(phase.name, () => {
         this.runSafely(phase);
       });
     }
@@ -31,7 +31,7 @@ export class Kernel {
     try {
       phase.run();
     } catch (error: unknown) {
-      this.log.error(LogEvent.PhaseFailed, {
+      this.logger.error(LogEvent.PhaseFailed, {
         phase: phase.name,
         err: error instanceof Error ? error.message : String(error),
         stack: error instanceof Error ? error.stack : undefined,

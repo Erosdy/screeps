@@ -16,34 +16,34 @@ import type { CreepState } from "./creep-state";
 export class RunCreepsPhase implements Phase {
   readonly name = ProfileSection.RunCreeps;
 
-  private readonly board: TicketBoard;
-  private readonly creeps: CreepRepository;
-  private readonly targets: TicketTargetRepository;
-  private readonly tree: BehaviourNode<CreepContext>;
+  private readonly ticketBoard: TicketBoard;
+  private readonly creepRepository: CreepRepository;
+  private readonly ticketTargetRepository: TicketTargetRepository;
+  private readonly creepTree: BehaviourNode<CreepContext>;
 
   constructor(
-    board: TicketBoard,
-    creeps: CreepRepository,
-    targets: TicketTargetRepository,
-    tree: BehaviourNode<CreepContext>,
+    ticketBoard: TicketBoard,
+    creepRepository: CreepRepository,
+    ticketTargetRepository: TicketTargetRepository,
+    creepTree: BehaviourNode<CreepContext>,
   ) {
-    this.board = board;
-    this.creeps = creeps;
-    this.targets = targets;
-    this.tree = tree;
+    this.ticketBoard = ticketBoard;
+    this.creepRepository = creepRepository;
+    this.ticketTargetRepository = ticketTargetRepository;
+    this.creepTree = creepTree;
   }
 
   run(): void {
     const ticketsById = new Map<string, CreepTicket>(
-      this.board.creepTickets().map((ticket) => [ticket.id, ticket]),
+      this.ticketBoard.creepTickets().map((ticket) => [ticket.id, ticket]),
     );
-    const creeps: CreepState[] = this.creeps.findReady();
+    const creeps: CreepState[] = this.creepRepository.findReady();
     for (const creep of creeps) {
       const ticket: CreepTicket | undefined =
         creep.ticketId === undefined ? undefined : ticketsById.get(creep.ticketId);
       const target: Position | undefined =
-        ticket === undefined ? undefined : this.targets.findPosition(ticket.targetId);
-      this.tree.tick({ creep, working: creep.working, ticket, target, source: undefined });
+        ticket === undefined ? undefined : this.ticketTargetRepository.findPosition(ticket.targetId);
+      this.creepTree.tick({ creep, working: creep.working, ticket, target, source: undefined });
     }
   }
 }

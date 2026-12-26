@@ -7,15 +7,15 @@ import type { AssignerService } from "./assigner.service";
 export class AssignTicketsPhase implements Phase {
   readonly name = ProfileSection.AssignTickets;
 
-  private readonly board: TicketBoard;
-  private readonly assigner: AssignerService;
+  private readonly ticketBoard: TicketBoard;
+  private readonly assignerService: AssignerService;
 
-  constructor(board: TicketBoard, assigner: AssignerService) {
-    this.board = board;
-    this.assigner = assigner;
+  constructor(ticketBoard: TicketBoard, assignerService: AssignerService) {
+    this.ticketBoard = ticketBoard;
+    this.assignerService = assignerService;
   }
 
   run(): void {
-    this.assigner.assign(this.board.creepTickets());
+    this.assignerService.assign(this.ticketBoard.creepTickets());
   }
 }

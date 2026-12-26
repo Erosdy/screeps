@@ -14,37 +14,37 @@ import type { ThreatRepository } from "./threat.repository";
  * pour ne logger qu'aux changements. Après un global reset, on relogge au pire une fois.
  */
 export class ThreatWatchService {
-  private readonly rooms: RoomRepository;
-  private readonly threats: ThreatRepository;
+  private readonly roomRepository: RoomRepository;
+  private readonly threatRepository: ThreatRepository;
   private readonly lossService: LossService;
-  private readonly creeps: CreepRepository;
-  private readonly spawns: SpawnRepository;
-  private readonly log: Logger;
+  private readonly creepRepository: CreepRepository;
+  private readonly spawnRepository: SpawnRepository;
+  private readonly logger: Logger;
   /** Tick d'arrivée des hostiles, par room occupée. */
   private readonly hostilesSince = new Map<string, number>();
   /** Tick où la colonie est morte ; `undefined` tant qu'elle vit. */
   private deadSince: number | undefined;
 
   constructor(
-    rooms: RoomRepository,
-    threats: ThreatRepository,
+    roomRepository: RoomRepository,
+    threatRepository: ThreatRepository,
     lossService: LossService,
-    creeps: CreepRepository,
-    spawns: SpawnRepository,
-    log: Logger,
+    creepRepository: CreepRepository,
+    spawnRepository: SpawnRepository,
+    logger: Logger,
   ) {
-    this.rooms = rooms;
-    this.threats = threats;
+    this.roomRepository = roomRepository;
+    this.threatRepository = threatRepository;
     this.lossService = lossService;
-    this.creeps = creeps;
-    this.spawns = spawns;
-    this.log = log;
+    this.creepRepository = creepRepository;
+    this.spawnRepository = spawnRepository;
+    this.logger = logger;
   }
 
   watch(tick: number): void {
-    const roomNames: string[] = this.rooms.findOwnedNames();
+    const roomNames: string[] = this.roomRepository.findOwnedNames();
     for (const roomName of roomNames) {
-      const threat: RoomThreat | undefined = this.threats.findThreat(roomName);
+      const threat: RoomThreat | undefined = this.threatRepository.findThreat(roomName);
       if (threat !== undefined) {
         this.watchHostiles(roomName, threat, tick);
       }
@@ -58,7 +58,7 @@ export class ThreatWatchService {
     const since: number | undefined = this.hostilesSince.get(roomName);
     if (threat.hostiles > 0 && since === undefined) {
       this.hostilesSince.set(roomName, tick);
-      this.log.warn(LogEvent.HostilesSeen, {
+      this.logger.warn(LogEvent.HostilesSeen, {
         room: roomName,
         hostiles: threat.hostiles,
         owners: threat.owners.join(","),
@@ -67,7 +67,7 @@ export class ThreatWatchService {
     }
     if (threat.hostiles === 0 && since !== undefined) {
       this.hostilesSince.delete(roomName);
-      this.log.info(LogEvent.HostilesLeft, { room: roomName, ticks: tick - since });
+      this.logger.info(LogEvent.HostilesLeft, { room: roomName, ticks: tick - since });
     }
   }
 
@@ -84,27 +84,27 @@ export class ThreatWatchService {
   private reportLosses(roomName: string, losses: readonly LostObject[]): void {
     for (const loss of losses) {
       if (loss.creepName !== undefined) {
-        this.log.warn(LogEvent.CreepKilled, { creep: loss.creepName, room: roomName });
+        this.logger.warn(LogEvent.CreepKilled, { creep: loss.creepName, room: roomName });
         continue;
       }
       const fields = { room: roomName, structureType: loss.type, id: loss.id };
       if (loss.type === "spawn") {
-        this.log.error(LogEvent.StructureDestroyed, fields);
+        this.logger.error(LogEvent.StructureDestroyed, fields);
         continue;
       }
-      this.log.warn(LogEvent.StructureDestroyed, fields);
+      this.logger.warn(LogEvent.StructureDestroyed, fields);
     }
   }
 
   private watchColony(tick: number): void {
-    const dead: boolean = this.spawns.count() === 0 && this.creeps.count() === 0;
+    const dead: boolean = this.spawnRepository.count() === 0 && this.creepRepository.count() === 0;
     if (dead && this.deadSince === undefined) {
       this.deadSince = tick;
-      this.log.error(LogEvent.ColonyDead);
+      this.logger.error(LogEvent.ColonyDead);
       return;
     }
     if (!dead && this.deadSince !== undefined) {
-      this.log.info(LogEvent.ColonyRevived, { ticks: tick - this.deadSince });
+      this.logger.info(LogEvent.ColonyRevived, { ticks: tick - this.deadSince });
       this.deadSince = undefined;
     }
   }

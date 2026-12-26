@@ -10,30 +10,35 @@ import type { CreepRepository } from "./creep.repository";
  * jusqu'à être vide. Appelé par le behaviour tree quand le trajet bascule.
  */
 export class WorkCycleService {
-  private readonly creeps: CreepRepository;
-  private readonly sources: SourceService;
-  private readonly assigner: AssignerService;
-  private readonly log: Logger;
+  private readonly creepRepository: CreepRepository;
+  private readonly sourceService: SourceService;
+  private readonly assignerService: AssignerService;
+  private readonly logger: Logger;
 
-  constructor(creeps: CreepRepository, sources: SourceService, assigner: AssignerService, log: Logger) {
-    this.creeps = creeps;
-    this.sources = sources;
-    this.assigner = assigner;
-    this.log = log;
+  constructor(
+    creepRepository: CreepRepository,
+    sourceService: SourceService,
+    assignerService: AssignerService,
+    logger: Logger,
+  ) {
+    this.creepRepository = creepRepository;
+    this.sourceService = sourceService;
+    this.assignerService = assignerService;
+    this.logger = logger;
   }
 
   /** Le creep est plein : il rend sa place à la source et part livrer. */
   startDelivery(creepName: string, ticketId: string | undefined): void {
-    this.creeps.setWorking(creepName, true);
-    this.sources.releaseSource(creepName);
-    this.log.debug(LogEvent.DeliveryStarted, { creep: creepName, ticketId });
+    this.creepRepository.setWorking(creepName, true);
+    this.sourceService.releaseSource(creepName);
+    this.logger.debug(LogEvent.DeliveryStarted, { creep: creepName, ticketId });
   }
 
   /** Le creep est vide : le trajet est terminé, il repart récolter et son ticket redevient libre. */
   finishTrip(creepName: string, ticketId: TicketId | undefined): void {
-    this.creeps.setWorking(creepName, false);
+    this.creepRepository.setWorking(creepName, false);
     if (ticketId !== undefined) {
-      this.assigner.finishTrip(creepName, ticketId);
+      this.assignerService.finishTrip(creepName, ticketId);
     }
   }
 }

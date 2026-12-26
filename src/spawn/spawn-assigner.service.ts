@@ -9,15 +9,15 @@ import type { SpawnState } from "./spawn-state";
  * chaque tick, ce qui réagit tout de suite à la mort d'un creep.
  */
 export class SpawnAssignerService {
-  private readonly spawns: SpawnRepository;
+  private readonly spawnRepository: SpawnRepository;
 
-  constructor(spawns: SpawnRepository) {
-    this.spawns = spawns;
+  constructor(spawnRepository: SpawnRepository) {
+    this.spawnRepository = spawnRepository;
   }
 
   assign(tickets: readonly SpawnTicket[]): SpawnAssignment[] {
     const freeTickets: SpawnTicket[] = [...tickets];
-    const spawns: SpawnState[] = this.spawns.findFree();
+    const spawns: SpawnState[] = this.spawnRepository.findFree();
     const assignments: SpawnAssignment[] = [];
     for (const spawn of spawns) {
       const index: number = freeTickets.findIndex((ticket) => ticket.roomName === spawn.roomName);

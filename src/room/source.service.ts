@@ -12,19 +12,19 @@ import type { SourceRepository } from "./source.repository";
  * du creep, qui demande « je suis ici, où vais-je récolter ? ».
  */
 export class SourceService {
-  private readonly sources: SourceRepository;
-  private readonly creeps: CreepRepository;
-  private readonly log: Logger;
+  private readonly sourceRepository: SourceRepository;
+  private readonly creepRepository: CreepRepository;
+  private readonly logger: Logger;
 
-  constructor(sources: SourceRepository, creeps: CreepRepository, log: Logger) {
-    this.sources = sources;
-    this.creeps = creeps;
-    this.log = log;
+  constructor(sourceRepository: SourceRepository, creepRepository: CreepRepository, logger: Logger) {
+    this.sourceRepository = sourceRepository;
+    this.creepRepository = creepRepository;
+    this.logger = logger;
   }
 
   /** La source que le creep a réservée si elle existe encore, sinon une nouvelle réservation. */
   harvestSourceFor(creep: CreepState): HarvestSource | undefined {
-    const harvestSources: HarvestSource[] = this.sources.findAll();
+    const harvestSources: HarvestSource[] = this.sourceRepository.findAll();
     const reserved: HarvestSource | undefined = harvestSources.find((source) => source.id === creep.sourceId);
     if (reserved !== undefined) {
       return reserved;
@@ -38,7 +38,7 @@ export class SourceService {
    * sont recomptées à chaque appel d'après les réservations des autres creeps vivants.
    */
   reserveFreeSource(creepName: string, from: Position): HarvestSource | undefined {
-    const harvestSources: HarvestSource[] = this.sources.findAll();
+    const harvestSources: HarvestSource[] = this.sourceRepository.findAll();
     const reservedSlots: Map<string, number> = this.countReservedSlots(creepName);
     const hasFreeSlot = (source: HarvestSource): boolean =>
       (reservedSlots.get(source.id) ?? 0) < source.slots;
@@ -49,8 +49,8 @@ export class SourceService {
     if (source === undefined) {
       return undefined;
     }
-    this.creeps.setSource(creepName, source.id);
-    this.log.debug(LogEvent.SourceReserved, {
+    this.creepRepository.setSource(creepName, source.id);
+    this.logger.debug(LogEvent.SourceReserved, {
       creep: creepName,
       sourceId: source.id,
       // Places libres avant cette réservation : 0 ou moins, le creep fait la queue.
@@ -61,11 +61,11 @@ export class SourceService {
 
   /** Rend la place du creep, quand il a fini de récolter. */
   releaseSource(creepName: string): void {
-    this.creeps.setSource(creepName, undefined);
+    this.creepRepository.setSource(creepName, undefined);
   }
 
   private countReservedSlots(exceptCreepName: string): Map<string, number> {
-    const creeps: CreepState[] = this.creeps.findReady();
+    const creeps: CreepState[] = this.creepRepository.findReady();
     const reservedSlots = new Map<string, number>();
     for (const creep of creeps) {
       if (creep.creepName === exceptCreepName || creep.sourceId === undefined) {

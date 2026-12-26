@@ -6,15 +6,15 @@ import type { ThreatWatchService } from "./threat-watch.service";
 export class WatchThreatsPhase implements Phase {
   readonly name = ProfileSection.WatchThreats;
 
-  private readonly watcher: ThreatWatchService;
+  private readonly threatWatchService: ThreatWatchService;
   private readonly now: () => number;
 
-  constructor(watcher: ThreatWatchService, now: () => number) {
-    this.watcher = watcher;
+  constructor(threatWatchService: ThreatWatchService, now: () => number) {
+    this.threatWatchService = threatWatchService;
     this.now = now;
   }
 
   run(): void {
-    this.watcher.watch(this.now());
+    this.threatWatchService.watch(this.now());
   }
 }

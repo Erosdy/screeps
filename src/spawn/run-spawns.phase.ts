@@ -14,28 +14,28 @@ import type { SpawnContext } from "./spawn-context";
 export class RunSpawnsPhase implements Phase {
   readonly name = ProfileSection.RunSpawns;
 
-  private readonly board: TicketBoard;
-  private readonly assigner: SpawnAssignerService;
-  private readonly creeps: CreepRepository;
-  private readonly tree: BehaviourNode<SpawnContext>;
+  private readonly ticketBoard: TicketBoard;
+  private readonly spawnAssignerService: SpawnAssignerService;
+  private readonly creepRepository: CreepRepository;
+  private readonly spawnTree: BehaviourNode<SpawnContext>;
 
   constructor(
-    board: TicketBoard,
-    assigner: SpawnAssignerService,
-    creeps: CreepRepository,
-    tree: BehaviourNode<SpawnContext>,
+    ticketBoard: TicketBoard,
+    spawnAssignerService: SpawnAssignerService,
+    creepRepository: CreepRepository,
+    spawnTree: BehaviourNode<SpawnContext>,
   ) {
-    this.board = board;
-    this.assigner = assigner;
-    this.creeps = creeps;
-    this.tree = tree;
+    this.ticketBoard = ticketBoard;
+    this.spawnAssignerService = spawnAssignerService;
+    this.creepRepository = creepRepository;
+    this.spawnTree = spawnTree;
   }
 
   run(): void {
-    const assignments: SpawnAssignment[] = this.assigner.assign(this.board.spawnTickets());
-    const creepsByRoom: Map<string, number> = this.creeps.countByRoom();
+    const assignments: SpawnAssignment[] = this.spawnAssignerService.assign(this.ticketBoard.spawnTickets());
+    const creepsByRoom: Map<string, number> = this.creepRepository.countByRoom();
     for (const { spawn, ticket } of assignments) {
-      this.tree.tick({ spawn, ticket, roomCreepCount: creepsByRoom.get(spawn.roomName) ?? 0 });
+      this.spawnTree.tick({ spawn, ticket, roomCreepCount: creepsByRoom.get(spawn.roomName) ?? 0 });
     }
   }
 }
