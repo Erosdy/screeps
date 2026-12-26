@@ -6,6 +6,7 @@ export const ProfileSection = {
   /** Parse de `Memory`, déclenché en début de boucle. */
   MemoryParse: "memory.parse",
   PurgeDeadCreeps: "purge-dead-creeps",
+  WatchThreats: "watch-threats",
   PlanTickets: "plan-tickets",
   AssignTickets: "assign-tickets",
   RunSpawns: "run-spawns",

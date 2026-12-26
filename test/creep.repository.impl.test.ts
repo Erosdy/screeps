@@ -143,4 +143,19 @@ describe("CreepRepositoryImpl : creeps prêts et leur cycle", () => {
     repository.setSource("Bob", undefined);
     expect("sourceId" in memory).toBe(false);
   });
+
+  it("donne l'id, le nom et la vie restante de nos creeps d'une room", () => {
+    vi.stubGlobal("Game", {
+      creeps: {
+        Bob: { id: "c1", name: "Bob", ticksToLive: 800, room: { name: "W1N1" } },
+        Baby: { id: "c2", name: "Baby", ticksToLive: undefined, room: { name: "W1N1" } },
+        Away: { id: "c3", name: "Away", ticksToLive: 500, room: { name: "W2N1" } },
+      },
+    });
+
+    expect(new CreepRepositoryImpl().findLifespansInRoom("W1N1")).toEqual([
+      { id: "c1", creepName: "Bob", ticksToLive: 800 },
+      { id: "c2", creepName: "Baby", ticksToLive: undefined },
+    ]);
+  });
 });

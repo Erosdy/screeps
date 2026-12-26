@@ -9,7 +9,7 @@ describe("SpawnAssignerService", () => {
       spawnState("B", { roomName: "W1N1" }),
       spawnState("C", { roomName: "W2N1" }),
     ];
-    const assigner = new SpawnAssignerService({ findFree: () => spawns });
+    const assigner = new SpawnAssignerService({ findFree: () => spawns, count: () => spawns.length });
 
     const assignments = assigner.assign([spawnTicket("W1N1", 0), spawnTicket("W2N1", 0)]);
 

@@ -1,3 +1,4 @@
+import type { CreepLifespan } from "../src/creep/creep-lifespan";
 import type { CreepRepository } from "../src/creep/creep.repository";
 import type { CreepState } from "../src/creep/creep-state";
 import type { TicketId } from "../src/ticket/ticket-id";
@@ -10,6 +11,8 @@ export class FakeCreepRepository implements CreepRepository {
   readonly working: Map<string, boolean>;
   /** Source réservée par chaque creep, mise à jour par `setSource`. */
   readonly sources: Map<string, string | undefined>;
+  /** Creeps renvoyés par `findLifespansInRoom`, par room ; modifiables entre deux ticks. */
+  readonly lifespans = new Map<string, CreepLifespan[]>();
   private readonly creeps: readonly CreepState[];
   private readonly dead: readonly string[];
 
@@ -35,6 +38,10 @@ export class FakeCreepRepository implements CreepRepository {
       counts.set(creep.pos.roomName, (counts.get(creep.pos.roomName) ?? 0) + 1);
     }
     return counts;
+  }
+
+  findLifespansInRoom(roomName: string): CreepLifespan[] {
+    return this.lifespans.get(roomName) ?? [];
   }
 
   findReady(): CreepState[] {

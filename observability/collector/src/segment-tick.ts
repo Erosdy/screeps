@@ -32,6 +32,12 @@ export interface SegmentRoom {
   readonly creepsDelivering: number;
   readonly creepsWaiting: number;
   readonly creepsTarget: number;
+  /** Nos spawns dans la room. Absent avant la version du bot qui l'ajoute, comme les deux suivants. */
+  readonly spawns?: number;
+  /** Creeps hostiles présents. */
+  readonly hostiles?: number;
+  /** Parts de ces hostiles, par type (`attack`, `heal`…). */
+  readonly hostileParts?: Readonly<Record<string, number>>;
   /** Sources de la room, par id. Absent avant la version du bot qui l'ajoute. */
   readonly sources?: Readonly<Record<string, SegmentSource>>;
 }

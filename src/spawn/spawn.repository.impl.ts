@@ -13,4 +13,8 @@ export class SpawnRepositoryImpl implements SpawnRepository {
       energyCapacity: spawn.room.energyCapacityAvailable,
     }));
   }
+
+  count(): number {
+    return Object.keys(Game.spawns).length;
+  }
 }
