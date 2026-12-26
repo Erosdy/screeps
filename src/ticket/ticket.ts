@@ -1,11 +1,10 @@
 import type { TicketId } from "./ticket-id";
-import type { TicketPriority } from "./ticket-priority";
 import type { TicketType } from "./ticket-type";
 
 interface TicketBase<T extends TicketType> {
   readonly id: TicketId;
   readonly type: T;
-  readonly priority: TicketPriority;
+  readonly priority: number;
   readonly roomName: string;
 }
 

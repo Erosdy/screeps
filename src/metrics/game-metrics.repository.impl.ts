@@ -1,6 +1,7 @@
 import type { GameMetrics } from "./game-metrics";
 import type { HarvestSource } from "../room/harvest-source";
 import type { SourceRepository } from "../room/source.repository";
+import { SpawnConfig } from "../spawn/spawn-config";
 import { noHostileParts } from "../threat/no-hostile-parts";
 import type { RoomThreat } from "../threat/room-threat";
 import type { ThreatRepository } from "../threat/threat.repository";
@@ -65,12 +66,16 @@ const countCreepsByTrip = (): Map<string, TripCounts> => {
   return counts;
 };
 
-/** Même règle que `SpawnNeedSource` : une place pour récolter = un creep. */
+/** Même règle que `SpawnNeedSource` : `SpawnConfig.populationTarget` des places pour récolter. */
 const countTargetByRoom = (harvestSources: readonly HarvestSource[]): Map<string, number> => {
-  const targetByRoom = new Map<string, number>();
+  const slotsByRoom = new Map<string, number>();
   for (const source of harvestSources) {
     const roomName = source.pos.roomName;
-    targetByRoom.set(roomName, (targetByRoom.get(roomName) ?? 0) + source.slots);
+    slotsByRoom.set(roomName, (slotsByRoom.get(roomName) ?? 0) + source.slots);
+  }
+  const targetByRoom = new Map<string, number>();
+  for (const [roomName, harvestSlots] of slotsByRoom) {
+    targetByRoom.set(roomName, SpawnConfig.populationTarget({ harvestSlots }));
   }
   return targetByRoom;
 };

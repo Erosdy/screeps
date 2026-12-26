@@ -1,16 +1,13 @@
 import type { FillNeed } from "../need/need";
 import type { Ticket } from "./ticket";
 import { ticketId } from "./ticket-id";
-import { TicketPriority } from "./ticket-priority";
+import { TicketConfig } from "./ticket-config";
 import type { TicketSplitter } from "./ticket-splitter";
 
-/** Énergie portée par un creep de base (`WORK, CARRY, MOVE`) : la taille d'un ticket fill. */
-const FILL_UNIT = 50;
-
-/** Un ticket fill par tranche de 50 énergie manquante, arrondi au supérieur. */
+/** Un ticket fill par tranche d'énergie manquante, arrondi au supérieur (voir `TicketConfig`). */
 export class FillTicketSplitter implements TicketSplitter<FillNeed> {
   split(need: FillNeed): Ticket[] {
-    const count = Math.ceil(need.missing / FILL_UNIT);
+    const count = Math.ceil(need.missing / TicketConfig.energyPerFillTicket);
     const tickets: Ticket[] = [];
     for (let index = 0; index < count; index++) {
       tickets.push({
@@ -18,7 +15,7 @@ export class FillTicketSplitter implements TicketSplitter<FillNeed> {
         type: need.type,
         targetId: need.targetId,
         roomName: need.roomName,
-        priority: TicketPriority.Fill,
+        priority: TicketConfig.priority.fill,
       });
     }
     return tickets;
