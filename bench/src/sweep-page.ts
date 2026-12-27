@@ -147,7 +147,7 @@ export const renderSweepPage = (summaries: readonly SweepSummary[]): string => {
 </head>
 <body>
 <h1>Un paramètre à la fois</h1>
-<p>Tick où l'objectif du RCL 1 est atteint : le plus bas est le plus rapide. Le point est la médiane, le trait vertical va de la partie la plus rapide à la plus lente. Un point manque quand une partie a raté l'objectif.</p>
+<p>Tick où le RCL 2 est atteint : le plus bas est le plus rapide. Le point est la médiane, le trait vertical va de la partie la plus rapide à la plus lente. Un point manque quand une partie n'a pas atteint le RCL 2.</p>
 ${sections.join("\n")}
 </body>
 </html>

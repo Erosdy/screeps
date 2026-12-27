@@ -4,8 +4,6 @@ import type { TrialResult } from "../src/trial-result.ts";
 
 const result = (goalTick: number | undefined, idleShare = 0): TrialResult => ({
   goalTick,
-  roadTick: undefined,
-  rcl2Tick: undefined,
   idleShare,
 });
 

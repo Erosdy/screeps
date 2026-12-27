@@ -22,8 +22,6 @@ const TICKS: Readonly<Record<number, readonly (number | undefined)[]>> = {
 const resultsOf = ({ terrain }: Scenario): TrialResult[] =>
   (TICKS[terrain.slots] ?? []).map((goalTick) => ({
     goalTick,
-    roadTick: undefined,
-    rcl2Tick: undefined,
     idleShare: 0.1,
   }));
 

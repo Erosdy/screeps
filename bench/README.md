@@ -17,26 +17,23 @@ Les configs à comparer sont dans [src/configs.ts](src/configs.ts). Les rooms se
 
 ## Le mètre étalon du RCL 1
 
-Au premier tick, le banc pose les chantiers d'une route entre le spawn et sa source la plus proche, comme on le ferait à la main. L'objectif est atteint quand **la route est finie et le RCL 2 atteint**, et la partie s'arrête là.
+L'objectif du RCL 1 est de **passer au RCL 2 le plus vite possible**, et la partie s'arrête là. Rien n'est construit avant : une case de route coûte 300 énergies, plus que les 200 que demande le RCL 2, et le bot construit avant d'améliorer le contrôleur. Les routes, les bâtiments et les creeps spécialisés viendront avec le RCL 2.
 
 Le banc affiche un tableau par room :
 
-- **objectif atteint** : le tick d'arrivée. Le plus petit gagne.
-- **route finie** et **RCL 2** : le tick de chaque étape, pour comprendre l'arrivée.
+- **RCL 2 atteint** : le tick d'arrivée. Le plus petit gagne.
 - **idle** : la part du temps des creeps passée sans bouger ni travailler, fatigue non comprise. C'est une information, elle ne départage pas les configs.
 
 Puis le **classement**, sur l'écart moyen des rooms, avec pour chaque room le tick d'arrivée et son écart entre parenthèses. Chaque room y pèse autant, quelle que soit la durée de sa partie. Une config qui rate l'objectif dans une room finit dernière.
 
-Un `-` veut dire que l'étape n'a pas été atteinte dans le temps imparti.
-
-On ne pose pas de containers : le bot ne s'en sert pas encore, et leur construction (5000 énergies chacun) passe avant le contrôleur, ce qui bloque la colonie au RCL 1.
+Un `-` veut dire que le RCL 2 n'a pas été atteint dans le temps imparti.
 
 Une partie échoue, et le banc avec elle, si le moteur ou le bot logge une erreur : mieux vaut pas de chiffre qu'un chiffre faux.
 
 ## Un paramètre à la fois
 
 ```sh
-npm run bench:sweep   # environ 5 minutes
+npm run bench:sweep   # environ 2 minutes
 ```
 
 Entre deux rooms du mockup, tout change à la fois : les places, les distances, le terrain. Ici, chaque scénario part d'une **room témoin** fabriquée (une plaine, une source à 3 places à 10 cases du spawn, le contrôleur à 10 cases de l'autre côté) et ne change qu'une valeur. Les paramètres et leurs valeurs sont dans [src/scenarios.ts](src/scenarios.ts), qu'ils concernent le terrain ou un réglage du bot.
