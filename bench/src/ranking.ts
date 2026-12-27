@@ -3,6 +3,8 @@ import type { TrialResult } from "./trial-result.ts";
 /** Le bilan d'une config sur toutes les rooms. */
 export interface ConfigSummary {
   readonly name: string;
+  /** Tick où l'objectif est atteint dans chaque room, dans l'ordre des rooms. */
+  readonly goalTicks: readonly (number | undefined)[];
   /** Écart de chaque room avec la référence, dans l'ordre des rooms : -0.1 veut dire 10 % plus rapide. */
   readonly gaps: readonly (number | undefined)[];
   /** Absent dès qu'une room n'a pas atteint l'objectif : la moyenne des autres serait trompeuse. */
@@ -36,6 +38,7 @@ export const summarizeConfig = (
   const reachedGaps = gaps.filter((gap) => gap !== undefined);
   return {
     name,
+    goalTicks: results.map((result) => result.goalTick),
     gaps,
     averageGap: reachedGaps.length === gaps.length ? average(reachedGaps) : undefined,
     averageIdleShare: average(results.map((result) => result.idleShare)),

@@ -56,10 +56,18 @@ const toRoomRow = (result: TrialResult, reference: TrialResult | undefined): Row
   idle: formatShare(result.idleShare),
 });
 
+/** Le tick d'arrivée, avec l'écart entre parenthèses : « 1355 (-11.1 %) ». */
+const formatGoal = (goalTick: number | undefined, gap: number | undefined): string => {
+  if (goalTick === undefined) {
+    return "-";
+  }
+  return `${String(goalTick)} (${formatGap(gap)})`;
+};
+
 const toRankingRow = (summary: ConfigSummary): Row => {
   const row: Row = { "écart moyen": formatGap(summary.averageGap) };
   for (const [index, room] of rooms.entries()) {
-    row[room.name] = formatGap(summary.gaps[index]);
+    row[room.name] = formatGoal(summary.goalTicks[index], summary.gaps[index]);
   }
   row["idle moyen"] = formatShare(summary.averageIdleShare);
   return row;

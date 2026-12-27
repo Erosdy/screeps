@@ -25,7 +25,7 @@ Le banc affiche un tableau par room :
 - **route finie** et **RCL 2** : le tick de chaque étape, pour comprendre l'arrivée.
 - **idle** : la part du temps des creeps passée sans bouger ni travailler, fatigue non comprise. C'est une information, elle ne départage pas les configs.
 
-Puis le **classement**, sur l'écart moyen des rooms. Chaque room y pèse autant, quelle que soit la durée de sa partie. Une config qui rate l'objectif dans une room finit dernière.
+Puis le **classement**, sur l'écart moyen des rooms, avec pour chaque room le tick d'arrivée et son écart entre parenthèses. Chaque room y pèse autant, quelle que soit la durée de sa partie. Une config qui rate l'objectif dans une room finit dernière.
 
 Un `-` veut dire que l'étape n'a pas été atteinte dans le temps imparti.
 
