@@ -11,6 +11,9 @@ export const installRoom = async (world: World, roomName: string, layout: RoomLa
   for (const wall of layout.walls) {
     terrain.set(wall.x, wall.y, "wall");
   }
+  for (const swamp of layout.swamps) {
+    terrain.set(swamp.x, swamp.y, "swamp");
+  }
   const { db } = await world.load();
   await db["rooms.objects"].removeWhere({ room: roomName });
   await world.setTerrain(roomName, terrain);

@@ -1,9 +1,10 @@
 import type { TrialConfig } from "./configs.ts";
 import type { Terrain } from "./scenario-room.ts";
 
-/** Un scénario : un terrain et les réglages du bot. */
+/** Un scénario : un terrain, une route ou non, et les réglages du bot. */
 export interface Scenario {
   readonly terrain: Terrain;
+  readonly hasRoad: boolean;
   readonly overrides: TrialConfig["overrides"];
 }
 
@@ -24,7 +25,7 @@ export interface Sweep {
 }
 
 /** La room témoin, d'où part chaque scénario. */
-const CONTROL_TERRAIN: Terrain = { slots: 3, sourceDistance: 10, controllerDistance: 10 };
+const CONTROL_TERRAIN: Terrain = { slots: 3, sourceDistance: 10, controllerDistance: 10, swampWidth: 0 };
 
 /** Les réglages comparés quand c'est le terrain qui varie : une courbe chacun. */
 const comparedConfigs: readonly TrialConfig[] = [
@@ -38,7 +39,23 @@ const varyTerrain = (name: string, parameter: keyof Terrain, values: readonly nu
     name: config.name,
     points: values.map((x) => ({
       x,
-      scenario: { terrain: { ...CONTROL_TERRAIN, [parameter]: x }, overrides: config.overrides },
+      scenario: {
+        terrain: { ...CONTROL_TERRAIN, [parameter]: x },
+        hasRoad: false,
+        overrides: config.overrides,
+      },
+    })),
+  })),
+});
+
+/** Compare la room avec et sans route, avec les réglages par défaut du bot. */
+const varyTerrainWithRoad = (name: string, parameter: keyof Terrain, values: readonly number[]): Sweep => ({
+  name,
+  curves: [false, true].map((hasRoad) => ({
+    name: hasRoad ? "avec route" : "sans route",
+    points: values.map((x) => ({
+      x,
+      scenario: { terrain: { ...CONTROL_TERRAIN, [parameter]: x }, hasRoad, overrides: {} },
     })),
   })),
 });
@@ -53,7 +70,10 @@ const varySetting = (
   curves: [
     {
       name,
-      points: values.map((x) => ({ x, scenario: { terrain: CONTROL_TERRAIN, overrides: toOverrides(x) } })),
+      points: values.map((x) => ({
+        x,
+        scenario: { terrain: CONTROL_TERRAIN, hasRoad: false, overrides: toOverrides(x) },
+      })),
     },
   ],
 });
@@ -63,5 +83,7 @@ export const sweeps: readonly Sweep[] = [
   varyTerrain("places autour de la source", "slots", [1, 2, 3, 5, 8]),
   varyTerrain("distance de la source", "sourceDistance", [5, 10, 20]),
   varyTerrain("distance du contrôleur", "controllerDistance", [5, 10, 20]),
+  varyTerrain("largeur du marais", "swampWidth", [0, 2, 4, 8]),
+  varyTerrainWithRoad("largeur du marais, avec et sans route", "swampWidth", [0, 1, 2]),
   varySetting("creepsPerSlot", [1, 1.33, 1.66, 2, 3], (creepsPerSlot) => ({ spawn: { creepsPerSlot } })),
 ];

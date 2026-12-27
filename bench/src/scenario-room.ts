@@ -8,6 +8,8 @@ export interface Terrain {
   readonly sourceDistance: number;
   /** Cases entre le spawn et le contrôleur, à l'opposé de la source. */
   readonly controllerDistance: number;
+  /** Largeur du marais entre le spawn et la source : une bande sur toute la hauteur, incontournable. */
+  readonly swampWidth: number;
 }
 
 /** Une room du mockup entourée de voisines : on remplace son contenu. */
@@ -42,6 +44,13 @@ const checkTerrain = (terrain: Terrain): void => {
       );
     }
   }
+  // La case du spawn et les places de la source restent hors du marais.
+  const maxSwampWidth = terrain.sourceDistance - 2;
+  if (terrain.swampWidth < 0 || terrain.swampWidth > maxSwampWidth) {
+    throw new Error(
+      `Le marais fait de 0 à ${String(maxSwampWidth)} cases de large ici, pas ${String(terrain.swampWidth)}`,
+    );
+  }
 };
 
 /** Tourne une case autour du centre de la room, un quart de tour à la fois. */
@@ -59,6 +68,17 @@ const borderWalls = (): RoomPoint[] => {
     walls.push({ x: index, y: 0 }, { x: index, y: LAST }, { x: 0, y: index }, { x: LAST, y: index });
   }
   return walls;
+};
+
+/** La bande de marais, collée au spawn du côté de la source. */
+const swampBand = (width: number): RoomPoint[] => {
+  const swamps: RoomPoint[] = [];
+  for (let offset = 1; offset <= width; offset++) {
+    for (let y = 1; y < LAST; y++) {
+      swamps.push({ x: CENTER - offset, y });
+    }
+  }
+  return swamps;
 };
 
 /**
@@ -82,6 +102,7 @@ export const buildScenarioRoom = (terrain: Terrain, quarterTurns: number): Trial
       source: rotate(source, quarterTurns),
       controller: rotate(controller, quarterTurns),
       walls: [...borderWalls(), ...innerWalls.map((wall) => rotate(wall, quarterTurns))],
+      swamps: swampBand(terrain.swampWidth).map((swamp) => rotate(swamp, quarterTurns)),
     },
   };
 };

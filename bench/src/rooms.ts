@@ -3,11 +3,12 @@ export interface RoomPoint {
   readonly y: number;
 }
 
-/** Le contenu d'une room fabriquée ; tout ce qui n'est pas un mur est de la plaine. */
+/** Le contenu d'une room fabriquée ; tout ce qui n'est ni un mur ni un marais est de la plaine. */
 export interface RoomLayout {
   readonly source: RoomPoint;
   readonly controller: RoomPoint;
   readonly walls: readonly RoomPoint[];
+  readonly swamps: readonly RoomPoint[];
 }
 
 /** Un départ : une room du mockup et une case de plaine pour le spawn. */
@@ -16,6 +17,8 @@ export interface TrialRoom {
   readonly spawn: RoomPoint;
   /** Remplace le contenu de la room du mockup. */
   readonly layout?: RoomLayout;
+  /** Pose au premier tick une route entre le spawn et sa source la plus proche. */
+  readonly hasRoad?: boolean;
 }
 
 /**

@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import type { Bot, RoomObject } from "screeps-server-mockup";
 import mockup from "screeps-server-mockup";
 import { installRoom } from "./install-room.ts";
+import { placeRoad } from "./place-road.ts";
 import type { TrialRoom } from "./rooms.ts";
 import type { CreepSnapshot, TickSnapshot, TrialResult } from "./trial-result.ts";
 import { computeTrialResult, isGoalReached } from "./trial-result.ts";
@@ -71,7 +72,11 @@ const play = async (): Promise<TrialResult> => {
   });
 
   await server.start();
-  await server.tick();
+  if (room.hasRoad === true) {
+    await placeRoad(bot, () => server.tick());
+  } else {
+    await server.tick();
+  }
   let snapshot: TickSnapshot = await readSnapshot(1);
   const snapshots: TickSnapshot[] = [snapshot];
   while (!isGoalReached(snapshot) && snapshot.tick < Number(maxTicks)) {
