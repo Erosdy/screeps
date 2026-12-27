@@ -8,6 +8,7 @@ export const ProfileSection = {
   WatchConfig: "watch-config",
   PurgeDeadCreeps: "purge-dead-creeps",
   WatchThreats: "watch-threats",
+  PlanBuildings: "plan-buildings",
   PlanTickets: "plan-tickets",
   AssignTickets: "assign-tickets",
   RunSpawns: "run-spawns",

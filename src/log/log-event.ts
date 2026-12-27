@@ -44,6 +44,13 @@ export const LogEvent = {
   ColonyDead: "colony.dead",
   /** La colonie a de nouveau un spawn ou un creep ; `ticks` : durée de la mort. */
   ColonyRevived: "colony.revived",
+  /**
+   * Un chantier a été posé (`built` : bâtiments de ce type déjà construits, `max` : permis par le
+   * niveau du contrôleur, `spawnRange` : distance au spawn).
+   */
+  SitePlaced: "site.placed",
+  /** Un chantier permis n'a pas pu être posé (`reason=no_position` ou `refused` avec le `code` du jeu). */
+  SiteFailed: "site.failed",
   /** Un réglage de la colonie a changé via `Memory.config` (`key`, `from`, `to`). */
   ConfigChanged: "config.changed",
 } as const;

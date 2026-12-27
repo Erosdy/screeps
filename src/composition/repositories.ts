@@ -2,6 +2,8 @@ import { CreepActionsAdapterImpl } from "../creep/creep-actions.adapter.impl";
 import { CreepRepositoryImpl } from "../creep/creep.repository.impl";
 import { MetricsConfig } from "../metrics/metrics-config";
 import { MetricsSegmentRepositoryImpl } from "../metrics/metrics-segment.repository.impl";
+import { BuildingActionsAdapterImpl } from "../planning/building-actions.adapter.impl";
+import { RoomLayoutRepositoryImpl } from "../planning/room-layout.repository.impl";
 import { ConstructionSiteRepositoryImpl } from "../room/construction-site.repository.impl";
 import { ControllerRepositoryImpl } from "../room/controller.repository.impl";
 import { EnergyStructureRepositoryImpl } from "../room/energy-structure.repository.impl";
@@ -22,6 +24,7 @@ export const createRepositories = () => {
   const threatRepository = new ThreatRepositoryImpl();
   const spawnSettingsRepository = new SpawnSettingsRepositoryImpl();
   return {
+    buildingActionsAdapter: new BuildingActionsAdapterImpl(),
     constructionSiteRepository: new ConstructionSiteRepositoryImpl(),
     controllerRepository: new ControllerRepositoryImpl(),
     creepActionsAdapter: new CreepActionsAdapterImpl(),
@@ -33,6 +36,7 @@ export const createRepositories = () => {
       spawnSettingsRepository,
     ),
     metricsSegmentRepository: new MetricsSegmentRepositoryImpl(MetricsConfig.segmentId),
+    roomLayoutRepository: new RoomLayoutRepositoryImpl(),
     roomRepository: new RoomRepositoryImpl(),
     sourceRepository,
     spawnActionsAdapter: new SpawnActionsAdapterImpl(),

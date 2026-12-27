@@ -3,6 +3,7 @@ import { PurgeDeadCreepsPhase } from "../creep/purge-dead-creeps.phase";
 import { WatchConfigPhase } from "../config/watch-config.phase";
 import { RunCreepsPhase } from "../creep/run-creeps.phase";
 import type { Phase } from "../kernel/phase";
+import { PlanBuildingsPhase } from "../planning/plan-buildings.phase";
 import { RunSpawnsPhase } from "../spawn/run-spawns.phase";
 import { WatchThreatsPhase } from "../threat/watch-threats.phase";
 import { PlanTicketsPhase } from "../ticket/plan-tickets.phase";
@@ -24,6 +25,7 @@ export const createPhases = (
     new WatchConfigPhase(services.configWatchService),
     new PurgeDeadCreepsPhase(creepRepository, logger),
     new WatchThreatsPhase(services.threatWatchService, core.now),
+    new PlanBuildingsPhase(services.extensionPlannerService),
     new PlanTicketsPhase(services.needSources, services.ticketPlanner, creepRepository, ticketBoard),
     new AssignTicketsPhase(ticketBoard, services.assignerService),
     new RunSpawnsPhase(

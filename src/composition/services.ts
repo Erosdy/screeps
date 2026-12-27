@@ -10,6 +10,7 @@ import { FillNeedSource } from "../need/fill-need.source";
 import type { NeedSource } from "../need/need-source";
 import { SpawnNeedSource } from "../need/spawn-need.source";
 import { UpgradeNeedSource } from "../need/upgrade-need.source";
+import { ExtensionPlannerService } from "../planning/extension-planner.service";
 import { SourceService } from "../room/source.service";
 import { SpawnAssignerService } from "../spawn/spawn-assigner.service";
 import { LossService } from "../threat/loss.service";
@@ -67,6 +68,13 @@ export const createServices = (core: Core, repositories: Repositories) => {
     MetricsConfig.historySize,
   );
   const actionReporter = new ActionReporter(logger, actionCounter);
+  const extensionPlannerService = new ExtensionPlannerService(
+    repositories.roomRepository,
+    repositories.constructionSiteRepository,
+    repositories.roomLayoutRepository,
+    repositories.buildingActionsAdapter,
+    logger,
+  );
   const configWatchService = new ConfigWatchService(
     spawnSettingsRepository,
     ticketSettingsRepository,
@@ -77,6 +85,7 @@ export const createServices = (core: Core, repositories: Repositories) => {
     actionReporter,
     assignerService,
     configWatchService,
+    extensionPlannerService,
     metricsService,
     needSources,
     sourceService,
