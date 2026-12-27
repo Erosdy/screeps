@@ -1,44 +1,33 @@
 import { describe, expect, it } from "vitest";
 import type { TickSnapshot } from "../src/trial-result.ts";
-import { computeTrialResult } from "../src/trial-result.ts";
+import { computeTrialResult, isGoalReached } from "../src/trial-result.ts";
 
-const levels = { 1: 200, 2: 45_000 };
+const ROAD_LENGTH = 9;
 
-const snapshot = (fields: Partial<TickSnapshot>): TickSnapshot => ({
-  tick: 1,
-  rcl: 1,
-  progress: 0,
-  sourceEnergies: [3000, 3000],
-  ...fields,
+describe("isGoalReached", () => {
+  it("demande la route finie et le RCL 2", () => {
+    expect(isGoalReached({ tick: 1, rcl: 1, roads: 9 }, ROAD_LENGTH)).toBe(false);
+    expect(isGoalReached({ tick: 1, rcl: 2, roads: 8 }, ROAD_LENGTH)).toBe(false);
+    expect(isGoalReached({ tick: 1, rcl: 2, roads: 9 }, ROAD_LENGTH)).toBe(true);
+  });
 });
 
 describe("computeTrialResult", () => {
-  it("ajoute les points des niveaux déjà passés", () => {
-    const result = computeTrialResult([snapshot({ tick: 1500, rcl: 3, progress: 754 })], levels);
-    expect(result.controllerPoints).toBe(200 + 45_000 + 754);
+  it("retient le premier tick de chaque étape", () => {
+    const snapshots: TickSnapshot[] = [
+      { tick: 1, rcl: 1, roads: 0 },
+      { tick: 2, rcl: 2, roads: 8 },
+      { tick: 3, rcl: 2, roads: 9 },
+      { tick: 4, rcl: 2, roads: 9 },
+    ];
+    expect(computeTrialResult(snapshots, ROAD_LENGTH)).toEqual({ goalTick: 3, roadTick: 3, rcl2Tick: 2 });
   });
 
-  it("retient le premier tick au RCL 2", () => {
-    const result = computeTrialResult(
-      [snapshot({ tick: 1 }), snapshot({ tick: 2, rcl: 2 }), snapshot({ tick: 3, rcl: 2 })],
-      levels,
-    );
-    expect(result.rcl2Tick).toBe(2);
-  });
-
-  it("laisse le tick du RCL 2 absent s'il n'est pas atteint", () => {
-    expect(computeTrialResult([snapshot({})], levels).rcl2Tick).toBeUndefined();
-  });
-
-  it("moyenne le temps à vide sur toutes les sources", () => {
-    const result = computeTrialResult(
-      [snapshot({ sourceEnergies: [0, 3000] }), snapshot({ sourceEnergies: [10, 3000] })],
-      levels,
-    );
-    expect(result.emptySourceRatio).toBe(0.25);
-  });
-
-  it("refuse une partie sans tick", () => {
-    expect(() => computeTrialResult([], levels)).toThrow("Aucun tick");
+  it("laisse absentes les étapes non atteintes", () => {
+    expect(computeTrialResult([{ tick: 1, rcl: 1, roads: 9 }], ROAD_LENGTH)).toEqual({
+      goalTick: undefined,
+      roadTick: 1,
+      rcl2Tick: undefined,
+    });
   });
 });

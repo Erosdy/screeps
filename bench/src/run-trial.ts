@@ -1,18 +1,19 @@
 import { readFile } from "node:fs/promises";
 import type { Bot, RoomObject } from "screeps-server-mockup";
 import mockup from "screeps-server-mockup";
-import type { TickSnapshot } from "./trial-result.ts";
-import { computeTrialResult } from "./trial-result.ts";
+import { placeRoad } from "./place-road.ts";
+import type { TickSnapshot, TrialResult } from "./trial-result.ts";
+import { computeTrialResult, isGoalReached } from "./trial-result.ts";
 
 // Joue une partie dans son propre processus, puis envoie ses indicateurs à `main.ts`.
-// Arguments : port du serveur, nombre de ticks, réglages surchargés en JSON.
+// Arguments : port du serveur, nombre maximum de ticks, réglages surchargés en JSON.
 
 /** Room fournie par le mockup et case de plaine pour le spawn : le même départ pour toutes les parties. */
 const ROOM = "W0N1";
 const SPAWN = { x: 22, y: 28 };
 const BOT_PATH = "/bot/main.js";
 
-const [port = "", ticks = "", overrides = ""] = process.argv.slice(2);
+const [port = "", maxTicks = "", overrides = ""] = process.argv.slice(2);
 const serverPath = `/tmp/trial-${port}`;
 const logdir = `${serverPath}/logs`;
 
@@ -21,12 +22,10 @@ const server = new mockup.ScreepsServer({ path: serverPath, logdir, port: Number
 const readSnapshot = async (tick: number): Promise<TickSnapshot> => {
   const objects: RoomObject[] = await server.world.roomObjects(ROOM);
   const controller: RoomObject | undefined = objects.find((object) => object.type === "controller");
-  const sources: RoomObject[] = objects.filter((object) => object.type === "source");
   return {
     tick,
     rcl: controller?.level ?? 0,
-    progress: controller?.progress ?? 0,
-    sourceEnergies: sources.map((source) => source.energy ?? 0),
+    roads: objects.filter((object) => object.type === "road").length,
   };
 };
 
@@ -39,7 +38,7 @@ const checkEngine = async (): Promise<void> => {
   }
 };
 
-const play = async (): Promise<TickSnapshot[]> => {
+const play = async (): Promise<TrialResult> => {
   await server.world.reset();
   await server.world.stubWorld();
   const bot: Bot = await server.world.addBot({
@@ -59,10 +58,14 @@ const play = async (): Promise<TickSnapshot[]> => {
   });
 
   await server.start();
-  const snapshots: TickSnapshot[] = [];
-  for (let tick = 1; tick <= Number(ticks); tick++) {
+  // Le premier tick sert à poser la route, le bot y joue déjà.
+  const roadLength: number = await placeRoad(bot, () => server.tick());
+  let snapshot: TickSnapshot = await readSnapshot(1);
+  const snapshots: TickSnapshot[] = [snapshot];
+  while (!isGoalReached(snapshot, roadLength) && snapshot.tick < Number(maxTicks)) {
     await server.tick();
-    snapshots.push(await readSnapshot(tick));
+    snapshot = await readSnapshot(snapshot.tick + 1);
+    snapshots.push(snapshot);
   }
 
   await checkEngine();
@@ -73,12 +76,12 @@ const play = async (): Promise<TickSnapshot[]> => {
   if (firstBotError !== undefined) {
     throw new Error(`${String(botErrors.length)} erreurs du bot, la première : ${firstBotError}`);
   }
-  return snapshots;
+  return computeTrialResult(snapshots, roadLength);
 };
 
 let exitCode = 0;
 try {
-  const result = computeTrialResult(await play(), server.constants.CONTROLLER_LEVELS);
+  const result: TrialResult = await play();
   await new Promise((resolve) => process.send?.(result, resolve));
 } catch (error: unknown) {
   console.error(error);

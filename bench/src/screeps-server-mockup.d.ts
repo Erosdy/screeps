@@ -6,12 +6,12 @@ declare module "screeps-server-mockup" {
   export interface RoomObject {
     readonly type: string;
     readonly level?: number;
-    readonly progress?: number;
-    readonly energy?: number;
   }
 
   export interface Bot extends EventEmitter {
     readonly id: string;
+    /** Joue une commande dans la console du bot au prochain tick. */
+    console(command: string): Promise<unknown>;
   }
 
   export interface World {
@@ -33,7 +33,6 @@ declare module "screeps-server-mockup" {
   export class ScreepsServer {
     constructor(options: { path: string; logdir: string; port: number });
     readonly world: World;
-    readonly constants: { readonly CONTROLLER_LEVELS: Readonly<Record<number, number>> };
     start(): Promise<unknown>;
     tick(): Promise<unknown>;
     stop(): unknown;

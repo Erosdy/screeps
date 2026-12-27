@@ -9,17 +9,22 @@ Il sert à choisir les **valeurs par défaut** du bot. Pour piloter la colonie e
 Seul prérequis en plus du bot : Docker. Le premier lancement construit l'image, ce qui prend plusieurs minutes.
 
 ```sh
-npm run bench            # 5000 ticks par partie
-npm run bench -- 1500    # plus court
+npm run bench            # 5000 ticks au plus par partie
+npm run bench -- 10000   # plus long
 ```
 
 Les configs à comparer sont dans [src/configs.ts](src/configs.ts). Toutes les parties tournent en parallèle, et la première config sert de référence pour les écarts.
 
-## Lire le tableau
+## Le mètre étalon du RCL 1
 
-- **points de contrôleur** : l'indicateur principal, tous les points gagnés depuis le départ.
-- **tick du RCL 2** : informatif, il départage mal les configs.
-- **sources vides** : part du temps où une source est à 0, moyennée sur les sources. Une valeur haute veut dire qu'on les assèche.
+Au premier tick, le banc pose les chantiers d'une route entre le spawn et sa source la plus proche, comme on le ferait à la main. L'objectif est atteint quand **la route est finie et le RCL 2 atteint**, et la partie s'arrête là.
+
+- **objectif atteint** : le tick d'arrivée, c'est lui qui départage les configs. Le plus petit gagne.
+- **route finie** et **RCL 2** : le tick de chaque étape, pour comprendre l'arrivée.
+
+Un `-` veut dire que l'étape n'a pas été atteinte dans le temps imparti.
+
+On ne pose pas de containers : le bot ne s'en sert pas encore, et leur construction (5000 énergies chacun) passe avant le contrôleur, ce qui bloque la colonie au RCL 1.
 
 Une partie échoue, et le banc avec elle, si le moteur ou le bot logge une erreur : mieux vaut pas de chiffre qu'un chiffre faux.
 

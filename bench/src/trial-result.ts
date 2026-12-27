@@ -2,55 +2,28 @@
 export interface TickSnapshot {
   readonly tick: number;
   readonly rcl: number;
-  /** Points de contrôleur depuis le dernier niveau : repart de zéro à chaque niveau. */
-  readonly progress: number;
-  /** Énergie restante dans chaque source. */
-  readonly sourceEnergies: readonly number[];
+  /** Cases de route construites, chantiers non compris. */
+  readonly roads: number;
 }
 
-/** Les indicateurs d'une partie. */
+/** Les indicateurs d'une partie : un tick absent veut dire que l'étape n'a pas été atteinte. */
 export interface TrialResult {
-  /** Indicateur principal : tous les points de contrôleur gagnés depuis le départ. */
-  readonly controllerPoints: number;
-  /** Premier tick au RCL 2, absent s'il n'a pas été atteint. */
+  /** Mètre étalon du RCL 1 : le tick où la route est finie et le RCL 2 atteint. Le plus petit gagne. */
+  readonly goalTick: number | undefined;
+  readonly roadTick: number | undefined;
   readonly rcl2Tick: number | undefined;
-  /** Part du temps où une source est vide, moyennée sur les sources : haute, elles s'assèchent. */
-  readonly emptySourceRatio: number;
 }
 
-/** Points à gagner pour quitter chaque niveau : `CONTROLLER_LEVELS` du moteur. */
-export type ControllerLevels = Readonly<Record<number, number>>;
+const isRoadDone = (snapshot: TickSnapshot, roadLength: number): boolean => snapshot.roads >= roadLength;
+const isRcl2Reached = (snapshot: TickSnapshot): boolean => snapshot.rcl >= 2;
 
-const totalPoints = (snapshot: TickSnapshot, levels: ControllerLevels): number => {
-  let points = snapshot.progress;
-  for (let level = 1; level < snapshot.rcl; level++) {
-    points += levels[level] ?? 0;
-  }
-  return points;
-};
-
-const emptySourceRatio = (snapshots: readonly TickSnapshot[]): number => {
-  let empty = 0;
-  let total = 0;
-  for (const snapshot of snapshots) {
-    empty += snapshot.sourceEnergies.filter((energy) => energy === 0).length;
-    total += snapshot.sourceEnergies.length;
-  }
-  return total === 0 ? 0 : empty / total;
-};
+/** Vrai quand la partie peut s'arrêter. */
+export const isGoalReached = (snapshot: TickSnapshot, roadLength: number): boolean =>
+  isRoadDone(snapshot, roadLength) && isRcl2Reached(snapshot);
 
 /** Calcule les indicateurs d'une partie à partir de ses ticks, dans l'ordre. */
-export const computeTrialResult = (
-  snapshots: readonly TickSnapshot[],
-  levels: ControllerLevels,
-): TrialResult => {
-  const last: TickSnapshot | undefined = snapshots.at(-1);
-  if (last === undefined) {
-    throw new Error("Aucun tick joué : pas d'indicateur à calculer");
-  }
-  return {
-    controllerPoints: totalPoints(last, levels),
-    rcl2Tick: snapshots.find((snapshot) => snapshot.rcl >= 2)?.tick,
-    emptySourceRatio: emptySourceRatio(snapshots),
-  };
-};
+export const computeTrialResult = (snapshots: readonly TickSnapshot[], roadLength: number): TrialResult => ({
+  goalTick: snapshots.find((snapshot) => isGoalReached(snapshot, roadLength))?.tick,
+  roadTick: snapshots.find((snapshot) => isRoadDone(snapshot, roadLength))?.tick,
+  rcl2Tick: snapshots.find(isRcl2Reached)?.tick,
+});
