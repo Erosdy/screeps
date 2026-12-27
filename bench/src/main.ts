@@ -1,7 +1,5 @@
-import { fork } from "node:child_process";
-import { fileURLToPath } from "node:url";
-import type { TrialConfig } from "./configs.ts";
 import { configs } from "./configs.ts";
+import { playTrial } from "./play-trial.ts";
 import type { ConfigSummary } from "./ranking.ts";
 import { computeGap, rankConfigs, summarizeConfig } from "./ranking.ts";
 import type { TrialRoom } from "./rooms.ts";
@@ -11,33 +9,8 @@ import type { TrialResult } from "./trial-result.ts";
 // Joue chaque config dans chaque room, puis affiche le classement des configs.
 
 const DEFAULT_MAX_TICKS = 5000;
-const FIRST_PORT = 21025;
 
 type Row = Record<string, string | number>;
-
-const runTrial = (
-  config: TrialConfig,
-  room: TrialRoom,
-  port: number,
-  maxTicks: number,
-): Promise<TrialResult> =>
-  new Promise((resolve, reject) => {
-    const script = fileURLToPath(new URL("run-trial.ts", import.meta.url));
-    const trial = fork(script, [
-      String(port),
-      String(maxTicks),
-      JSON.stringify(room),
-      JSON.stringify(config.overrides),
-    ]);
-    // `run-trial.ts` n'envoie qu'un seul message : ses indicateurs.
-    trial.on("message", (result) => {
-      resolve(result as TrialResult);
-    });
-    // Sans effet si les indicateurs sont déjà arrivés.
-    trial.on("exit", () => {
-      reject(new Error(`La partie « ${config.name} » en ${room.name} a échoué, voir l'erreur au-dessus`));
-    });
-  });
 
 const formatShare = (share: number): string => `${(share * 100).toFixed(0)} %`;
 
@@ -114,14 +87,11 @@ console.log(
 const startedAt = Date.now();
 try {
   const resultsByRoom: TrialResult[][] = [];
-  let port = FIRST_PORT;
   // Une room après l'autre : toutes les parties d'un coup satureraient la machine.
   for (const room of rooms) {
-    const trials: Promise<TrialResult>[] = [];
-    for (const config of configs) {
-      trials.push(runTrial(config, room, port, maxTicks));
-      port += 1;
-    }
+    const trials: Promise<TrialResult>[] = configs.map((config) =>
+      playTrial({ name: `${config.name} en ${room.name}`, room, overrides: config.overrides, maxTicks }),
+    );
     const results: TrialResult[] = await Promise.all(trials);
     printRoom(room, results);
     resultsByRoom.push(results);

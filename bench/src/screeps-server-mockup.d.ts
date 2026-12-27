@@ -30,11 +30,25 @@ declare module "screeps-server-mockup" {
       y: number;
       modules: Record<string, string>;
     }): Promise<Bot>;
+    setTerrain(room: string, terrain: TerrainMatrix): Promise<void>;
+    addRoomObject(
+      room: string,
+      type: string,
+      x: number,
+      y: number,
+      attributes: Record<string, unknown>,
+    ): Promise<unknown>;
     roomObjects(room: string): Promise<RoomObject[]>;
     load(): Promise<{
+      db: { "rooms.objects": { removeWhere(query: { room: string }): Promise<unknown> } };
       env: { keys: { MEMORY: string }; set(key: string, value: string): Promise<unknown> };
     }>;
   }
+
+  export interface TerrainMatrix {
+    set(x: number, y: number, value: "plain" | "wall" | "swamp"): this;
+  }
+  export const TerrainMatrix: new () => TerrainMatrix;
 
   export class ScreepsServer {
     constructor(options: { path: string; logdir: string; port: number });
