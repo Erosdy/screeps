@@ -2,12 +2,9 @@ import { describe, expect, it } from "vitest";
 import type { CreepSnapshot, TickSnapshot } from "../src/trial-result.ts";
 import { computeTrialResult, isGoalReached } from "../src/trial-result.ts";
 
-const ROAD_LENGTH = 9;
-
 const snapshot = (values: Partial<TickSnapshot>): TickSnapshot => ({
   tick: 1,
   rcl: 1,
-  roads: 0,
   creeps: [],
   ...values,
 });
@@ -21,35 +18,24 @@ const creep = (values: Partial<CreepSnapshot>): CreepSnapshot => ({
 });
 
 describe("isGoalReached", () => {
-  it("demande la route finie et le RCL 2", () => {
-    expect(isGoalReached(snapshot({ rcl: 1, roads: 9 }), ROAD_LENGTH)).toBe(false);
-    expect(isGoalReached(snapshot({ rcl: 2, roads: 8 }), ROAD_LENGTH)).toBe(false);
-    expect(isGoalReached(snapshot({ rcl: 2, roads: 9 }), ROAD_LENGTH)).toBe(true);
+  it("demande le RCL 2", () => {
+    expect(isGoalReached(snapshot({ rcl: 1 }))).toBe(false);
+    expect(isGoalReached(snapshot({ rcl: 2 }))).toBe(true);
   });
 });
 
 describe("computeTrialResult", () => {
-  it("retient le premier tick de chaque étape", () => {
+  it("retient le premier tick au RCL 2", () => {
     const snapshots: TickSnapshot[] = [
-      snapshot({ tick: 1, rcl: 1, roads: 0 }),
-      snapshot({ tick: 2, rcl: 2, roads: 8 }),
-      snapshot({ tick: 3, rcl: 2, roads: 9 }),
-      snapshot({ tick: 4, rcl: 2, roads: 9 }),
+      snapshot({ tick: 1, rcl: 1 }),
+      snapshot({ tick: 2, rcl: 2 }),
+      snapshot({ tick: 3, rcl: 2 }),
     ];
-    expect(computeTrialResult(snapshots, ROAD_LENGTH)).toMatchObject({
-      goalTick: 3,
-      roadTick: 3,
-      rcl2Tick: 2,
-    });
+    expect(computeTrialResult(snapshots).goalTick).toBe(2);
   });
 
-  it("laisse absentes les étapes non atteintes", () => {
-    expect(computeTrialResult([snapshot({ rcl: 1, roads: 9 })], ROAD_LENGTH)).toEqual({
-      goalTick: undefined,
-      roadTick: 1,
-      rcl2Tick: undefined,
-      idleShare: 0,
-    });
+  it("laisse l'arrivée absente si le RCL 2 n'est pas atteint", () => {
+    expect(computeTrialResult([snapshot({ rcl: 1 })])).toEqual({ goalTick: undefined, idleShare: 0 });
   });
 
   it("compte inactif un creep qui ne bouge pas et ne travaille pas", () => {
@@ -61,7 +47,7 @@ describe("computeTrialResult", () => {
       snapshot({ creeps: [creep({ x: 12, energy: 2, fatigue: 2 })] }), // bouge et se fatigue
       snapshot({ creeps: [creep({ x: 12, energy: 2 })] }), // bloqué par la fatigue
     ];
-    expect(computeTrialResult(snapshots, ROAD_LENGTH).idleShare).toBe(1 / 5);
+    expect(computeTrialResult(snapshots).idleShare).toBe(1 / 5);
   });
 
   it("ne compte pas le premier tick d'un creep", () => {
@@ -69,6 +55,6 @@ describe("computeTrialResult", () => {
       snapshot({ creeps: [creep({})] }),
       snapshot({ creeps: [creep({}), creep({ id: "b" })] }),
     ];
-    expect(computeTrialResult(snapshots, ROAD_LENGTH).idleShare).toBe(1);
+    expect(computeTrialResult(snapshots).idleShare).toBe(1);
   });
 });

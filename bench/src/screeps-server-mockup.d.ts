@@ -16,8 +16,6 @@ declare module "screeps-server-mockup" {
 
   export interface Bot extends EventEmitter {
     readonly id: string;
-    /** Joue une commande dans la console du bot au prochain tick. */
-    console(command: string): Promise<unknown>;
   }
 
   export interface World {

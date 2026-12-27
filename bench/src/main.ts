@@ -22,10 +22,8 @@ const formatGap = (gap: number | undefined): string => {
 };
 
 const toRoomRow = (result: TrialResult, reference: TrialResult | undefined): Row => ({
-  "objectif atteint": result.goalTick ?? "-",
+  "RCL 2 atteint": result.goalTick ?? "-",
   écart: formatGap(computeGap(result, reference)),
-  "route finie": result.roadTick ?? "-",
-  "RCL 2": result.rcl2Tick ?? "-",
   idle: formatShare(result.idleShare),
 });
 

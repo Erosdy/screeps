@@ -2,7 +2,6 @@ import { readFile } from "node:fs/promises";
 import type { Bot, RoomObject } from "screeps-server-mockup";
 import mockup from "screeps-server-mockup";
 import { installRoom } from "./install-room.ts";
-import { placeRoad } from "./place-road.ts";
 import type { TrialRoom } from "./rooms.ts";
 import type { CreepSnapshot, TickSnapshot, TrialResult } from "./trial-result.ts";
 import { computeTrialResult, isGoalReached } from "./trial-result.ts";
@@ -34,7 +33,6 @@ const readSnapshot = async (tick: number): Promise<TickSnapshot> => {
   return {
     tick,
     rcl: controller?.level ?? 0,
-    roads: objects.filter((object) => object.type === "road").length,
     creeps: objects
       .filter((object) => object.type === "creep" && object.spawning !== true)
       .map(toCreepSnapshot),
@@ -73,11 +71,10 @@ const play = async (): Promise<TrialResult> => {
   });
 
   await server.start();
-  // Le premier tick sert à poser la route, le bot y joue déjà.
-  const roadLength: number = await placeRoad(bot, () => server.tick());
+  await server.tick();
   let snapshot: TickSnapshot = await readSnapshot(1);
   const snapshots: TickSnapshot[] = [snapshot];
-  while (!isGoalReached(snapshot, roadLength) && snapshot.tick < Number(maxTicks)) {
+  while (!isGoalReached(snapshot) && snapshot.tick < Number(maxTicks)) {
     await server.tick();
     snapshot = await readSnapshot(snapshot.tick + 1);
     snapshots.push(snapshot);
@@ -91,7 +88,7 @@ const play = async (): Promise<TrialResult> => {
   if (firstBotError !== undefined) {
     throw new Error(`${String(botErrors.length)} erreurs du bot, la première : ${firstBotError}`);
   }
-  return computeTrialResult(snapshots, roadLength);
+  return computeTrialResult(snapshots);
 };
 
 let exitCode = 0;
