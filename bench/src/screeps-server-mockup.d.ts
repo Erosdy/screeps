@@ -4,8 +4,14 @@ declare module "screeps-server-mockup" {
   import type { EventEmitter } from "node:events";
 
   export interface RoomObject {
+    readonly _id: string;
     readonly type: string;
+    readonly x: number;
+    readonly y: number;
     readonly level?: number;
+    readonly store?: { readonly energy?: number };
+    readonly fatigue?: number;
+    readonly spawning?: boolean;
   }
 
   export interface Bot extends EventEmitter {
