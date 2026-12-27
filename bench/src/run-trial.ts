@@ -1,18 +1,19 @@
 import { readFile } from "node:fs/promises";
 import type { Bot, RoomObject } from "screeps-server-mockup";
 import mockup from "screeps-server-mockup";
+import { installRoom } from "./install-room.ts";
 import { placeRoad } from "./place-road.ts";
 import type { TrialRoom } from "./rooms.ts";
 import type { CreepSnapshot, TickSnapshot, TrialResult } from "./trial-result.ts";
 import { computeTrialResult, isGoalReached } from "./trial-result.ts";
 
-// Joue une partie dans son propre processus, puis envoie ses indicateurs à `main.ts`.
+// Joue une partie dans son propre processus, puis envoie ses indicateurs à `play-trial.ts`.
 // Arguments : port du serveur, nombre maximum de ticks, room en JSON, réglages surchargés en JSON.
 
 const BOT_PATH = "/bot/main.js";
 
 const [port = "", maxTicks = "", roomJson = "", overrides = ""] = process.argv.slice(2);
-// Écrit par `main.ts` à partir de `rooms.ts`.
+// Écrit par `play-trial.ts`.
 const room = JSON.parse(roomJson) as TrialRoom;
 const serverPath = `/tmp/trial-${port}`;
 const logdir = `${serverPath}/logs`;
@@ -52,6 +53,9 @@ const checkEngine = async (): Promise<void> => {
 const play = async (): Promise<TrialResult> => {
   await server.world.reset();
   await server.world.stubWorld();
+  if (room.layout !== undefined) {
+    await installRoom(server.world, room.name, room.layout);
+  }
   const bot: Bot = await server.world.addBot({
     username: "bench",
     room: room.name,

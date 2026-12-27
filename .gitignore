@@ -1,6 +1,10 @@
 node_modules/
 dist/
 coverage/
+
+# Pages générées par le banc d'essai.
+bench/out/*
+!bench/out/.gitkeep
 .idea/
 .vscode/
 

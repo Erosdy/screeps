@@ -33,7 +33,21 @@ On ne pose pas de containers : le bot ne s'en sert pas encore, et leur construct
 
 Une partie échoue, et le banc avec elle, si le moteur ou le bot logge une erreur : mieux vaut pas de chiffre qu'un chiffre faux.
 
+## Un paramètre à la fois
+
+```sh
+npm run bench:sweep   # environ 5 minutes
+```
+
+Entre deux rooms du mockup, tout change à la fois : les places, les distances, le terrain. Ici, chaque scénario part d'une **room témoin** fabriquée (une plaine, une source à 3 places à 10 cases du spawn, le contrôleur à 10 cases de l'autre côté) et ne change qu'une valeur. Les paramètres et leurs valeurs sont dans [src/scenarios.ts](src/scenarios.ts), qu'ils concernent le terrain ou un réglage du bot.
+
+Chaque scénario est joué 4 fois, dans la même room tournée d'un quart de tour. Le résultat est la médiane des ticks d'arrivée, avec le minimum et le maximum. Un écart est **incertain** quand les parties des deux scénarios se chevauchent : il peut n'être que du bruit. Un `-` à la place des ticks veut dire qu'au moins une des 4 parties a raté l'objectif en 5000 ticks.
+
+Les tableaux s'affichent dans la console, et `bench/out/sweep.html` montre une courbe par paramètre.
+
 ## Limites
+
+- Une room témoin est plus simple qu'une vraie : une seule source et pas de marais. Elle isole l'effet d'un paramètre, `npm run bench` dit ensuite s'il se retrouve dans de vraies rooms.
 
 - Quatre rooms, fournies par le mockup. Un petit écart moyen peut venir d'une seule room : regarder le détail avant de changer une valeur par défaut.
 - `@screeps/engine` est fixé à la version dont dépend le paquet `screeps`. Il faut les monter ensemble : avec un moteur plus récent que le reste, chaque room plante.
