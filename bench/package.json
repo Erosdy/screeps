@@ -1,0 +1,14 @@
+{
+  "name": "screeps-bench",
+  "private": true,
+  "description": "Banc d'essai : compare des configs du bot depuis un même départ, sur un serveur privé sans interface",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "dependencies": {
+    "@screeps/engine": "4.3.4",
+    "screeps": "4.3.4",
+    "screeps-server-mockup": "1.5.1"
+  }
+}

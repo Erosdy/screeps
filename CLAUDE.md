@@ -8,6 +8,7 @@ Bot [Screeps](https://screeps.com) en TypeScript strict. La v1 (architecture « 
 - `npm run build` : bundle dans `dist/main.js`.
 - `npm run push` / `npm run push:sim` : build puis envoi via `screeps.json` (jamais commité, voir `screeps.example.json`).
 - `observability/` : collecteur, Prometheus, Loki et Grafana en docker compose, voir son README. Le collecteur est vérifié par `npm run check`.
+- `npm run bench` : compare des configs du bot sur un serveur privé, dans Docker, voir `bench/README.md`. Hors de la CI.
 - Déploiement : la CI (`.github/workflows`) vérifie chaque PR ; chaque merge dans `main` est déployé automatiquement sur le serveur officiel avec le secret `SCREEPS_TOKEN`. Le merge est le feu vert de Rodolphe : un agent ne merge jamais lui-même.
 
 ## Architecture

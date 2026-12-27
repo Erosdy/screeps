@@ -11,14 +11,15 @@
   "scripts": {
     "build": "rollup -c",
     "watch": "rollup -c -w",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p test && tsc --noEmit -p observability/collector",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p test && tsc --noEmit -p observability/collector && tsc --noEmit -p bench",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm run test",
     "push": "npm run build && node scripts/upload.mjs",
-    "push:sim": "npm run build && node scripts/upload.mjs sim"
+    "push:sim": "npm run build && node scripts/upload.mjs sim",
+    "bench": "npm run build && docker build -t screeps-bench bench && docker run --rm --init -v ./dist:/bot:ro screeps-bench"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
