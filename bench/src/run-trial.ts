@@ -2,30 +2,41 @@ import { readFile } from "node:fs/promises";
 import type { Bot, RoomObject } from "screeps-server-mockup";
 import mockup from "screeps-server-mockup";
 import { placeRoad } from "./place-road.ts";
-import type { TickSnapshot, TrialResult } from "./trial-result.ts";
+import type { TrialRoom } from "./rooms.ts";
+import type { CreepSnapshot, TickSnapshot, TrialResult } from "./trial-result.ts";
 import { computeTrialResult, isGoalReached } from "./trial-result.ts";
 
 // Joue une partie dans son propre processus, puis envoie ses indicateurs à `main.ts`.
-// Arguments : port du serveur, nombre maximum de ticks, réglages surchargés en JSON.
+// Arguments : port du serveur, nombre maximum de ticks, room en JSON, réglages surchargés en JSON.
 
-/** Room fournie par le mockup et case de plaine pour le spawn : le même départ pour toutes les parties. */
-const ROOM = "W0N1";
-const SPAWN = { x: 22, y: 28 };
 const BOT_PATH = "/bot/main.js";
 
-const [port = "", maxTicks = "", overrides = ""] = process.argv.slice(2);
+const [port = "", maxTicks = "", roomJson = "", overrides = ""] = process.argv.slice(2);
+// Écrit par `main.ts` à partir de `rooms.ts`.
+const room = JSON.parse(roomJson) as TrialRoom;
 const serverPath = `/tmp/trial-${port}`;
 const logdir = `${serverPath}/logs`;
 
 const server = new mockup.ScreepsServer({ path: serverPath, logdir, port: Number(port) });
 
+const toCreepSnapshot = (creep: RoomObject): CreepSnapshot => ({
+  id: creep._id,
+  x: creep.x,
+  y: creep.y,
+  energy: creep.store?.energy ?? 0,
+  fatigue: creep.fatigue ?? 0,
+});
+
 const readSnapshot = async (tick: number): Promise<TickSnapshot> => {
-  const objects: RoomObject[] = await server.world.roomObjects(ROOM);
+  const objects: RoomObject[] = await server.world.roomObjects(room.name);
   const controller: RoomObject | undefined = objects.find((object) => object.type === "controller");
   return {
     tick,
     rcl: controller?.level ?? 0,
     roads: objects.filter((object) => object.type === "road").length,
+    creeps: objects
+      .filter((object) => object.type === "creep" && object.spawning !== true)
+      .map(toCreepSnapshot),
   };
 };
 
@@ -43,8 +54,8 @@ const play = async (): Promise<TrialResult> => {
   await server.world.stubWorld();
   const bot: Bot = await server.world.addBot({
     username: "bench",
-    room: ROOM,
-    ...SPAWN,
+    room: room.name,
+    ...room.spawn,
     modules: { main: await readFile(BOT_PATH, "utf8") },
   });
   const { env } = await server.world.load();
