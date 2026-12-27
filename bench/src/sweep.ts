@@ -45,7 +45,7 @@ const playAll = async (scenarios: readonly Scenario[]): Promise<Map<string, Tria
       const key = keyOf(scenario);
       const result: TrialResult = await playTrial({
         name: `${key}, ${String(quarterTurns)} quarts de tour`,
-        room: buildScenarioRoom(scenario.terrain, quarterTurns),
+        room: { ...buildScenarioRoom(scenario.terrain, quarterTurns), hasRoad: scenario.hasRoad },
         overrides: scenario.overrides,
         maxTicks: MAX_TICKS,
       });

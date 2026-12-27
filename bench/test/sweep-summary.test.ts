@@ -8,7 +8,8 @@ import type { TrialResult } from "../src/trial-result.ts";
 
 /** Un scénario reconnaissable à son nombre de places. */
 const scenario = (slots: number): Scenario => ({
-  terrain: { slots, sourceDistance: 10, controllerDistance: 10 },
+  terrain: { slots, sourceDistance: 10, controllerDistance: 10, swampWidth: 0 },
+  hasRoad: false,
   overrides: {},
 });
 
