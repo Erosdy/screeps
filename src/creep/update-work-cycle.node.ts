@@ -17,14 +17,14 @@ export class UpdateWorkCycleNode implements BehaviourNode<CreepContext> {
   tick(context: CreepContext): NodeStatus {
     const { creep } = context;
     const isFull = creep.energyCapacity > 0 && creep.energy >= creep.energyCapacity;
-    if (!context.working && isFull) {
+    if (!creep.working && isFull) {
       this.workCycleService.startDelivery(creep.creepName, context.ticket?.id);
-      context.working = true;
+      context.creep = { ...creep, working: true, sourceId: undefined };
       return NodeStatus.Success;
     }
-    if (context.working && creep.energy === 0) {
+    if (creep.working && creep.energy === 0) {
       this.workCycleService.finishTrip(creep.creepName, context.ticket?.id);
-      context.working = false;
+      context.creep = { ...creep, working: false, ticketId: undefined };
       context.ticket = undefined;
     }
     return NodeStatus.Success;

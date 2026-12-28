@@ -39,6 +39,6 @@ describe("RunCreepsPhase", () => {
       ["Bob", "fill:ext:0", at(5, 5)],
       ["Alice", undefined, undefined],
     ]);
-    expect(tree.contexts[0]?.working).toBe(true);
+    expect(tree.contexts[0]?.creep.working).toBe(true);
   });
 });

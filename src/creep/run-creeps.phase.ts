@@ -43,7 +43,7 @@ export class RunCreepsPhase implements Phase {
         creep.ticketId === undefined ? undefined : ticketsById.get(creep.ticketId);
       const target: Position | undefined =
         ticket === undefined ? undefined : this.ticketTargetRepository.findPosition(ticket.targetId);
-      this.creepTree.tick({ creep, working: creep.working, ticket, target, source: undefined });
+      this.creepTree.tick({ creep, ticket, target, source: undefined });
     }
   }
 }
