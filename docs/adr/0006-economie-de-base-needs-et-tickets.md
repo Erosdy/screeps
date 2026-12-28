@@ -26,6 +26,7 @@ La v1 séparait le **need** (l'expression d'un besoin) du **ticket** (la tâche 
   - upgrade : autant de tickets que de creeps, pour qu'aucun creep ne reste sans rien faire.
 - Ids déterministes : `<type>:<cibleId>:<index>` (`build:5f3a…:0`, `build:5f3a…:1`). Quand un besoin diminue, les tickets aux index les plus grands disparaissent en premier.
 - Priorités, du plus urgent au moins urgent : fill (spawn et extensions), build, upgrade.
+- Exception : quand le controller a moins de `downgradeThreshold` ticks avant de perdre un niveau (6 000 par défaut), un seul ticket upgrade passe devant tous les autres. Sans ça, une room à un seul creep qui a toujours un chantier finit par perdre son niveau. Pas besoin de second seuil : le creep finit son trajet même une fois le seuil repassé, et un trajet rend des milliers de ticks.
 - Les needs et les tickets sont recalculés à chaque tick. À RCL 1-2, une room ne compte qu'une poignée de structures, et `room.find` est déjà mis en cache par le moteur pendant le tick. Le calcul a sa propre section dans le profiler dès la première PR, pour suivre son coût CPU dans Grafana. S'il devient significatif, on passe au cache heap prévu par l'ADR 0004, invalidé par événement (structure construite, chantier posé…) avec un TTL en filet de sécurité.
 - **Un ticket est terminé quand il n'est plus produit par le planner** : c'est le monde qui le dit, plus la dernière action du behaviour tree.
 

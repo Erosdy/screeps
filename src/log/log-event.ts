@@ -15,7 +15,7 @@ export const LogEvent = {
   MetricsFailed: "metrics.failed",
   /** Le plafond de lignes du tick a été atteint ; `n` lignes ont été perdues. */
   LogDropped: "log.dropped",
-  /** Un creep a reçu un ticket ; `range` est sa distance à la cible au moment du choix. */
+  /** Un creep a reçu un ticket ; `range` : sa distance à la cible, `priority` : celle du ticket, au moment du choix. */
   TicketAssigned: "ticket.assigned",
   /** Un creep a perdu son ticket : trajet terminé (`reason=done`) ou ticket disparu (`reason=gone`). */
   TicketReleased: "ticket.released",

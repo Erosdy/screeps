@@ -93,7 +93,7 @@ describe("AssignerService", () => {
       {
         level: "debug",
         event: "ticket.assigned",
-        fields: { creep: "Alice", ticketId: "fill:near:0", range: 1 },
+        fields: { creep: "Alice", ticketId: "fill:near:0", priority: 3, range: 1 },
       },
     ]);
   });

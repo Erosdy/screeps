@@ -83,6 +83,7 @@ export class AssignerService {
       this.logger.debug(LogEvent.TicketAssigned, {
         creep: creep.creepName,
         ticketId: best.ticket.id,
+        priority: best.ticket.priority,
         range: rangeBetween(creep.pos, best.pos),
       });
       freeTickets.splice(freeTickets.indexOf(best), 1);

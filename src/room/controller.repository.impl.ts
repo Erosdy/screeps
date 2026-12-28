@@ -9,7 +9,11 @@ export class ControllerRepositoryImpl implements ControllerRepository {
     for (const room of rooms) {
       const controller: StructureController | undefined = room.controller;
       if (controller?.my === true) {
-        controllers.push({ id: controller.id, roomName: room.name });
+        controllers.push({
+          id: controller.id,
+          roomName: room.name,
+          ticksToDowngrade: controller.ticksToDowngrade,
+        });
       }
     }
     return controllers;

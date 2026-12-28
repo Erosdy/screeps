@@ -23,6 +23,8 @@ export interface UpgradeNeed {
   readonly type: typeof TicketType.Upgrade;
   readonly targetId: Id<StructureController>;
   readonly roomName: string;
+  /** Ticks avant de perdre un niveau si personne ne l'upgrade. */
+  readonly ticksToDowngrade: number;
 }
 
 /** Une room à qui il manque des creeps pour atteindre sa population cible. */

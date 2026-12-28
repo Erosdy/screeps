@@ -32,6 +32,10 @@ export interface SegmentRoom {
   readonly creepsDelivering: number;
   readonly creepsWaiting: number;
   readonly creepsTarget: number;
+  /** Ticks avant que le controller perde un niveau. Absent avant la version du bot qui l'ajoute, comme le suivant. */
+  readonly ticksToDowngrade?: number;
+  /** Sous ce nombre de ticks, un ticket upgrade passe devant les autres. */
+  readonly downgradeThreshold?: number;
   /** Nos spawns dans la room. Absent avant la version du bot qui l'ajoute, comme les deux suivants. */
   readonly spawns?: number;
   /** Creeps hostiles présents. */

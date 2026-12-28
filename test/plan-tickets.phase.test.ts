@@ -26,7 +26,12 @@ const fill: Need = {
   roomName: "W1N1",
   missing: 50,
 };
-const upgrade: Need = { type: "upgrade", targetId: "ctrl1" as Id<StructureController>, roomName: "W1N1" };
+const upgrade: Need = {
+  type: "upgrade",
+  targetId: "ctrl1" as Id<StructureController>,
+  roomName: "W1N1",
+  ticksToDowngrade: 20000,
+};
 
 describe("PlanTicketsPhase", () => {
   it("range dans le board les tickets tirés des needs de toutes les sources", () => {

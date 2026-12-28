@@ -5,6 +5,8 @@ import type { TicketSettingsRepository } from "./ticket-settings.repository";
 
 const isAny = (): boolean => true;
 const isPositive = (value: number): boolean => value > 0;
+/** 0 est permis : aucun ticket upgrade ne devient urgent. */
+const isNotNegative = (value: number): boolean => value >= 0;
 const isCount = (value: number): boolean => Number.isInteger(value) && value >= 1;
 
 /** Relit `Memory.config.ticket` à chaque appel. */
@@ -19,6 +21,7 @@ export class TicketSettingsRepositoryImpl implements TicketSettingsRepository {
         build: overrideNumber(priority, "build", defaults.build, isAny),
         fill: overrideNumber(priority, "fill", defaults.fill, isAny),
         spawn: overrideNumber(priority, "spawn", defaults.spawn, isAny),
+        urgentUpgrade: overrideNumber(priority, "urgentUpgrade", defaults.urgentUpgrade, isAny),
       },
       energyPerFillTicket: overrideNumber(
         section,
@@ -33,6 +36,12 @@ export class TicketSettingsRepositoryImpl implements TicketSettingsRepository {
         isPositive,
       ),
       maxCreepsPerSite: overrideNumber(section, "maxCreepsPerSite", TicketConfig.maxCreepsPerSite, isCount),
+      downgradeThreshold: overrideNumber(
+        section,
+        "downgradeThreshold",
+        TicketConfig.downgradeThreshold,
+        isNotNegative,
+      ),
     };
   }
 }

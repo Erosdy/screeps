@@ -48,6 +48,7 @@ Bot [Screeps](https://screeps.com) en TypeScript strict. La v1 (architecture « 
 - Code et commentaires en français, identifiants en anglais.
 - Les décisions structurantes sont écrites en ADR courts dans `docs/adr/`. La dette et les idées vont en issues GitHub.
 - Méthode : make it work, make it right, make it fast. YAGNI.
+- Chaque PR se vérifie par des tests unitaires, pas au banc d'essai : il prend trop de temps. Le banc sert à la fin de chaque jalon, pour optimiser l'ensemble.
 - La lisibilité prime. On ne la sacrifie au CPU qu'après une mesure du profiler, et la version optimisée reste isolée dans une fonction bien nommée, avec un commentaire qui dit pourquoi. En pratique :
   - une boucle itère sur une variable nommée, pas sur le résultat d'un appel (`const rooms: Room[] = Object.values(Game.rooms); for (const room of rooms)`) ;
   - une variable déclare son type quand il ne se devine pas en lisant la partie droite, car on relit souvent sans IDE : appels à l'API Screeps (`const structures: AnyStructure[] = room.find(FIND_STRUCTURES)`), lectures qui peuvent être `undefined`, retours de nos repositories et services. Pas d'annotation quand c'est évident (`Math.ceil`, littéral, `new`) ;

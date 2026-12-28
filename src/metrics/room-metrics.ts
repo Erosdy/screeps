@@ -6,6 +6,10 @@ export interface RoomMetrics {
   readonly rcl: number;
   readonly progress: number;
   readonly progressTotal: number;
+  /** Ticks avant que le controller perde un niveau. */
+  readonly ticksToDowngrade: number;
+  /** Sous ce nombre de ticks, un ticket upgrade passe devant les autres : explique un build délaissé. */
+  readonly downgradeThreshold: number;
   readonly energy: number;
   readonly energyCapacity: number;
   /** Énergie en réserve : storage, terminal et containers. `energy` ne compte que spawns et extensions. */
