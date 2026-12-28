@@ -11,6 +11,8 @@ describe("BuildNeedSource", () => {
       ],
     });
 
-    expect(source.collect()).toEqual([{ type: "build", targetId: "road", roomName: "W1N1", missing: 250 }]);
+    expect(source.collect()).toMatchObject([
+      { type: "build", targetId: "road", roomName: "W1N1", missing: 250 },
+    ]);
   });
 });

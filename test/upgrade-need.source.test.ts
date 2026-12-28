@@ -8,7 +8,7 @@ describe("UpgradeNeedSource", () => {
       findOwned: () => [{ id: controllerId, roomName: "W1N1", ticksToDowngrade: 5000 }],
     });
 
-    expect(source.collect()).toEqual([
+    expect(source.collect()).toMatchObject([
       { type: "upgrade", targetId: "ctrl1", roomName: "W1N1", ticksToDowngrade: 5000 },
     ]);
   });

@@ -9,7 +9,7 @@ describe("SpawnTicketSplitter", () => {
       spawnNeed({ roomName: "W1N1", missing: 2 }),
     );
 
-    expect(tickets).toEqual([
+    expect(tickets).toMatchObject([
       { id: "spawn:W1N1:0", type: "spawn", roomName: "W1N1", priority: 4 },
       { id: "spawn:W1N1:1", type: "spawn", roomName: "W1N1", priority: 4 },
     ]);

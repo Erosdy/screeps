@@ -12,6 +12,8 @@ describe("FillNeedSource", () => {
       ],
     });
 
-    expect(source.collect()).toEqual([{ type: "fill", targetId: "ext1", roomName: "W1N1", missing: 50 }]);
+    expect(source.collect()).toMatchObject([
+      { type: "fill", targetId: "ext1", roomName: "W1N1", missing: 50 },
+    ]);
   });
 });

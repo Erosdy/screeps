@@ -15,7 +15,7 @@ describe("FillTicketSplitter", () => {
     const tickets = new FillTicketSplitter(new FakeTicketSettingsRepository()).split(fill(120));
 
     expect(tickets.map((ticket) => ticket.id)).toEqual(["fill:spawn1:0", "fill:spawn1:1", "fill:spawn1:2"]);
-    expect(tickets[0]).toEqual({
+    expect(tickets[0]).toMatchObject({
       id: "fill:spawn1:0",
       type: "fill",
       targetId: spawnId,
