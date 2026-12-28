@@ -1,5 +1,6 @@
 import type { GameMetrics } from "./game-metrics";
 import type { HarvestSource } from "../room/harvest-source";
+import type { RoomRepository } from "../room/room.repository";
 import type { SourceRepository } from "../room/source.repository";
 import { populationTarget } from "../spawn/population-target";
 import type { SpawnSettings } from "../spawn/spawn-settings";
@@ -119,17 +120,20 @@ const readSources = (
 };
 
 export class GameMetricsRepositoryImpl implements GameMetricsRepository {
+  private readonly roomRepository: RoomRepository;
   private readonly sourceRepository: SourceRepository;
   private readonly threatRepository: ThreatRepository;
   private readonly spawnSettingsRepository: SpawnSettingsRepository;
   private readonly ticketSettingsRepository: TicketSettingsRepository;
 
   constructor(
+    roomRepository: RoomRepository,
     sourceRepository: SourceRepository,
     threatRepository: ThreatRepository,
     spawnSettingsRepository: SpawnSettingsRepository,
     ticketSettingsRepository: TicketSettingsRepository,
   ) {
+    this.roomRepository = roomRepository;
     this.sourceRepository = sourceRepository;
     this.threatRepository = threatRepository;
     this.spawnSettingsRepository = spawnSettingsRepository;
@@ -146,10 +150,11 @@ export class GameMetricsRepositoryImpl implements GameMetricsRepository {
     const sourcesByRoom: Map<string, Record<string, SourceMetrics>> = readSources(harvestSources);
     const rooms: Record<string, RoomMetrics> = {};
     const tripCounts: Map<string, TripCounts> = countCreepsByTrip();
-    const visibleRooms: Room[] = Object.values(Game.rooms);
-    for (const room of visibleRooms) {
-      const controller: StructureController | undefined = room.controller;
-      if (controller?.my === true) {
+    const roomNames: string[] = this.roomRepository.findOwnedNames();
+    for (const roomName of roomNames) {
+      const room: Room | undefined = Game.rooms[roomName];
+      const controller: StructureController | undefined = room?.controller;
+      if (room !== undefined && controller !== undefined) {
         const { stored, capacity } = reserve(room);
         const trips: TripCounts | undefined = tripCounts.get(room.name);
         const threat: RoomThreat | undefined = this.threatRepository.findThreat(room.name);

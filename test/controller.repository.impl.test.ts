@@ -15,7 +15,7 @@ describe("ControllerRepositoryImpl.findOwned", () => {
       },
     });
 
-    expect(new ControllerRepositoryImpl().findOwned()).toEqual([
+    expect(new ControllerRepositoryImpl({ findOwnedNames: () => ["W1N1"] }).findOwned()).toEqual([
       { id: "ctrl1", roomName: "W1N1", ticksToDowngrade: 5000 },
     ]);
   });

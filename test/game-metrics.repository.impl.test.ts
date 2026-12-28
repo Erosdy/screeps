@@ -49,6 +49,7 @@ describe("GameMetricsRepositoryImpl.read", () => {
 
     expect(
       new GameMetricsRepositoryImpl(
+        { findOwnedNames: () => ["W1N1"] },
         {
           findAll: () => [
             // ids factices : casts sans risque dans un test

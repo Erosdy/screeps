@@ -1,4 +1,5 @@
 import type { HarvestSource } from "./harvest-source";
+import type { RoomRepository } from "./room.repository";
 import type { SourceRepository } from "./source.repository";
 
 /** Bord praticable de la map : les cases 0 et 49 sont des sorties de room. */
@@ -24,19 +25,26 @@ const countSlots = (terrain: RoomTerrain, x: number, y: number): number => {
 
 /** Lit `Game` à chaque appel, sans en garder de référence. */
 export class SourceRepositoryImpl implements SourceRepository {
+  private readonly roomRepository: RoomRepository;
+
+  constructor(roomRepository: RoomRepository) {
+    this.roomRepository = roomRepository;
+  }
+
   findAll(): HarvestSource[] {
     const harvestSources: HarvestSource[] = [];
-    const rooms: Room[] = Object.values(Game.rooms);
-    for (const room of rooms) {
-      if (room.controller?.my !== true) {
+    const roomNames: string[] = this.roomRepository.findOwnedNames();
+    for (const roomName of roomNames) {
+      const room: Room | undefined = Game.rooms[roomName];
+      if (room === undefined) {
         continue;
       }
-      const terrain: RoomTerrain = Game.map.getRoomTerrain(room.name);
+      const terrain: RoomTerrain = Game.map.getRoomTerrain(roomName);
       const sources: Source[] = room.find(FIND_SOURCES);
       for (const source of sources) {
         harvestSources.push({
           id: source.id,
-          pos: { x: source.pos.x, y: source.pos.y, roomName: room.name },
+          pos: { x: source.pos.x, y: source.pos.y, roomName },
           slots: countSlots(terrain, source.pos.x, source.pos.y),
         });
       }

@@ -23,7 +23,7 @@ describe("SourceRepositoryImpl.findAll", () => {
       map: { getRoomTerrain: () => terrain },
     });
 
-    expect(new SourceRepositoryImpl().findAll()).toEqual([
+    expect(new SourceRepositoryImpl({ findOwnedNames: () => ["W1N1"] }).findAll()).toEqual([
       { id: "src1", pos: { x: 10, y: 10, roomName: "W1N1" }, slots: 5 },
     ]);
   });
@@ -40,6 +40,6 @@ describe("SourceRepositoryImpl.findAll", () => {
     });
 
     // En (1, 1) : seules (1..2, 1..2) moins la source elle-même sont dans la zone praticable.
-    expect(new SourceRepositoryImpl().findAll()[0]?.slots).toBe(3);
+    expect(new SourceRepositoryImpl({ findOwnedNames: () => ["W1N1"] }).findAll()[0]?.slots).toBe(3);
   });
 });

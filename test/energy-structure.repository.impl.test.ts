@@ -29,7 +29,7 @@ describe("EnergyStructureRepositoryImpl.findAll", () => {
     vi.stubGlobal("RESOURCE_ENERGY", "energy");
     vi.stubGlobal("Game", { rooms: { W1N1: room("W1N1", true), W2N1: room("W2N1", false) } });
 
-    expect(new EnergyStructureRepositoryImpl().findAll()).toEqual([
+    expect(new EnergyStructureRepositoryImpl({ findOwnedNames: () => ["W1N1"] }).findAll()).toEqual([
       { id: "spawn1", roomName: "W1N1", missing: 0 },
       { id: "ext1", roomName: "W1N1", missing: 50 },
     ]);

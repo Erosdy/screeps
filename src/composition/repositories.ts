@@ -18,24 +18,26 @@ import { GameMetricsRepositoryImpl } from "../metrics/game-metrics.repository.im
 
 /** Les repositories et adaptateurs : seuls à toucher `Game` et `Memory`. */
 export const createRepositories = () => {
-  const sourceRepository = new SourceRepositoryImpl();
+  const roomRepository = new RoomRepositoryImpl();
+  const sourceRepository = new SourceRepositoryImpl(roomRepository);
   const threatRepository = new ThreatRepositoryImpl();
   const spawnSettingsRepository = new SpawnSettingsRepositoryImpl();
   const ticketSettingsRepository = new TicketSettingsRepositoryImpl();
   return {
     constructionSiteRepository: new ConstructionSiteRepositoryImpl(),
-    controllerRepository: new ControllerRepositoryImpl(),
+    controllerRepository: new ControllerRepositoryImpl(roomRepository),
     creepActionsAdapter: new CreepActionsAdapterImpl(),
     creepRepository: new CreepRepositoryImpl(),
-    energyStructureRepository: new EnergyStructureRepositoryImpl(),
+    energyStructureRepository: new EnergyStructureRepositoryImpl(roomRepository),
     gameMetricsRepository: new GameMetricsRepositoryImpl(
+      roomRepository,
       sourceRepository,
       threatRepository,
       spawnSettingsRepository,
       ticketSettingsRepository,
     ),
     metricsSegmentRepository: new MetricsSegmentRepositoryImpl(MetricsConfig.segmentId),
-    roomRepository: new RoomRepositoryImpl(),
+    roomRepository,
     sourceRepository,
     spawnActionsAdapter: new SpawnActionsAdapterImpl(),
     spawnRepository: new SpawnRepositoryImpl(),
