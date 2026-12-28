@@ -2,37 +2,33 @@ import { describe, expect, it } from "vitest";
 import { ProfileSection } from "../src/kernel/profile-section";
 import type { GameMetrics } from "../src/metrics/game-metrics";
 import { ActionCounter } from "../src/metrics/action-counter";
+import { GameMetricsService } from "../src/metrics/game-metrics.service";
 import { MetricsService } from "../src/metrics/metrics.service";
 import { TicketStatsService } from "../src/metrics/ticket-stats.service";
-import { noHostileParts } from "../src/threat/no-hostile-parts";
+import { SourceService } from "../src/room/source.service";
+import { PopulationService } from "../src/spawn/population.service";
 import { TicketBoard } from "../src/ticket/ticket-board";
 import { FakeCreepRepository } from "./fake-creep.repository";
+import { FakeLogger } from "./fake-logger";
+import { FakeSpawnSettingsRepository } from "./fake-spawn-settings.repository";
+import { FakeThreatRepository } from "./fake-threat.repository";
+import { FakeTicketSettingsRepository } from "./fake-ticket-settings.repository";
 
-const game: GameMetrics = {
-  bucket: 9500,
-  cpuLimit: 20,
-  creeps: 3,
-  rooms: {
-    W1N1: {
-      rcl: 2,
-      progress: 10,
-      progressTotal: 45000,
-      ticksToDowngrade: 7500,
-      downgradeThreshold: 6000,
-      energy: 300,
-      energyCapacity: 550,
-      storedEnergy: 1000,
-      storedEnergyCapacity: 1_000_000,
-      creepsHarvesting: 2,
-      creepsDelivering: 1,
-      creepsWaiting: 0,
-      creepsTarget: 4,
-      spawns: 1,
-      hostiles: 0,
-      hostileParts: noHostileParts(),
-      sources: { src1: { energy: 1200, energyCapacity: 3000, slots: 3, reserved: 2 } },
-    },
-  },
+const game: GameMetrics = { bucket: 9500, cpuLimit: 20, creeps: 3, rooms: {} };
+
+/** Une colonie sans room : le détail des rooms est testé avec `GameMetricsService`. */
+const gameMetricsServiceFor = (metrics: GameMetrics): GameMetricsService => {
+  const sourceRepository = { findAll: () => [] };
+  const creepRepository = new FakeCreepRepository();
+  return new GameMetricsService(
+    { read: () => ({ ...metrics, rooms: {}, sources: {} }) },
+    sourceRepository,
+    creepRepository,
+    new FakeThreatRepository(),
+    new FakeTicketSettingsRepository(),
+    new PopulationService(sourceRepository, new FakeSpawnSettingsRepository()),
+    new SourceService(sourceRepository, creepRepository, new FakeLogger()),
+  );
 };
 
 const setup = (historySize: number) => {
@@ -40,7 +36,7 @@ const setup = (historySize: number) => {
   const actions = new ActionCounter();
   actions.record("move", -11);
   const service = new MetricsService(
-    { read: () => game },
+    gameMetricsServiceFor(game),
     { write: (content) => writes.push(content) },
     actions,
     new TicketStatsService(new TicketBoard(), new FakeCreepRepository()),

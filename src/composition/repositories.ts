@@ -14,37 +14,27 @@ import { SpawnSettingsRepositoryImpl } from "../spawn/spawn-settings.repository.
 import { TicketSettingsRepositoryImpl } from "../ticket/ticket-settings.repository.impl";
 import { ThreatRepositoryImpl } from "../threat/threat.repository.impl";
 import { TicketTargetRepositoryImpl } from "../ticket/ticket-target.repository.impl";
-import { GameMetricsRepositoryImpl } from "../metrics/game-metrics.repository.impl";
+import { GameStateRepositoryImpl } from "../metrics/game-state.repository.impl";
 
 /** Les repositories et adaptateurs : seuls à toucher `Game` et `Memory`. */
 export const createRepositories = () => {
   const roomRepository = new RoomRepositoryImpl();
-  const sourceRepository = new SourceRepositoryImpl(roomRepository);
-  const threatRepository = new ThreatRepositoryImpl();
-  const spawnSettingsRepository = new SpawnSettingsRepositoryImpl();
-  const ticketSettingsRepository = new TicketSettingsRepositoryImpl();
   return {
     constructionSiteRepository: new ConstructionSiteRepositoryImpl(),
     controllerRepository: new ControllerRepositoryImpl(roomRepository),
     creepActionsAdapter: new CreepActionsAdapterImpl(),
     creepRepository: new CreepRepositoryImpl(),
     energyStructureRepository: new EnergyStructureRepositoryImpl(roomRepository),
-    gameMetricsRepository: new GameMetricsRepositoryImpl(
-      roomRepository,
-      sourceRepository,
-      threatRepository,
-      spawnSettingsRepository,
-      ticketSettingsRepository,
-    ),
+    gameStateRepository: new GameStateRepositoryImpl(roomRepository),
     metricsSegmentRepository: new MetricsSegmentRepositoryImpl(MetricsConfig.segmentId),
     roomRepository,
-    sourceRepository,
+    sourceRepository: new SourceRepositoryImpl(roomRepository),
     spawnActionsAdapter: new SpawnActionsAdapterImpl(),
     spawnRepository: new SpawnRepositoryImpl(),
-    spawnSettingsRepository,
+    spawnSettingsRepository: new SpawnSettingsRepositoryImpl(),
     structureRepository: new StructureRepositoryImpl(),
-    threatRepository,
-    ticketSettingsRepository,
+    threatRepository: new ThreatRepositoryImpl(),
+    ticketSettingsRepository: new TicketSettingsRepositoryImpl(),
     ticketTargetRepository: new TicketTargetRepositoryImpl(),
   };
 };
