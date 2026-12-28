@@ -15,30 +15,13 @@ import { FakeCreepActionsAdapter } from "./fake-creep-actions.adapter";
 import { FakeCreepRepository } from "./fake-creep.repository";
 import { FakeLogger } from "./fake-logger";
 import { stubScreepsReturnCodes } from "./screeps-return-codes";
+import { buildTicket, fillTicket, upgradeTicket } from "./ticket.fixture";
 
 // ids factices : casts sans risque dans un test
 const source: HarvestSource = { id: "src" as Id<Source>, pos: at(12, 10), slots: 2 };
-const fill: CreepTicket = {
-  id: "fill:ext:0",
-  type: "fill",
-  targetId: "ext" as Id<StructureExtension>,
-  priority: 3,
-  roomName: "W1N1",
-};
-const build: CreepTicket = {
-  id: "build:site:0",
-  type: "build",
-  targetId: "site" as Id<ConstructionSite>,
-  priority: 2,
-  roomName: "W1N1",
-};
-const upgrade: CreepTicket = {
-  id: "upgrade:ctrl:0",
-  type: "upgrade",
-  targetId: "ctrl" as Id<StructureController>,
-  priority: 1,
-  roomName: "W1N1",
-};
+const fill: CreepTicket = fillTicket({ targetId: "ext" as Id<StructureExtension> });
+const build: CreepTicket = buildTicket({ targetId: "site" as Id<ConstructionSite> });
+const upgrade: CreepTicket = upgradeTicket({ targetId: "ctrl" as Id<StructureController> });
 
 interface Run {
   readonly actions: FakeCreepActionsAdapter;

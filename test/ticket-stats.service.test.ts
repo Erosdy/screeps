@@ -4,16 +4,10 @@ import type { Ticket } from "../src/ticket/ticket";
 import { TicketBoard } from "../src/ticket/ticket-board";
 import { at, creepState } from "./creep-state.fixture";
 import { FakeCreepRepository } from "./fake-creep.repository";
+import { buildTicket, spawnTicket } from "./ticket.fixture";
 
-// ids factices : casts sans risque dans un test
-const build = (index: number): Ticket => ({
-  id: `build:site:${String(index)}`,
-  type: "build",
-  targetId: "site" as Id<ConstructionSite>,
-  priority: 2,
-  roomName: "W1N1",
-});
-const spawn: Ticket = { id: "spawn:W2N1:0", type: "spawn", priority: 4, roomName: "W2N1" };
+const build = (index: number): Ticket => buildTicket({ id: `build:site:${String(index)}`, roomName: "W1N1" });
+const spawn: Ticket = spawnTicket({ id: "spawn:W2N1:0", roomName: "W2N1" });
 
 describe("TicketStatsService", () => {
   it("compte les tickets par room et par type, et ceux qu'un creep tient", () => {

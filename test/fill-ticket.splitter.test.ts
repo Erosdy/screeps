@@ -2,10 +2,11 @@ import { describe, expect, it } from "vitest";
 import type { FillNeed } from "../src/need/need";
 import { FillTicketSplitter } from "../src/ticket/fill-ticket.splitter";
 import { FakeTicketSettingsRepository } from "./fake-ticket-settings.repository";
+import { fillNeed } from "./need.fixture";
 
 const spawnId = "spawn1" as Id<StructureSpawn>; // id factice : cast sans risque dans un test
 
-const fill = (missing: number): FillNeed => ({ type: "fill", targetId: spawnId, roomName: "W1N1", missing });
+const fill = (missing: number): FillNeed => fillNeed({ targetId: spawnId, missing });
 const ids = (missing: number): string[] =>
   new FillTicketSplitter(new FakeTicketSettingsRepository()).split(fill(missing)).map((ticket) => ticket.id);
 

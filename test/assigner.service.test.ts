@@ -3,27 +3,20 @@ import { AssignerService } from "../src/assignment/assigner.service";
 import type { CreepState } from "../src/creep/creep-state";
 import type { Position } from "../src/map/position";
 import type { CreepTicket } from "../src/ticket/ticket";
-import type { TicketId } from "../src/ticket/ticket-id";
 import type { TicketTargetRepository } from "../src/ticket/ticket-target.repository";
 import { at, creepState } from "./creep-state.fixture";
 import { FakeCreepRepository } from "./fake-creep.repository";
 import { FakeLogger } from "./fake-logger";
+import { fillTicket, upgradeTicket } from "./ticket.fixture";
 
-// ids factices : casts sans risque dans un test
-const fill = (target: string, index = 0): CreepTicket => ({
-  id: `fill:${target}:${String(index)}` as TicketId,
-  type: "fill",
-  targetId: target as Id<StructureExtension>,
-  priority: 3,
-  roomName: "W1N1",
-});
-const upgrade = (index = 0): CreepTicket => ({
-  id: `upgrade:ctrl:${String(index)}` as TicketId,
-  type: "upgrade",
-  targetId: "ctrl" as Id<StructureController>,
-  priority: 1,
-  roomName: "W1N1",
-});
+// id factice : cast sans risque dans un test
+const fill = (target: string, index = 0): CreepTicket =>
+  fillTicket({
+    id: `fill:${target}:${String(index)}`,
+    targetId: target as Id<StructureExtension>,
+    priority: 3,
+  });
+const upgrade = (): CreepTicket => upgradeTicket({ id: "upgrade:ctrl:0", priority: 1 });
 
 const targetsAt = (positions: Readonly<Record<string, Position>>): TicketTargetRepository => ({
   findPosition: (targetId) => positions[targetId],
