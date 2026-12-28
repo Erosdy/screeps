@@ -9,6 +9,8 @@ export interface TicketSettings {
     readonly build: number;
     readonly fill: number;
     readonly spawn: number;
+    /** Le premier ticket upgrade d'un controller passé sous `downgradeThreshold`. */
+    readonly urgentUpgrade: number;
   };
   /** Énergie livrée par ticket fill : ce que porte un creep de base (`WORK, CARRY, MOVE`). */
   readonly energyPerFillTicket: number;
@@ -16,4 +18,6 @@ export interface TicketSettings {
   readonly energyPerBuildTicket: number;
   /** Au-delà, un gros chantier aspirerait toute la colonie et rien d'autre n'avancerait. */
   readonly maxCreepsPerSite: number;
+  /** Sous ce nombre de ticks avant de perdre un niveau, un ticket upgrade devient urgent. */
+  readonly downgradeThreshold: number;
 }

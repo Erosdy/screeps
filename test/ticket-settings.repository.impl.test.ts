@@ -23,9 +23,28 @@ describe("TicketSettingsRepositoryImpl.get", () => {
     });
   });
 
+  it("surcharge le seuil du controller et sa priorité, 0 compris", () => {
+    vi.stubGlobal("Memory", {
+      config: { ticket: { priority: { urgentUpgrade: 2 }, downgradeThreshold: 0 } },
+    });
+
+    expect(new TicketSettingsRepositoryImpl().get()).toEqual({
+      ...TicketConfig,
+      priority: { ...TicketConfig.priority, urgentUpgrade: 2 },
+      downgradeThreshold: 0,
+    });
+  });
+
   it("retombe sur le défaut pour chaque champ invalide", () => {
     vi.stubGlobal("Memory", {
-      config: { ticket: { priority: { fill: "high" }, energyPerFillTicket: -50, maxCreepsPerSite: 0 } },
+      config: {
+        ticket: {
+          priority: { fill: "high" },
+          energyPerFillTicket: -50,
+          maxCreepsPerSite: 0,
+          downgradeThreshold: -1,
+        },
+      },
     });
 
     expect(new TicketSettingsRepositoryImpl().get()).toEqual(TicketConfig);

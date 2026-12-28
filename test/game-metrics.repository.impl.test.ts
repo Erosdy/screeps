@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { GameMetricsRepositoryImpl } from "../src/metrics/game-metrics.repository.impl";
 import { noHostileParts } from "../src/threat/no-hostile-parts";
 import { FakeSpawnSettingsRepository } from "./fake-spawn-settings.repository";
+import { FakeTicketSettingsRepository } from "./fake-ticket-settings.repository";
 
 const FIND_MY_SPAWNS = 112;
 
@@ -9,7 +10,10 @@ const room = (name: string, my: boolean | undefined) => ({
   name,
   energyAvailable: 300,
   energyCapacityAvailable: 550,
-  controller: my === undefined ? undefined : { my, level: 2, progress: 10, progressTotal: 45000 },
+  controller:
+    my === undefined
+      ? undefined
+      : { my, level: 2, progress: 10, progressTotal: 45000, ticksToDowngrade: 7500 },
   storage: { store: { energy: 1000, getCapacity: () => 1_000_000 } },
   terminal: undefined,
   find: (type: number) =>
@@ -57,6 +61,7 @@ describe("GameMetricsRepositoryImpl.read", () => {
           findDestroyedIds: () => [],
         },
         new FakeSpawnSettingsRepository(),
+        new FakeTicketSettingsRepository(),
       ).read(),
     ).toEqual({
       bucket: 9500,
@@ -67,6 +72,8 @@ describe("GameMetricsRepositoryImpl.read", () => {
           rcl: 2,
           progress: 10,
           progressTotal: 45000,
+          ticksToDowngrade: 7500,
+          downgradeThreshold: 6000,
           energy: 300,
           energyCapacity: 550,
           storedEnergy: 1200,

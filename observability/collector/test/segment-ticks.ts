@@ -14,6 +14,8 @@ export const segmentTick = (t: number, cpu = 5, sections: Record<string, number>
       rcl: 2,
       progress: 10,
       progressTotal: 45000,
+      ticksToDowngrade: 7500,
+      downgradeThreshold: 6000,
       energy: 300,
       energyCapacity: 550,
       storedEnergy: 1000,

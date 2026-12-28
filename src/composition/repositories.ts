@@ -21,6 +21,7 @@ export const createRepositories = () => {
   const sourceRepository = new SourceRepositoryImpl();
   const threatRepository = new ThreatRepositoryImpl();
   const spawnSettingsRepository = new SpawnSettingsRepositoryImpl();
+  const ticketSettingsRepository = new TicketSettingsRepositoryImpl();
   return {
     constructionSiteRepository: new ConstructionSiteRepositoryImpl(),
     controllerRepository: new ControllerRepositoryImpl(),
@@ -31,6 +32,7 @@ export const createRepositories = () => {
       sourceRepository,
       threatRepository,
       spawnSettingsRepository,
+      ticketSettingsRepository,
     ),
     metricsSegmentRepository: new MetricsSegmentRepositoryImpl(MetricsConfig.segmentId),
     roomRepository: new RoomRepositoryImpl(),
@@ -40,7 +42,7 @@ export const createRepositories = () => {
     spawnSettingsRepository,
     structureRepository: new StructureRepositoryImpl(),
     threatRepository,
-    ticketSettingsRepository: new TicketSettingsRepositoryImpl(),
+    ticketSettingsRepository,
     ticketTargetRepository: new TicketTargetRepositoryImpl(),
   };
 };

@@ -7,6 +7,8 @@ import type { SpawnSettingsRepository } from "../spawn/spawn-settings.repository
 import { noHostileParts } from "../threat/no-hostile-parts";
 import type { RoomThreat } from "../threat/room-threat";
 import type { ThreatRepository } from "../threat/threat.repository";
+import type { TicketSettings } from "../ticket/ticket-settings";
+import type { TicketSettingsRepository } from "../ticket/ticket-settings.repository";
 import type { GameMetricsRepository } from "./game-metrics.repository";
 import type { RoomMetrics } from "./room-metrics";
 import type { SourceMetrics } from "./source-metrics";
@@ -120,15 +122,18 @@ export class GameMetricsRepositoryImpl implements GameMetricsRepository {
   private readonly sourceRepository: SourceRepository;
   private readonly threatRepository: ThreatRepository;
   private readonly spawnSettingsRepository: SpawnSettingsRepository;
+  private readonly ticketSettingsRepository: TicketSettingsRepository;
 
   constructor(
     sourceRepository: SourceRepository,
     threatRepository: ThreatRepository,
     spawnSettingsRepository: SpawnSettingsRepository,
+    ticketSettingsRepository: TicketSettingsRepository,
   ) {
     this.sourceRepository = sourceRepository;
     this.threatRepository = threatRepository;
     this.spawnSettingsRepository = spawnSettingsRepository;
+    this.ticketSettingsRepository = ticketSettingsRepository;
   }
 
   read(): GameMetrics {
@@ -137,6 +142,7 @@ export class GameMetricsRepositoryImpl implements GameMetricsRepository {
       harvestSources,
       this.spawnSettingsRepository.get(),
     );
+    const ticketSettings: TicketSettings = this.ticketSettingsRepository.get();
     const sourcesByRoom: Map<string, Record<string, SourceMetrics>> = readSources(harvestSources);
     const rooms: Record<string, RoomMetrics> = {};
     const tripCounts: Map<string, TripCounts> = countCreepsByTrip();
@@ -152,6 +158,8 @@ export class GameMetricsRepositoryImpl implements GameMetricsRepository {
           rcl: controller.level,
           progress: controller.progress,
           progressTotal: controller.progressTotal,
+          ticksToDowngrade: controller.ticksToDowngrade,
+          downgradeThreshold: ticketSettings.downgradeThreshold,
           energy: room.energyAvailable,
           energyCapacity: room.energyCapacityAvailable,
           storedEnergy: stored,

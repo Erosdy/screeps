@@ -16,6 +16,7 @@ export class UpgradeNeedSource implements NeedSource {
       type: TicketType.Upgrade,
       targetId: controller.id,
       roomName: controller.roomName,
+      ticksToDowngrade: controller.ticksToDowngrade,
     }));
   }
 }

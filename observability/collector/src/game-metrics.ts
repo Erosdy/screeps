@@ -9,11 +9,22 @@ import type { TickGap } from "./tick-gap.ts";
 const CPU_BUCKETS: readonly number[] = [1, 2, 5, 10, 15, 20, 30, 50, 100, 200, 500];
 
 /** Champs ajoutés après la v1 : absents des segments d'un bot plus ancien. */
-type OptionalRoomField = "sources" | "spawns" | "hostiles" | "hostileParts";
+type OptionalRoomGauge = "ticksToDowngrade" | "downgradeThreshold" | "spawns" | "hostiles";
+type OptionalRoomField = OptionalRoomGauge | "sources" | "hostileParts";
 type RoomField = Exclude<keyof SegmentRoom, OptionalRoomField>;
 
 /** Jauges par room publiées seulement quand le bot les fournit. */
-const OPTIONAL_ROOM_GAUGES: readonly (readonly [string, "spawns" | "hostiles", string])[] = [
+const OPTIONAL_ROOM_GAUGES: readonly (readonly [string, OptionalRoomGauge, string])[] = [
+  [
+    "screeps_room_controller_ticks_to_downgrade",
+    "ticksToDowngrade",
+    "Ticks avant que le controller perde un niveau",
+  ],
+  [
+    "screeps_room_controller_downgrade_threshold",
+    "downgradeThreshold",
+    "Sous ce nombre de ticks, un ticket upgrade passe devant les autres",
+  ],
   ["screeps_room_spawns", "spawns", "Nos spawns dans la room : 0, elle ne peut plus produire de creeps"],
   ["screeps_room_hostiles", "hostiles", "Creeps hostiles présents dans la room"],
 ];

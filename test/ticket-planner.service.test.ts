@@ -10,7 +10,12 @@ const fill: Need = {
   roomName: "W1N1",
   missing: 50,
 };
-const upgrade: Need = { type: "upgrade", targetId: "ctrl1" as Id<StructureController>, roomName: "W1N1" };
+const upgrade: Need = {
+  type: "upgrade",
+  targetId: "ctrl1" as Id<StructureController>,
+  roomName: "W1N1",
+  ticksToDowngrade: 20000,
+};
 const spawn: Need = { type: "spawn", roomName: "W1N1", missing: 2 };
 const build: Need = {
   type: "build",

@@ -94,6 +94,19 @@ describe("GameMetrics", () => {
     expect(valueOf(text, 'screeps_tickets_assigned{shard="shard3",room="W1N1",type="build"}')).toBe(1);
   });
 
+  it("publie les ticks avant la perte d'un niveau et le seuil", () => {
+    const metrics = new GameMetrics("shard3");
+    metrics.ingest([segmentTick(1)]);
+
+    const text = metrics.render();
+    expect(valueOf(text, 'screeps_room_controller_ticks_to_downgrade{shard="shard3",room="W1N1"}')).toBe(
+      7500,
+    );
+    expect(valueOf(text, 'screeps_room_controller_downgrade_threshold{shard="shard3",room="W1N1"}')).toBe(
+      6000,
+    );
+  });
+
   it("publie les spawns et les hostiles de chaque room au dernier tick", () => {
     const metrics = new GameMetrics("shard3");
     metrics.ingest([segmentTick(10)]);
