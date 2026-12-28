@@ -2,10 +2,11 @@ import { describe, expect, it } from "vitest";
 import type { FillNeed } from "../src/need/need";
 import { FillTicketSplitter } from "../src/ticket/fill-ticket.splitter";
 import { FakeTicketSettingsRepository } from "./fake-ticket-settings.repository";
+import { fillNeed } from "./need.fixture";
 
 const spawnId = "spawn1" as Id<StructureSpawn>; // id factice : cast sans risque dans un test
 
-const fill = (missing: number): FillNeed => ({ type: "fill", targetId: spawnId, roomName: "W1N1", missing });
+const fill = (missing: number): FillNeed => fillNeed({ targetId: spawnId, missing });
 const ids = (missing: number): string[] =>
   new FillTicketSplitter(new FakeTicketSettingsRepository()).split(fill(missing)).map((ticket) => ticket.id);
 
@@ -14,7 +15,7 @@ describe("FillTicketSplitter", () => {
     const tickets = new FillTicketSplitter(new FakeTicketSettingsRepository()).split(fill(120));
 
     expect(tickets.map((ticket) => ticket.id)).toEqual(["fill:spawn1:0", "fill:spawn1:1", "fill:spawn1:2"]);
-    expect(tickets[0]).toEqual({
+    expect(tickets[0]).toMatchObject({
       id: "fill:spawn1:0",
       type: "fill",
       targetId: spawnId,

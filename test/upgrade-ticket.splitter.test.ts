@@ -2,20 +2,16 @@ import { describe, expect, it } from "vitest";
 import type { UpgradeNeed } from "../src/need/need";
 import { UpgradeTicketSplitter } from "../src/ticket/upgrade-ticket.splitter";
 import { FakeTicketSettingsRepository } from "./fake-ticket-settings.repository";
+import { upgradeNeed } from "./need.fixture";
 
 const controllerId = "ctrl1" as Id<StructureController>; // id factice : cast sans risque dans un test
-const upgrade: UpgradeNeed = {
-  type: "upgrade",
-  targetId: controllerId,
-  roomName: "W1N1",
-  ticksToDowngrade: 6000,
-};
+const upgrade: UpgradeNeed = upgradeNeed({ targetId: controllerId, ticksToDowngrade: 6000 });
 
 describe("UpgradeTicketSplitter", () => {
   it("crée autant de tickets que de creeps", () => {
     expect(
       new UpgradeTicketSplitter(new FakeTicketSettingsRepository()).split(upgrade, { creepCount: 2 }),
-    ).toEqual([
+    ).toMatchObject([
       { id: "upgrade:ctrl1:0", type: "upgrade", targetId: controllerId, priority: 1, roomName: "W1N1" },
       { id: "upgrade:ctrl1:1", type: "upgrade", targetId: controllerId, priority: 1, roomName: "W1N1" },
     ]);

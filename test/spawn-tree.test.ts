@@ -5,7 +5,8 @@ import { buildSpawnTree } from "../src/spawn/spawn-tree";
 import { FakeLogger } from "./fake-logger";
 import { FakeSpawnActionsAdapter } from "./fake-spawn-actions.adapter";
 import { stubScreepsReturnCodes } from "./screeps-return-codes";
-import { spawnState, spawnTicket } from "./spawn-state.fixture";
+import { spawnState } from "./spawn-state.fixture";
+import { spawnTicket } from "./ticket.fixture";
 import { SpawnConfig } from "../src/spawn/spawn-config";
 
 const run = (
@@ -25,7 +26,7 @@ describe("arbre du spawn", () => {
   it("avec un ticket et l'énergie, fabrique un creep et le logge", () => {
     const { actions, log } = run({
       spawn: spawnState("Spawn1"),
-      ticket: spawnTicket("W1N1"),
+      ticket: spawnTicket(),
       roomCreepCount: 2,
       spawnSettings: SpawnConfig,
     });
@@ -58,8 +59,7 @@ describe("arbre du spawn", () => {
     const spawn = spawnState("Spawn1", { energyAvailable: 300, energyCapacity: 550 });
 
     expect(
-      run({ spawn, ticket: spawnTicket("W1N1"), roomCreepCount: 2, spawnSettings: SpawnConfig }).actions
-        .calls,
+      run({ spawn, ticket: spawnTicket(), roomCreepCount: 2, spawnSettings: SpawnConfig }).actions.calls,
     ).toEqual([]);
   });
 
@@ -67,8 +67,7 @@ describe("arbre du spawn", () => {
     const spawn = spawnState("Spawn1", { energyAvailable: 300, energyCapacity: 550 });
 
     expect(
-      run({ spawn, ticket: spawnTicket("W1N1"), roomCreepCount: 0, spawnSettings: SpawnConfig }).actions
-        .calls,
+      run({ spawn, ticket: spawnTicket(), roomCreepCount: 0, spawnSettings: SpawnConfig }).actions.calls,
     ).toHaveLength(1);
   });
 
@@ -76,7 +75,7 @@ describe("arbre du spawn", () => {
     const { log } = run(
       {
         spawn: spawnState("Spawn1"),
-        ticket: spawnTicket("W1N1"),
+        ticket: spawnTicket(),
         roomCreepCount: 2,
         spawnSettings: SpawnConfig,
       },

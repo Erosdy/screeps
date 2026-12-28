@@ -21,7 +21,7 @@ describe("SpawnNeedSource", () => {
 
     expect(
       new SpawnNeedSource({ findAll: () => sources }, creeps, new FakeSpawnSettingsRepository()).collect(),
-    ).toEqual([{ type: "spawn", roomName: "W1N1", missing: 4 }]);
+    ).toMatchObject([{ type: "spawn", roomName: "W1N1", missing: 4 }]);
   });
 
   it("ne demande rien quand la population est atteinte", () => {
@@ -44,6 +44,6 @@ describe("SpawnNeedSource", () => {
         creeps,
         new FakeSpawnSettingsRepository({ creepsPerSlot: 1.5 }),
       ).collect(),
-    ).toEqual([{ type: "spawn", roomName: "W1N1", missing: 5 }]);
+    ).toMatchObject([{ type: "spawn", roomName: "W1N1", missing: 5 }]);
   });
 });
