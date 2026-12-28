@@ -2,6 +2,7 @@ import { AssignerService } from "../assignment/assigner.service";
 import { ConfigWatchService } from "../config/config-watch.service";
 import { ActionReporter } from "../creep/action-reporter";
 import { WorkCycleService } from "../creep/work-cycle.service";
+import { GameMetricsService } from "../metrics/game-metrics.service";
 import { MetricsConfig } from "../metrics/metrics-config";
 import { MetricsService } from "../metrics/metrics.service";
 import { TicketStatsService } from "../metrics/ticket-stats.service";
@@ -11,6 +12,7 @@ import type { NeedSource } from "../need/need-source";
 import { SpawnNeedSource } from "../need/spawn-need.source";
 import { UpgradeNeedSource } from "../need/upgrade-need.source";
 import { SourceService } from "../room/source.service";
+import { PopulationService } from "../spawn/population.service";
 import { SpawnAssignerService } from "../spawn/spawn-assigner.service";
 import { LossService } from "../threat/loss.service";
 import { ThreatWatchService } from "../threat/threat-watch.service";
@@ -33,11 +35,12 @@ export const createServices = (core: Core, repositories: Repositories) => {
     ticketSettingsRepository,
   } = repositories;
 
+  const populationService = new PopulationService(sourceRepository, spawnSettingsRepository);
   const needSources: NeedSource[] = [
     new FillNeedSource(repositories.energyStructureRepository),
     new BuildNeedSource(repositories.constructionSiteRepository),
     new UpgradeNeedSource(repositories.controllerRepository),
-    new SpawnNeedSource(sourceRepository, creepRepository, spawnSettingsRepository),
+    new SpawnNeedSource(populationService, creepRepository),
   ];
   const ticketPlanner = new TicketPlanner(
     new FillTicketSplitter(ticketSettingsRepository),
@@ -59,8 +62,17 @@ export const createServices = (core: Core, repositories: Repositories) => {
     logger,
   );
   const ticketStatsService = new TicketStatsService(ticketBoard, creepRepository);
+  const gameMetricsService = new GameMetricsService(
+    repositories.gameStateRepository,
+    sourceRepository,
+    creepRepository,
+    threatRepository,
+    ticketSettingsRepository,
+    populationService,
+    sourceService,
+  );
   const metricsService = new MetricsService(
-    repositories.gameMetricsRepository,
+    gameMetricsService,
     repositories.metricsSegmentRepository,
     actionCounter,
     ticketStatsService,

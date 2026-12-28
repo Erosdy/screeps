@@ -5,6 +5,6 @@ import type { CreepContext } from "./creep-context";
 /** Condition : le creep est dans la moitié « récolter » de son trajet. */
 export class IsHarvestingNode implements BehaviourNode<CreepContext> {
   tick(context: CreepContext): NodeStatus {
-    return context.working ? NodeStatus.Failure : NodeStatus.Success;
+    return context.creep.working ? NodeStatus.Failure : NodeStatus.Success;
   }
 }

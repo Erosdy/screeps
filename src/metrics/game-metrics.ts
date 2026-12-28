@@ -1,6 +1,6 @@
 import type { RoomMetrics } from "./room-metrics";
 
-/** Valeurs lues dans `Game` pour les métriques d'un tick. */
+/** État du jeu et de la colonie publié dans les métriques d'un tick. */
 export interface GameMetrics {
   readonly bucket: number;
   /** CPU autorisé par tick : le total doit rester en dessous en moyenne. */

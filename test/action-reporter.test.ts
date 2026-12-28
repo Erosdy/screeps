@@ -8,7 +8,6 @@ import { stubScreepsReturnCodes } from "./screeps-return-codes";
 
 const context: CreepContext = {
   creep: creepState("Bob", at(10, 10)),
-  working: false,
   ticket: undefined,
   target: undefined,
   source: undefined,

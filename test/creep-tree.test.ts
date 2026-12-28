@@ -27,6 +27,8 @@ interface Run {
   readonly actions: FakeCreepActionsAdapter;
   readonly repository: FakeCreepRepository;
   readonly log: FakeLogger;
+  /** Le contexte après le passage de l'arbre. */
+  readonly context: CreepContext;
 }
 
 /** Évalue l'arbre pour un creep, avec son ticket et la position de la cible. */
@@ -42,9 +44,9 @@ const run = (creep: CreepState, ticket?: CreepTicket, target?: Position): Run =>
     actions,
     new ActionReporter(log, new ActionCounter()),
   );
-  const context: CreepContext = { creep, working: creep.working, ticket, target, source: undefined };
+  const context: CreepContext = { creep, ticket, target, source: undefined };
   tree.tick(context);
-  return { actions, repository, log };
+  return { actions, repository, log, context };
 };
 
 describe("arbre du creep polyvalent", () => {
@@ -74,8 +76,9 @@ describe("arbre du creep polyvalent", () => {
   describe("livrer", () => {
     it("plein, il part livrer : working, source rendue, en route vers la cible", () => {
       const creep = creepState("Bob", at(11, 10), { ticketId: fill.id, sourceId: "src", energy: 50 });
-      const { actions, repository } = run(creep, fill, at(5, 5));
+      const { actions, repository, context } = run(creep, fill, at(5, 5));
 
+      expect(context.creep).toMatchObject({ working: true, sourceId: undefined });
       expect(repository.working.get("Bob")).toBe(true);
       expect(repository.sources.get("Bob")).toBeUndefined();
       expect(actions.calls).toEqual(["Bob move 5,5 range 1"]);
@@ -110,8 +113,9 @@ describe("arbre du creep polyvalent", () => {
 
   it("vide en fin de trajet : libère son ticket et repart récolter dans le même tick", () => {
     const creep = creepState("Bob", at(5, 6), { ticketId: fill.id, energy: 0, working: true });
-    const { actions, repository } = run(creep, fill, at(5, 5));
+    const { actions, repository, context } = run(creep, fill, at(5, 5));
 
+    expect(context.creep).toMatchObject({ working: false, ticketId: undefined });
     expect(repository.working.get("Bob")).toBe(false);
     expect(repository.tickets.get("Bob")).toBeUndefined();
     expect(actions.calls).toEqual(["Bob move 12,10 range 1"]);

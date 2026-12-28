@@ -1,7 +1,7 @@
 import { ProfileSection } from "../kernel/profile-section";
 import type { TickProfile } from "../kernel/tick-profile";
 import type { ActionCounter } from "./action-counter";
-import type { GameMetricsRepository } from "./game-metrics.repository";
+import type { GameMetricsService } from "./game-metrics.service";
 import type { MetricsSegmentRepository } from "./metrics-segment.repository";
 import type { TicketStatsService } from "./ticket-stats.service";
 import type { TickMetrics } from "./tick-metrics";
@@ -17,7 +17,7 @@ const round = (cpu: number): number => Math.round(cpu * 100) / 100;
  * et un global reset ne fait perdre que les ticks pas encore lus.
  */
 export class MetricsService {
-  private readonly gameMetricsRepository: GameMetricsRepository;
+  private readonly gameMetricsService: GameMetricsService;
   private readonly metricsSegmentRepository: MetricsSegmentRepository;
   private readonly actionCounter: ActionCounter;
   private readonly ticketStatsService: TicketStatsService;
@@ -25,13 +25,13 @@ export class MetricsService {
   private readonly history: TickMetrics[] = [];
 
   constructor(
-    gameMetricsRepository: GameMetricsRepository,
+    gameMetricsService: GameMetricsService,
     metricsSegmentRepository: MetricsSegmentRepository,
     actionCounter: ActionCounter,
     ticketStatsService: TicketStatsService,
     historySize: number,
   ) {
-    this.gameMetricsRepository = gameMetricsRepository;
+    this.gameMetricsService = gameMetricsService;
     this.metricsSegmentRepository = metricsSegmentRepository;
     this.actionCounter = actionCounter;
     this.ticketStatsService = ticketStatsService;
@@ -52,7 +52,7 @@ export class MetricsService {
       cpu: { total: round(profile.total), sections },
       actions: this.actionCounter.drain(),
       tickets: this.ticketStatsService.countByRoom(),
-      ...this.gameMetricsRepository.read(),
+      ...this.gameMetricsService.read(),
     });
     if (this.history.length > this.historySize) {
       this.history.splice(0, this.history.length - this.historySize);

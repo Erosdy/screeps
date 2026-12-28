@@ -64,7 +64,8 @@ export class SourceService {
     this.creepRepository.setSource(creepName, undefined);
   }
 
-  private countReservedSlots(exceptCreepName: string): Map<string, number> {
+  /** Creeps qui ont réservé chaque source, par id de source, sans compter `exceptCreepName`. */
+  countReservedSlots(exceptCreepName?: string): Map<string, number> {
     const creeps: CreepState[] = this.creepRepository.findReady();
     const reservedSlots = new Map<string, number>();
     for (const creep of creeps) {
